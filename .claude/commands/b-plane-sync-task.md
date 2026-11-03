@@ -23,14 +23,14 @@ Copies the named task, or the newest task that is not `learned`, into one Plane 
    - **Unchanged** when the existing description or comment ends with that same footer.
    - **Changed** when it ends with a footer that differs.
    - **New** when no comment carries the `external_id`. With no work item yet, every artifact is new.
-6. Ask the user before the first write. Show the project identifier, the work item title, `plane_state`, and how many artifacts are new, changed, and unchanged. With a `target`, also show its identifier and that its description stays as it is. When `/b-tickets` runs this command in the same session after one explicit approval that named this task and its Plane sync, cite that approval and do not ask again. When nothing is new or changed and the state needs no change, say so and stop. The state needs no change when `plane_state` is `-` or the work item already has it.
+6. Print the report before the first write: the project identifier, the work item title, `plane_state`, and how many artifacts are new, changed, and unchanged. With a `target`, also print its identifier and that its description stays as it is. Do not ask. The user typing this command is the approval. `/b-tickets` runs these steps for each child after its own approval and prints the same report. When nothing is new or changed and the state needs no change, say so and stop. The state needs no change when `plane_state` is `-` or the work item already has it.
 7. Write in this order.
    - With a `target`, never create a work item and never update its description. Update its state when `plane_state` is not `-` and differs from it, then write the comments below.
    - Create the work item when it was not found. Use the task folder name as `name`, the rendered description artifact as `description_html`, the state unless `plane_state` is `-`, `external_source`, `external_id`, and the label named like `kind` when `label list` has one. Create no label.
    - Otherwise `workitem update` the description when it changed and the state when `plane_state` is not `-` and differs from it.
    - Then, in lifecycle order, `workitem_comment create` for each new artifact, with `external_source` and `external_id`, and `workitem_comment update` for each changed one. A comment starts with a line naming the file and the command from its artifact row.
 8. If a create fails or times out, read again before anything else. The work item or comment may exist even though the call failed. Retry once at most, and only when the read still finds nothing.
-9. Read back with `workitem retrieve` and `workitem_comment list`, and check that every artifact's footer equals its checksum. Report what differs.
+9. Read back with `workitem retrieve` and `workitem_comment list`, and check that every artifact's footer equals its checksum. Report what differs, then name each work item and comment written, so the user can check them in Plane: the work item identifier and whether it was created or updated, and each comment by its `external_id` and whether it was created or updated.
 
 ## Rules
 
@@ -48,3 +48,4 @@ Copies the named task, or the newest task that is not `learned`, into one Plane 
     Task: 2026-10-16-audit-log-retention, project AIPER, state In Progress
     Work item: AIPER-10 (created)
     Artifacts: 3 new, 1 changed, 2 unchanged
+    Comments written: 2026-10-16-audit-log-retention/plan.md (created), 2026-10-16-audit-log-retention/summary.md (updated)

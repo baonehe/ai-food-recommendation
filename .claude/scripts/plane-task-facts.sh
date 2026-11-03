@@ -24,7 +24,7 @@ kind=$(printf '%s\n' "$listed" | cut -f4)
 [ -n "$state" ] || { echo "✗ task has no artifact yet: $TASK" >&2; exit 1; }
 
 case "$state" in
-	specified|drafted|on-hold) key=state_backlog ;;
+	specified|drafted|on-hold|blocked) key=state_backlog ;;
 	planned) key=state_todo ;;
 	implementing|tested|reviewed|shipped) key= ;;
 	learned) key=state_done ;;
