@@ -11,7 +11,7 @@ The `plane` MCP server has one tool per Plane resource (`workitem`, `state`, `la
 ## Rules
 
 - Plane is outside the repo. Ask before every write another person can see, and before every delete.
-- The sole exception is `/b-watch`. It may move a work item to Todo or Review and post one comment per action without asking. Every other Plane write still asks first.
+- The exceptions are `/b-watch` and `/b-plane-sync-task`. `/b-watch` may move a work item to Todo or Review and post one comment per action without asking. `/b-plane-sync-task` may create or update the task's own work item, set its state, and write its own comments without asking, because the user typing it is the approval. Every other Plane write still asks first.
 - Deleting a project removes its work items, states, and labels. Nothing here undoes it, so name the project and its identifier to the user first.
 - Test a write with a name that starts with `[TEST]`. Delete it afterwards, then list the project to confirm it is gone.
 - Resolve every name to a UUID with a list call first. State, label, cycle, module, and member arguments take UUIDs, never names.
@@ -84,7 +84,7 @@ The Plane state comes from `task-list.sh`, mapped onto the project's default sta
 
 | Task state | Plane state |
 | --- | --- |
-| `specified`, `drafted`, `on-hold` | Backlog |
+| `specified`, `drafted`, `blocked`, `on-hold` | Backlog |
 | `planned` | Todo |
 | `implementing`, `tested`, `reviewed`, `shipped` | Unchanged |
 | `learned` | Done |

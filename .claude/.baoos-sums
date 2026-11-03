@@ -13,7 +13,7 @@
 1447572877 610 agents/bao-tester.md
 42488130 1315 commands/b-archify.md
 2688909713 1886 commands/b-audit.md
-1480711720 2023 commands/b-backlog.md
+4226726453 2067 commands/b-backlog.md
 1114230903 7360 commands/b-batch.md
 2075001531 975 commands/b-convert-to-html.md
 1915160911 674 commands/b-docs.md
@@ -36,7 +36,7 @@
 3183002123 4296 commands/b-parallel.md
 3664723987 3255 commands/b-pause.md
 2107838343 8081 commands/b-plan.md
-1795953081 5920 commands/b-plane-sync-task.md
+4042935834 6256 commands/b-plane-sync-task.md
 1769758158 4044 commands/b-publish.md
 1923512445 2295 commands/b-questionnaire.md
 3899901623 4465 commands/b-quick.md
@@ -46,7 +46,7 @@
 1864405625 7656 commands/b-ship.md
 2921520807 8022 commands/b-task.md
 1261727463 7329 commands/b-test.md
-2632255686 4303 commands/b-tickets.md
+2714469459 4349 commands/b-tickets.md
 3693831943 2965 commands/b-upgrade.md
 2443466328 8881 commands/b-verify.md
 1341934072 1026 commands/b-wait-what.md
@@ -137,7 +137,7 @@
 3568154823 7509 scripts/plan-gate.sh
 1819298008 1258 scripts/plan-progress.sh
 2324703397 562 scripts/plane-config.sh
-4242112822 2323 scripts/plane-task-facts.sh
+3693977598 2331 scripts/plane-task-facts.sh
 3667906306 3239 scripts/plans-status.sh
 3957192823 781 scripts/playbook-section.sh
 3935619326 2732 scripts/quick-gate.sh
@@ -199,7 +199,7 @@
 2629317869 5324 skills/bao-html-page/SKILL.md
 446822529 4591 skills/bao-html-page/assets/page.css
 522516917 4952 skills/bao-humanize/SKILL.md
-2311929550 7946 skills/bao-plane/SKILL.md
+492341034 8157 skills/bao-plane/SKILL.md
 3917164416 4239 skills/bao-translate-vi/SKILL.md
 2907438300 4331 skills/blast-radius/SKILL.md
 2099250221 15408 skills/brainstorming/SKILL.md
@@ -268,7 +268,7 @@
 3143822061 1967 templates/knowledge-base-skeleton/operations/commands.md
 3282304370 1433 templates/knowledge-base-skeleton/operations/setup.md
 884526413 10 templates/pages.yml
-855583606 824 templates/plane.yml
+1993316281 833 templates/plane.yml
 1489255147 383 templates/plans.yml
 3380805652 2460 templates/repeating-entry/api.md
 441905523 2462 templates/repeating-entry/data-model.md
