@@ -37,13 +37,13 @@
 3664723987 3255 commands/b-pause.md
 2107838343 8081 commands/b-plan.md
 4042935834 6256 commands/b-plane-sync-task.md
-1769758158 4044 commands/b-publish.md
+2560325152 5894 commands/b-publish.md
 1923512445 2295 commands/b-questionnaire.md
 3899901623 4465 commands/b-quick.md
 1438514123 1947 commands/b-resume.md
 2950101197 10912 commands/b-review.md
 3068361446 3708 commands/b-run-task.md
-1864405625 7656 commands/b-ship.md
+1931151893 8301 commands/b-ship.md
 2921520807 8022 commands/b-task.md
 1261727463 7329 commands/b-test.md
 2714469459 4349 commands/b-tickets.md
@@ -91,7 +91,7 @@
 3534167568 9320 scripts/batch-next.sh
 1629290048 7755 scripts/batch-orca.sh
 1528949524 3383 scripts/batch-preflight.sh
-2798963197 9871 scripts/batch-provider.sh
+3895646515 10347 scripts/batch-provider.sh
 1102640360 1421 scripts/batch-push.sh
 883604869 11138 scripts/batch-runner.sh
 3466622278 9320 scripts/batch-store.sh
@@ -140,6 +140,7 @@
 3693977598 2331 scripts/plane-task-facts.sh
 3667906306 3239 scripts/plans-status.sh
 3957192823 781 scripts/playbook-section.sh
+3983471925 1582 scripts/pr-shape.sh
 3935619326 2732 scripts/quick-gate.sh
 3521192231 1562 scripts/requirement-gate.sh
 279363825 813 scripts/review-counts.sh
@@ -155,7 +156,7 @@
 854589051 1005 scripts/scope-overlap.sh
 2366847438 5213 scripts/skill-select.sh
 3462761077 3539 scripts/stop-gate-hook.sh
-2102871720 4059 scripts/summary-check.sh
+3305062445 4364 scripts/summary-check.sh
 3325554036 728 scripts/task-dashboard-hook.sh
 2777166097 1499 scripts/task-dashboard.sh
 1427358257 4723 scripts/task-list.sh
@@ -288,7 +289,7 @@
 3283247559 2493 templates/task-lifecycle/requirement.md
 4109417122 1234 templates/task-lifecycle/resume.md
 2299066074 1661 templates/task-lifecycle/review.md
-763134870 1819 templates/task-lifecycle/summary.md
+2096042297 2680 templates/task-lifecycle/summary.md
 3286617789 3221 templates/task-lifecycle/test-report.md
 3834262972 222 templates/theme/agentic-mermaid-style.json
 3503120990 1335 templates/theme/mermaid.js

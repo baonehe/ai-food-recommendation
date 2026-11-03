@@ -143,6 +143,7 @@ scripts/plane-config.sh
 scripts/plane-task-facts.sh
 scripts/plans-status.sh
 scripts/playbook-section.sh
+scripts/pr-shape.sh
 scripts/quick-gate.sh
 scripts/requirement-gate.sh
 scripts/review-counts.sh

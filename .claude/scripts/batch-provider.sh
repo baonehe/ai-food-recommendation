@@ -12,6 +12,7 @@ usage() {
   batch-provider.sh rerun <dir> <id>                rerun the failed jobs once
   batch-provider.sh prs-of <dir> <sha>              "<id>\t<url>\t<title>" of each MR holding the commit, nothing when none
   batch-provider.sh body <dir> <id>                 the MR description as the provider returned it
+  batch-provider.sh comment <dir> <id> <body-file>  post the file's text as one comment on the MR
 EOF
 	exit 2
 }
@@ -158,6 +159,11 @@ gh_body() {
 	printf '%s' "$_j" | jq -r '.body // ""' || return 1
 }
 
+gh_comment() {
+	[ -s "$2" ] || { echo "✗ $2 is missing or empty; a comment needs text" >&2; return 1; }
+	gh pr comment "$1" --body-file "$2" >/dev/null
+}
+
 gl_find() {
 	_f=$(glab api "projects/:id/merge_requests?state=opened&source_branch=$1" |
 		jq -r '.[0] // empty | "\(.iid)\t\(.web_url)"')
@@ -236,14 +242,19 @@ gl_body() {
 	printf '%s' "$_j" | jq -r '.description // ""' || return 1
 }
 
+gl_comment() {
+	[ -s "$2" ] || { echo "✗ $2 is missing or empty; a comment needs text" >&2; return 1; }
+	glab api -X POST "projects/:id/merge_requests/$1/notes" -f "body=$(cat "$2")" >/dev/null
+}
+
 case "$CMD" in
 kind)
 	[ $# -eq 0 ] || usage
 	kind
 	;;
-find | create | status | threads | rerun | prs-of | body)
+find | create | status | threads | rerun | prs-of | body | comment)
 	case "$CMD:$#" in
-	find:1 | status:1 | threads:1 | rerun:1 | prs-of:1 | body:1 | create:4) ;;
+	find:1 | status:1 | threads:1 | rerun:1 | prs-of:1 | body:1 | create:4 | comment:2) ;;
 	*) usage ;;
 	esac
 	k=$(kind)

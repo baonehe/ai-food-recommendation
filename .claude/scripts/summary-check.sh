@@ -104,6 +104,11 @@ if [ -f "$TASK/requirement.md" ]; then
 	[ "$have" -ge "$want" ] || add "## Acceptance criteria proves $have of the $want criteria in requirement.md"
 fi
 
+if [ "$NEXT" = /b-ship ]; then
+	stray=$(awk '/^## / { inside = ($0 ~ /^## Open items[[:space:]]*$/); next } inside && /^[-*] / && !/^- (Danger|Test Result):[[:space:]]*[^[:space:]]/' "$SUMMARY" | head -n 1)
+	[ -z "$stray" ] || add "## Open items has a line that is not Danger: or Test Result: $stray"
+fi
+
 if [ -f "$TASK/test-report.md" ]; then
 	# The PR text is drafted from summary.md, so a reviewer must see the Waived: line
 	# that says the task shipped untested.
