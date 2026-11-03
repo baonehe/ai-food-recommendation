@@ -7,13 +7,17 @@
      whenever this file changes. -->
 
 ## What changed
-<!-- Two or three sentences for the reviewer. One compact sketch may replace
+<!-- Two or three sentences for the reviewer on the approach, with the main
+     technology or library and why it was chosen. One compact sketch may replace
      part of them when it helps: pseudocode, a call tree, a component tree, a
-     file tree, Mermaid, or a diff of one of them. For a debugged task, copy
+     file tree, Mermaid, or a diff of one of them. Then name the files or
+     decisions a reviewer must read closely. For a debugged task, copy
      progress.md's Correct hypothesis line here. -->
 
 ## Why
-<!-- The requirement, in one sentence. -->
+<!-- The requirement's problem in one to three sentences: who is affected and
+     what happens if it stays unfixed. Add the task or ticket link when the
+     requirement has one. -->
 
 ## Acceptance criteria
 <!-- Every criterion from requirement.md, one line each, ticked, in the shape
@@ -21,7 +25,8 @@
      summary-check.sh counts them against requirement.md. -->
 
 ## Tests
-<!-- The exact command run and its result. -->
+<!-- The exact command run and its result, then what was not tested and why,
+     or "Nothing left untested." -->
 
 ## Evidence
 <!-- Copy only the kinds test-report.md holds: Base run, Measurement with Before
@@ -48,3 +53,14 @@
 <!-- Open with One-way or Two-way, then copy the plan. A revert alone is
      two-way. A migration, deleted data, or a changed public contract is
      one-way. -->
+
+## Deployment
+<!-- What must happen for this to run: new environment variables, commands to
+     run such as a migration or a package install, and their order. "None."
+     when nothing is needed. -->
+
+## Open items
+<!-- Every open item /b-ship found, one line each, in the shape
+     `- Danger: <item>` for something that can break after the merge, or
+     `- Test Result: <item>` for something not tested or not verified.
+     "None." when there are none. summary-check.sh refuses any other shape. -->
