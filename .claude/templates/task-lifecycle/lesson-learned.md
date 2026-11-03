@@ -1,0 +1,25 @@
+# Lesson learned from {{SLUG}}
+
+> [!QUOTE] Recorded
+> Created `{{DATE}}` · Updated `{{DATE}}`
+
+<!-- Status: Recorded once written. This artifact ends the task and is not
+     revisited. Set Updated only if you come back and correct it. -->
+
+## What I did not know at the start
+
+## What I would do differently
+
+## The technique this task used
+<!-- Name it. A technique with no name cannot be looked up or reused. -->
+
+## Findings by domain
+<!-- The rows review-counts.sh prints, one per domain the review ran,
+     tab-separated: <domain><TAB><count of 🔴>, false positives left out.
+     A domain with 0 is recorded deliberately. It is evidence the
+     domain was reviewed and came back clean. -->
+<!-- growth:begin -->
+<!-- growth:end -->
+
+## Reusable standard?
+<!-- If yes, the /b-knowledge command that would record it. -->

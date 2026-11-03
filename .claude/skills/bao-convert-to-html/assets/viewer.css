@@ -1,0 +1,312 @@
+/* bao-convert-to-html page: a sidebar with search and contents, and a reading
+   layout built for a browser. Colours come from style.less: viewer.js copies
+   its --ds-* tokens and the note hue onto <html>, so no colour is chosen here.
+   Matches use the system Mark and Highlight colours. */
+
+:root {
+  --bao-side: 288px;
+  --bao-prose: 46rem;
+  --bao-wide: 74rem;
+  --bao-gutter: 64px;
+  --bao-accent: var(--ds-ink, #37352F);
+}
+
+html { scroll-padding-top: 24px; }
+
+html body[for="html-export"] {
+  background: var(--ds-canvas, #FFFFFF);
+  color: var(--ds-ink, #37352F);
+}
+
+/* --- reading column ------------------------------------------------------ */
+
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview {
+  box-sizing: border-box;
+  max-width: none;
+  margin: 0;
+  padding: 64px var(--bao-gutter) 128px calc(var(--bao-side) + var(--bao-gutter));
+  font-size: 16.5px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prose keeps a readable line. Tables, diagrams, and code get more room,
+   and every block starts at the same left edge. crossnote wraps the page in
+   one bare div when it has a task list, so each rule reaches through it. */
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > *,
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > div:only-child > * {
+  max-width: var(--bao-prose);
+  margin-left: 0;
+  margin-right: 0;
+}
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > div:only-child { max-width: none; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > :is(.bao-table, .mermaid, pre),
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > div:only-child > :is(.bao-table, .mermaid, pre) {
+  max-width: var(--bao-wide);
+}
+
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview h1 { font-size: 2.3em; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 .9rem; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview h2 { font-size: 1.5em; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin: 3.4rem 0 .7rem; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview h3 { font-size: 1.18em; font-weight: 650; margin: 2.2rem 0 .5rem; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview h4 { font-size: 1.02em; font-weight: 650; margin: 1.6rem 0 .4rem; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview a { color: var(--bao-accent); text-decoration-color: color-mix(in srgb, var(--bao-accent) 35%, transparent); text-underline-offset: 3px; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview a:hover { text-decoration-color: currentColor; }
+
+/* The callout right under the H1 is the Document Status label, which style.less draws. */
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .callout:not(h1 + *) { border-radius: 10px; padding-top: .9rem; padding-bottom: .9rem; margin: 1.4rem 0; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .callout:not(h1 + *) .callout-title::before { top: 1.1rem; }
+
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview pre {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 1.4rem 0;
+  overflow: auto;
+  font-size: .86em;
+  line-height: 1.6;
+}
+
+/* A diagram sits on its own card in the wide column. */
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .mermaid {
+  box-sizing: border-box;
+  background: var(--ds-canvas);
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 32px 28px;
+  margin: 1.8rem 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview hr { margin: 2.6rem 0; }
+
+/* --- tables -------------------------------------------------------------- */
+
+/* A table is as wide as its content, from the prose column up to the wide
+   one, and never breaks a word. When its words cannot fit, the frame scrolls
+   sideways instead. */
+.bao-table {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(100%, var(--bao-prose));
+  overflow-x: auto;
+  margin: 1.6rem 0;
+  border: 1px solid var(--ds-border, #E9E9E7);
+  border-radius: 12px;
+  background: var(--ds-canvas, #FFFFFF);
+}
+
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .93em;
+  line-height: 1.6;
+}
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  border: 0;
+  border-bottom: 1px solid var(--ds-border);
+  padding: .7rem 1rem;
+  text-align: left;
+  vertical-align: top;
+}
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table th.bao-nowrap { white-space: nowrap; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table th {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 600;
+  font-size: .95em;
+}
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table :is(th + th, td + td) { border-left: 1px solid var(--ds-border); }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table tbody tr:last-child td { border-bottom: 0; }
+html body[for="html-export"] .crossnote.markdown-preview.markdown-preview .bao-table > table tbody tr:hover td { background: color-mix(in srgb, var(--ds-surface) 60%, transparent); }
+
+/* --- sidebar ------------------------------------------------------------- */
+
+.bao-side {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--bao-side);
+  background: var(--ds-surface, #F7F6F3);
+  border-right: 1px solid var(--ds-border, #E9E9E7);
+  color: var(--ds-ink, #37352F);
+  font: 14px/1.5 "Be Vietnam Pro", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.bao-viewer-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 20px 16px;
+}
+
+.bao-viewer-title {
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.bao-viewer-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bao-viewer-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-border-strong, #D3D1CB);
+  border-radius: 8px;
+  background: var(--ds-canvas, #FFFFFF);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.bao-viewer-bar input:focus { border-color: var(--bao-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bao-accent) 18%, transparent); }
+
+.bao-viewer-bar button {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--ds-border-strong, #D3D1CB);
+  border-radius: 8px;
+  background: var(--ds-canvas, #FFFFFF);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bao-viewer-count {
+  flex: none;
+  white-space: nowrap;
+  color: var(--ds-ink-soft, #767572);
+  font-size: 13px;
+}
+.bao-viewer-count:empty { display: none; }
+
+.bao-viewer-results {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 20px;
+  z-index: 30;
+  width: min(440px, calc(100vw - 40px));
+  max-height: 60vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  background: var(--ds-canvas, #FFFFFF);
+  border: 1px solid var(--ds-border, #E9E9E7);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ds-ink, #37352F) 14%, transparent);
+}
+.bao-viewer-results a { display: block; padding: 8px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--ds-border, #E9E9E7); }
+.bao-viewer-results strong + a { border-top: 0; }
+.bao-viewer-results a small { display: block; color: var(--ds-ink-soft, #767572); }
+
+.bao-viewer-toc {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 12px 40px;
+}
+
+.bao-viewer-toc details + details { margin-top: 16px; }
+
+.bao-viewer-toc summary {
+  padding: 4px 8px;
+  color: var(--ds-ink-soft, #767572);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.bao-viewer-toc summary::-webkit-details-marker { display: none; }
+
+.bao-viewer-toc a {
+  display: block;
+  margin: 1px 0;
+  padding: 5px 8px;
+  border-radius: 7px;
+  color: var(--ds-ink-soft, #767572);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.bao-viewer-toc a:hover { color: var(--ds-ink, #37352F); background: color-mix(in srgb, var(--ds-ink, #37352F) 5%, transparent); }
+.bao-viewer-toc a.bao-active {
+  color: var(--ds-ink, #37352F);
+  background: color-mix(in srgb, var(--bao-accent) 11%, transparent);
+  font-weight: 600;
+}
+.bao-viewer-toc .bao-l1 { color: var(--ds-ink, #37352F); font-weight: 600; }
+.bao-viewer-toc .bao-l3 { padding-left: 22px; font-size: 13px; }
+
+.bao-viewer-toggle { display: none; }
+
+/* --- narrow screens: a top bar, and the contents open over the page ------ */
+
+@media (max-width: 1099px) {
+  .bao-side {
+    position: sticky;
+    bottom: auto;
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--ds-border, #E9E9E7);
+  }
+  .bao-viewer-bar { flex-direction: row; align-items: center; gap: 10px; padding: 10px 16px; }
+  .bao-viewer-title { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bao-viewer-search { flex: 0 1 300px; }
+  .bao-viewer-toggle { display: inline-block; }
+  .bao-viewer-results { top: 100%; left: auto; right: 16px; }
+  .bao-viewer-toc {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 12px;
+    right: 12px;
+    max-height: 70vh;
+    background: var(--ds-canvas, #FFFFFF);
+    border: 1px solid var(--ds-border, #E9E9E7);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--ds-ink, #37352F) 14%, transparent);
+    padding: 12px;
+  }
+  .bao-viewer-toc.bao-open { display: block; }
+  html { scroll-padding-top: 72px; }
+  html body[for="html-export"] .crossnote.markdown-preview.markdown-preview { padding: 40px 28px 96px; }
+}
+
+@media (max-width: 640px) {
+  .bao-viewer-title { display: none; }
+  .bao-viewer-search { flex: 1 1 auto; }
+  html body[for="html-export"] .crossnote.markdown-preview.markdown-preview { padding: 28px 16px 80px; font-size: 15.5px; }
+  html body[for="html-export"] .crossnote.markdown-preview.markdown-preview > .mermaid { padding: 20px 12px; }
+}
+
+.bao-hide { display: none !important; }
+
+::highlight(bao-match) { background-color: Mark; color: MarkText; }
+::highlight(bao-current) { background-color: Highlight; color: HighlightText; }
+
+@media print {
+  .bao-side { display: none !important; }
+  .bao-hide { display: revert !important; }
+  html body[for="html-export"] .crossnote.markdown-preview.markdown-preview { padding: 0; }
+  .bao-table { overflow: visible; }
+}

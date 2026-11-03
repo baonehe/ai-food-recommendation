@@ -1,0 +1,52 @@
+# Top-level entries inside .claude/ owned by baoOS.
+# install.sh removes exactly these on upgrade and leaves everything else
+# alone, so a project's own settings.local.json or custom agents survive.
+CLAUDE.md
+MANIFEST
+VERSION
+# The install record: every file the last install shipped, and the checksum
+# of each as installed. install.sh writes both into the project; the source
+# tree has neither.
+.baoos-files
+.baoos-sums
+settings.json
+workflow.yml
+commands
+rules
+skills
+templates
+scripts
+guards
+playbooks
+references
+workflows
+
+# Retired: no longer ship. Kept so an upgrade still removes an old copy.
+README.md
+docs
+
+# Individual files, not whole directories. agents/ is otherwise the
+# project's own (its own custom subagents live there too), so baoOS
+# owns exactly these named files inside it, never the directory itself.
+agents/bao-knowledge.md
+agents/bao-planner.md
+agents/bao-coder.md
+agents/bao-tester.md
+agents/bao-debugger.md
+agents/bao-reviewer.md
+agents/bao-shipper.md
+# Tool agents for /b-graphify, /b-archify, /b-audit, and /b-help, not bao-fleet roles.
+agents/bao-graphify.md
+agents/bao-archify.md
+agents/bao-auditor.md
+agents/bao-assistant.md
+
+# Retired with the bao- prefix in 3.0.0. A project installed before it still
+# has these, and they are baoOS's to remove, not the project's own.
+agents/knowledge.md
+agents/planner.md
+agents/coder.md
+agents/tester.md
+agents/debugger.md
+agents/reviewer.md
+agents/shipper.md

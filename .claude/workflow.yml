@@ -1,0 +1,168 @@
+commands:
+  - name: b-onboard
+    produces: knowledge-base/
+    phase: setup
+  - name: b-knowledge
+    produces: (varies, every unfilled required kb file, or one section)
+    phase: setup
+  - name: b-task
+    produces: requirement.md
+    phase: task
+    sp: brainstorming
+  - name: b-plan
+    produces: plan.md
+    phase: task
+    sp: writing-plans
+  - name: b-implement
+    produces: progress.md
+    phase: task
+    sp: test-driven-development
+  - name: b-test
+    produces: test-report.md
+    phase: task
+  - name: b-review
+    produces: review.md
+    phase: task
+    sp: requesting-code-review
+  - name: b-ship
+    produces: summary.md
+    phase: task
+    sp: verification-before-completion
+  - name: b-learn
+    produces: lesson-learned.md
+    phase: task
+
+  # Outside the artifact chain. User-invoked routes may name one as a next step.
+  - name: b-guardrails
+    produces: committed hook and module-boundary configuration, plus the Module boundary check in CONVENTIONS.md
+    chain: false
+    why: Configures project-wide checks after the stack, commands, and architecture are known; no task state depends on it
+  - name: b-loop
+    produces: knowledge-base/loops/<slug>.md
+    chain: false
+    why: Specifies one user-named recurring workflow without creating or changing a task
+  - name: b-tickets
+    produces: approved child requirement.md and plan.md files, plus optional Plane work items
+    chain: false
+    why: Splits an oversized Draft plan after /b-plan, then returns the approved children to the existing task chain
+  - name: b-map
+    produces: knowledge-base/maps/<slug>.md and investigation or prototype tasks
+    chain: false
+    why: Tracks a multi-session goal locally and opens approved tasks for its unknown decisions
+  - name: b-grill
+    produces: none
+    chain: false
+    why: Interviews the user on demand and writes no task or file
+  - name: b-questionnaire
+    produces: questionnaire.md in the named task folder
+    chain: false
+    why: Packages unresolved questions for an outside person without changing the task state
+  - name: b-wait-what
+    produces: none
+    chain: false
+    why: Re-explains the previous reply and changes no state
+  - name: b-growth
+    produces: none
+    chain: false
+    why: Produces no artifact and changes no state, so nothing can name it as a next step
+  - name: b-why
+    produces: none
+    chain: false
+    why: Reads history and changes no state, so nothing can name it as a next step
+  - name: b-parallel
+    produces: .parallel/sessions.json (subagent/orca modes only)
+    chain: false
+    why: Runs tasks that already passed the gates above; it weakens none of them
+  - name: b-batch
+    produces: $BAOOS_HOME/batches/<repo>/<batch-id>/ (state and report, outside the project)
+    chain: false
+    why: Runs planned tasks through the existing gates in their own worktrees; it weakens none of them and changes no task state itself
+  - name: b-run-task
+    produces: none (runs the one command or remote action batch-next.sh names)
+    chain: false
+    why: The /b-batch supervisor sends it to a task's session; the command it runs produces that step's artifact
+  - name: b-publish
+    produces: a pushed branch and one MR
+    chain: false
+    why: Follows /b-ship only for a user who authorized publication; /b-ship itself never pushes
+  - name: b-plane-sync-task
+    produces: a Plane work item and its comments (outside the repo)
+    chain: false
+    why: Copies a task's artifacts one way into Plane for a project that uses it; no task state depends on the copy
+  - name: b-backlog
+    produces: draft task requirements and Plane work items
+    chain: false
+    why: Imports open source issues by their URL and syncs new tasks through b-plane-sync-task; clarification and planning stay with the user
+  - name: b-watch
+    produces: one /b-batch run per task moved to In Progress, and Plane state moves and comments (outside the repo)
+    chain: false
+    why: Starts only a task whose plan passes plan-gate.sh, through the existing batch and its gates; the user moves the card, and watch-next.sh decides every action
+  - name: b-implement-plan
+    produces: none (ticks the plan file's own checkboxes)
+    chain: false
+    why: Executes a freestanding docs/plans/*.md file, not a knowledge-base task. Nothing about it belongs in the per-task chain above
+  - name: b-implement-debug
+    produces: none (fixes the plan, the code, or the test, never all three)
+    chain: false
+    sp: systematic-debugging
+    resumes: b-test
+    why: Only runs when task-list.sh reports a failed test-report.md; every other task skips it entirely
+  - name: b-implement-review-fix
+    produces: none (ticks review.md's own 🔴 checkboxes)
+    chain: false
+    sp: receiving-code-review
+    resumes: b-review
+    why: Only runs when task-list.sh reports open 🔴 findings; every other task skips it entirely
+  - name: b-pause
+    produces: resume.md in the task folder
+    chain: false
+    why: Writes a note that only changes the task's next step to /b-resume; the task keeps the state its files say, and it runs only when the user asks
+  - name: b-resume
+    produces: none (deletes resume.md, then runs the command the note names)
+    chain: false
+    why: Only runs when task-list.sh reports /b-resume for a paused task; the command it hands over to produces that step's artifact
+  - name: b-hotfix
+    produces: requirement.md and plan.md (Kind hotfix)
+    chain: false
+    resumes: b-implement
+    why: An urgent bug writes the artifacts of /b-task and /b-plan under one yes, so it replaces both rather than following either; plan-gate.sh holds a hotfix to a test in scope, and every gate from /b-implement on still applies
+  - name: b-intake
+    produces: requirement.md and plan.md, through /b-hotfix or /b-task, with a Source line naming the Plane bug
+    chain: false
+    why: Starts a task from a bug filed in Plane after reproducing it, and writes nothing to Plane; the route it takes holds the yes and every gate, and intake-check.sh stops a second run on the same bug
+  - name: b-quick
+    produces: summary.md (Kind quick), one commit, and its push
+    chain: false
+    why: A text, style, or position change runs the quick playbook's seven steps in one command and writes no requirement or plan; quick-gate.sh moves a change into the security, api, or data domain to the full chain
+  - name: b-graphify
+    produces: graphify-out/ (only when the optional graphify tool is installed)
+    chain: false
+    why: Runs an optional external tool on request; no task state depends on its output
+  - name: b-archify
+    produces: .archify/ (only when the optional archify skill is installed)
+    chain: false
+    why: Runs an optional external tool on request; no task state depends on its output
+  - name: b-convert-to-html
+    produces: <name>.html or <folder>-html/ (only when the optional crossnote is installed)
+    chain: false
+    why: Renders existing Markdown on request; no task state depends on its output
+  - name: b-docs
+    produces: one Markdown document at the path the user confirms
+    chain: false
+    why: Writes a document on request; no task state depends on it
+  - name: b-verify
+    produces: .claude/skills/verify-<app>/SKILL.md and knowledge-base/features/
+    chain: false
+    why: Runs once per project, before any task needs a live check; the skill it writes is what /b-test later drives, and no task state depends on the command
+  - name: b-audit
+    produces: .baoos-audit/run-<date>-<pass>.md
+    chain: false
+    why: Grades baoOS itself against the bao-case-audit catalog; no task state depends on it
+  - name: b-upgrade
+    produces: none (the checkout path goes to $BAOOS_HOME/source, outside the project)
+    chain: false
+    why: Replaces .claude/ from the developer's baoOS checkout; no task state depends on it
+  - name: b-help
+    produces: none (feedback goes to Plane, outside the project)
+    chain: false
+    why: Explains and proposes a next step from task-list.sh and kb-status.sh, and never runs a command, so no task state depends on it

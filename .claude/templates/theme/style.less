@@ -1,0 +1,266 @@
+.markdown-preview.markdown-preview {
+  /* Surface */
+  --ds-canvas:         #FFFFFF;
+  --ds-surface:        #F7F6F3;
+  --ds-surface-strong: #F1F1EF;
+  --ds-code-bg:        #F7F6F3;
+  --ds-code-inline-bg: rgba(135,131,120,.08);
+  /* Border */
+  --ds-border:         #E9E9E7;
+  --ds-border-strong:  #D3D1CB;
+  /* Ink */
+  --ds-ink:            #37352F;
+  --ds-ink-soft:       #767572;
+  --ds-code-ink:       #A65E58;
+  /* Status mark */
+  --ds-dot-approval: #F2C14E;
+  --ds-dot-blocked:  #F08A84;
+  /* Radius */
+  --ds-radius-sm: 4px;
+  --ds-radius:    6px;
+
+  background-color: var(--ds-canvas);
+  color: var(--ds-ink);
+  /* Be Vietnam Pro is drawn for stacked Vietnamese diacritics; without it
+     the stack falls back to the system font. */
+  font-family: "Be Vietnam Pro", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 3.284;
+
+  /* Prose stops at 68rem, 25 Vietnamese words a line on average at 17px,
+     counted from rendered lines on 2026-10-26, so the eye finds the next
+     line. crossnote wraps the whole page in one bare <div> when it has a
+     task list, so the rule also reaches through div:only-child. */
+  > :is(p, ul, ol, dl, blockquote, .callout, h1, h2, h3, h4),
+  > div:only-child > :is(p, ul, ol, dl, blockquote, .callout, h1, h2, h3, h4) {
+    max-width: 68rem;
+    box-sizing: border-box;
+  }
+
+  /* Semantic colours, as R, G, B triplets: MPE builds backgrounds with
+     rgba(var(--callout-color), a), which a hex value would break.
+     Hues follow Notion's text colours. The three signal-tier hues are
+     darkened until a Document Status label reaches 4.6:1 on its tint. */
+  .callout[data-callout=summary],
+  .callout[data-callout=abstract],
+  .callout[data-callout=tldr]      { --callout-color: 120,119,116; --callout-bg: 241,241,239; }
+  .callout[data-callout=note],
+  .callout[data-callout=info]      { --callout-color:  11,110,153; --callout-bg: 231,243,248; }
+  .callout[data-callout=tip],
+  .callout[data-callout=hint],
+  .callout[data-callout=important] { --callout-color:  15,123,108; --callout-bg: 237,243,236; }
+  .callout[data-callout=faq],
+  .callout[data-callout=question],
+  .callout[data-callout=help]      { --callout-color: 105, 64,165; --callout-bg: 246,243,249; }
+  .callout[data-callout=example]   { --callout-color:  11,110,153; --callout-bg: 231,243,248; }
+  .callout[data-callout=quote],
+  .callout[data-callout=cite]      { --callout-color: 100, 71, 58; --callout-bg: 244,238,238; }
+  .callout[data-callout=todo]      { --callout-color: 173, 26,114; --callout-bg: 250,241,245; }
+  .callout[data-callout=success],
+  .callout[data-callout=check],
+  .callout[data-callout=done]      { --callout-color:  62,119, 88; --callout-bg: 237,243,236; }
+  .callout[data-callout=warning],
+  .callout[data-callout=caution],
+  .callout[data-callout=attention] { --callout-color: 170, 82, 14; --callout-bg: 251,236,221; }
+  .callout[data-callout=danger],
+  .callout[data-callout=error],
+  .callout[data-callout=bug]       { --callout-color: 198, 52, 46; --callout-bg: 253,235,236; }
+
+  /* Neutral tier. A flat grey block with no frame; the semantic colour
+     appears only in the icon. */
+  .callout {
+    background: var(--ds-surface);
+    border: 0;
+    border-radius: var(--ds-radius);
+    box-shadow: none;
+    color: var(--ds-ink);
+    padding: .75rem 1rem .75rem 2.9rem;
+    margin: 1rem 0;
+  }
+  .callout > .callout-title {
+    color: var(--ds-ink);
+    font-weight: 600;
+    margin: 0 0 .25rem;
+    padding: 0;
+    &::first-letter { text-transform: uppercase; }
+  }
+  /* MPE positions the icon absolutely against the callout; the left padding
+     above is the gutter it sits in, so title and body share one indent. */
+  .callout .callout-title::before {
+    color: rgb(var(--callout-color)) !important;
+    left: 1rem;
+    top: .95rem;
+  }
+  .callout > p { margin: .25rem 0; }
+  .callout > :last-child { margin-bottom: 0; }
+
+  /* Signal tier. Semantics that demand action drop the block entirely, and
+     only the title carries the semantic colour. */
+  .callout[data-callout=success],
+  .callout[data-callout=check],
+  .callout[data-callout=done],
+  .callout[data-callout=warning],
+  .callout[data-callout=caution],
+  .callout[data-callout=attention],
+  .callout[data-callout=danger],
+  .callout[data-callout=error],
+  .callout[data-callout=bug] {
+    background: none;
+    > .callout-title { color: rgb(var(--callout-color)); }
+  }
+
+  /* Document Status. A small coloured label under the H1, not a block. */
+  h1 + .callout[data-callout] {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 .6rem;
+    margin: -.4rem 0 1.8rem;
+    padding: 0;
+    font-size: .85em;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  h1 + .callout[data-callout] > .callout-title {
+    color: rgb(var(--callout-color));
+    background: rgb(var(--callout-bg));
+    border-radius: var(--ds-radius-sm);
+    padding: .05rem .5rem;
+    margin: 0;
+    font-size: .92em;
+    font-weight: 600;
+  }
+  h1 + .callout[data-callout] .callout-title::before { display: none; }
+  h1 + .callout[data-callout] > p { margin: 0; padding: 0; color: var(--ds-ink-soft); }
+  h1 + .callout[data-callout] code { background: none; color: inherit; padding: 0; }
+
+  /* Tables size to their content and scroll when they overflow, rather
+     than squeezing cell text into mid-phrase line breaks. */
+  table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: auto;
+    border-collapse: collapse;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    margin: 1rem 0;
+    font-size: .94em;
+    th, td { border: 1px solid var(--ds-border); padding: .45rem .75rem; text-align: left; vertical-align: top; }
+    th { background: var(--ds-surface-strong); color: var(--ds-ink); font-weight: 600; }
+    tr:nth-child(2n) { background: none; }
+  }
+
+  /* A table nested in a callout reads as field labels, not a table in a
+     box: no grid, and its header takes the containing semantic colour. */
+  .callout table {
+    margin: .4rem 0 .1rem;
+    th, td { border: 0; padding: .1rem 1rem .1rem 0; background: none; }
+    th { color: rgb(var(--callout-color)); white-space: nowrap; }
+  }
+
+  pre {
+    background: var(--ds-code-bg);
+    border: 0;
+    border-radius: var(--ds-radius);
+    padding: 14px 16px;
+    font-size: .88em;
+  }
+
+  /* Mermaid. No frame; colour comes from config.js, this only rounds
+     corners and recolours label text. See ../../rules/components.md for why CSS must
+     never touch anything that affects size. */
+  .mermaid {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 1.1rem 0;
+
+    .node rect, .node polygon, .node circle, rect.actor, .cluster rect { rx: 6px; ry: 6px; }
+    .edgeLabel rect, .edgeLabel .label-container, .edgeLabel .labelBkg { rx: 4px; ry: 4px; }
+    .edgeLabel, .edgeLabel * { color: var(--ds-ink-soft) !important; }
+    .edgeLabel foreignObject div,
+    .edgeLabel foreignObject span,
+    .edgeLabel .edgeLabel,
+    .edgeLabel p { border-radius: 4px !important; overflow: hidden; }
+  }
+
+  :not(pre) > code {
+    background: var(--ds-code-inline-bg);
+    color: var(--ds-code-ink);
+    border-radius: var(--ds-radius-sm);
+    padding: .15em .35em;
+    font-size: .85em;
+  }
+  /* Inside a table cell a path is data, so it gets no colour and no chip. */
+  td > code, th > code { background: none; color: var(--ds-ink); padding: 0; }
+
+  blockquote:not(.callout) {
+    background: none;
+    border: 0;
+    border-left: 3px solid var(--ds-ink);
+    border-radius: 0;
+    color: var(--ds-ink);
+    padding: .1rem 0 .1rem .9rem;
+  }
+
+  h1, h2, h3, h4 { color: var(--ds-ink); font-weight: 600; border-bottom: 0; line-height: 1.3; }
+  h1 { font-size: 2em; margin: 0 0 .6rem; }
+  h2 { font-size: 1.5em; margin: 2.2rem 0 .5rem; padding-bottom: 0; }
+  h3 { font-size: 1.25em; margin: 1.6rem 0 .4rem; }
+  h4 { font-size: 1.05em; margin: 1.2rem 0 .3rem; }
+  a { color: var(--ds-ink); text-decoration: underline; text-decoration-color: var(--ds-border-strong); text-underline-offset: 2px; }
+  hr { border: 0; border-top: 1px solid var(--ds-border); margin: 1.6rem 0; }
+  img { border-radius: var(--ds-radius); max-width: 100%; }
+  ul, ol { padding-left: 1.6em; }
+  li + li { margin-top: .2em; }
+  .task-list-item { list-style: none; }
+  .task-list-item-checkbox { margin-right: .5em; }
+
+  /* Status mark. An abbreviation definition such as
+     *[Bị chặn]: status-blocked wraps every use of that word in
+     <abbr title="status-blocked">, so a status takes its look from one
+     definition and no cell needs markup. Only the two states that need
+     someone to act get a dot. The rest keep the dot's space, so every
+     status starts at the same x. The pastel dots sit under 3:1 on white
+     by choice; the word carries the meaning. */
+  abbr[title="status"],
+  abbr[title="status-approval"],
+  abbr[title="status-blocked"] {
+    font-weight: 600;
+    text-decoration: none;
+    cursor: default;
+    white-space: nowrap;
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border-radius: 50%;
+      vertical-align: .08em;
+    }
+  }
+  abbr[title="status-approval"]::before { background: var(--ds-dot-approval); }
+  abbr[title="status-blocked"]::before  { background: var(--ds-dot-blocked); }
+
+  /* A status legend is a definition list: the status as the term, its
+     meaning in secondary ink. */
+  dt { font-style: normal; font-weight: 600; }
+  dd { color: var(--ds-ink-soft); margin-left: 0; }
+
+  /* Every table spans the full pane, whatever its column count, so tables
+     line up with each other. Only inline code, where long paths live, may
+     split mid-word. */
+  > table, > div:only-child > table {
+    display: table;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+    td, th { overflow-wrap: break-word; }
+    td > code, th > code { overflow-wrap: anywhere; }
+  }
+}

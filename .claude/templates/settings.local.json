@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sh .claude/scripts/*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git rev-parse*)",
+      "Bash(git blame*)",
+    "Bash(git branch --show-current)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *pulls/*/merge*)"
+    ],
+    "deny": [
+      "Bash(git * --output*)",
+      "Edit(/autonomy.yml)"
+    ]
+  }
+}
