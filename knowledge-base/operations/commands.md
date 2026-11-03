@@ -13,8 +13,8 @@ None yet. The repository has no app code on 2026-11-03. The playbook plans Docke
 
 None yet. No test exists. The planned runners are Pytest, Vitest, and Playwright.
 
-    full suite: none yet
-    single file or test: none yet
+    full suite: docker compose exec backend uv run pytest
+    single file or test: docker compose exec backend uv run pytest tests/test_app_info.py
 
 ## The command for a production build, and where the output lands
 

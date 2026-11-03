@@ -1,0 +1,10 @@
+.env
+.venv/
+node_modules/
+.next/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.claude/plane.yml
+docs/review/
