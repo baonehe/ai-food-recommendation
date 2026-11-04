@@ -34,7 +34,6 @@ Runs the tests for the named task, or the newest `implementing` or `tested` entr
 - Do not fix a failing test here. `/b-test` reports; `/b-implement` fixes.
 - Resolve a question from **Answered up front** in `plan.md`; decide and log a reversible detail; send a changed spec to `/b-plan` without asking here.
 - **A run always writes `test-report.md`, even a `task:n-a` one.** An absent file must always mean nobody ran `/b-test`.
-- In a batch worktree, every question this command would put to the user goes to `sh .claude/scripts/batch-store.sh ask . "<the question>"` instead. When it exits 0, the batch report now carries the question. Stop there and leave the step unfinished. When it exits 1, this is not a batch run, so ask the user as the step says.
 - Never write inside `.claude/`.
 
 ## Output shape

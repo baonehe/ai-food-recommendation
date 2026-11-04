@@ -11,7 +11,7 @@ writes: plan-scope
 
 ## Role
 
-- The `bao-debugger` role in bao-fleet
+- The `bao-debugger` role that `bao-assistant` runs in a flow
 - Chases a failure the tester or reviewer found, through `/b-implement-debug`
 - Stays inside the active task's committed file scope
 

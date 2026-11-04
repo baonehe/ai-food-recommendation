@@ -12,6 +12,7 @@
   --ds-ink:            #37352F;
   --ds-ink-soft:       #767572;
   --ds-code-ink:       #A65E58;
+  --ds-callout-title:  #0A1338;
   /* Status mark */
   --ds-dot-approval: #F2C14E;
   --ds-dot-blocked:  #F08A84;
@@ -43,7 +44,7 @@
      darkened until a Document Status label reaches 4.6:1 on its tint. */
   .callout[data-callout=summary],
   .callout[data-callout=abstract],
-  .callout[data-callout=tldr]      { --callout-color: 120,119,116; --callout-bg: 241,241,239; }
+  .callout[data-callout=tldr]      { --callout-color:  10, 19, 56; --callout-bg: 232,237,248; }
   .callout[data-callout=note],
   .callout[data-callout=info]      { --callout-color:  11,110,153; --callout-bg: 231,243,248; }
   .callout[data-callout=tip],
@@ -78,10 +79,10 @@
     margin: 1rem 0;
   }
   .callout > .callout-title {
-    color: var(--ds-ink);
+    color: var(--ds-callout-title);
     font-weight: 600;
     margin: 0 0 .25rem;
-    padding: 0;
+    padding: 5px 0 0;
     &::first-letter { text-transform: uppercase; }
   }
   /* MPE positions the icon absolutely against the callout; the left padding
@@ -106,7 +107,7 @@
   .callout[data-callout=error],
   .callout[data-callout=bug] {
     background: none;
-    > .callout-title { color: rgb(var(--callout-color)); }
+    > .callout-title { color: rgb(var(--callout-color)); padding-top: 0; }
   }
 
   /* Document Status. A small coloured label under the H1, not a block. */

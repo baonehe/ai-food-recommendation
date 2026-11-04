@@ -84,16 +84,6 @@ if [ "$kind" = visual-parity ] && [ -z "$(section Screens)" ]; then
 	add "## Screens is empty: list each screen and viewport size that must look the same"
 fi
 
-if ! agents=$(sh "$CLAUDE_DIR/scripts/plan-agents.sh" "$PROJECT" "$2" 2>&1 >/dev/null); then
-	while IFS= read -r line; do
-		case "$line" in
-		"  ✗ "*) add "## Agents: ${line#  ✗ }" ;;
-		esac
-	done <<EOF
-$agents
-EOF
-fi
-
 [ -n "$(section 'Blast radius')" ] \
 	|| add "## Blast radius is empty: name what outside the scope depends on this change, or write None: and why"
 
@@ -119,14 +109,6 @@ if grep -q '^## Answered up front[[:space:]]*$' "$PLAN"; then
 	case "$questions" in
 	''|None:|None:' ') add "## Answered up front: Questions the build may raise needs an answer or None: with a reason" ;;
 	esac
-fi
-
-limit=$(sed -n 's/^Max files per task:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' \
-	"$PROJECT/knowledge-base/CONVENTIONS.md" 2>/dev/null | head -n 1)
-limit=${limit:-15}
-count=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" 2>/dev/null | wc -l | tr -d ' ')
-if [ "$count" -gt "$limit" ] && [ -z "$(section 'Why one task')" ]; then
-	add "the scope lists $count files, more than the $limit one task may change, and ## Why one task is empty"
 fi
 
 # A hotfix skips /b-task and /b-plan, so its plan is held to more.
@@ -179,22 +161,7 @@ elif [ "$recorded" != "$(requirement_sum)" ]; then
 	add "requirement.md changed after this plan was approved"
 fi
 
-if [ -z "$problems" ]; then
-	age=$(sh "$CLAUDE_DIR/scripts/plan-age.sh" "$PLAN" 2>&1) && exit 0
-	tab=$(printf '\t')
-	echo "✗ /b-implement cannot run."
-	echo
-	case "$age" in
-	*"$tab"*) printf 'plan.md is Approved, but plan-age.sh counts it %s days old, from its %s.\n' "${age%%"$tab"*}" "${age#*"$tab"}" ;;
-	*) printf 'plan.md is Approved, but plan-age.sh found no readable date: %s\n' "$age" ;;
-	esac
-	echo
-	echo "Why this is blocked: a plan 2 or more days old may describe code that"
-	echo "has since moved. It must be checked against the code before building."
-	echo
-	echo "  → /b-implement"
-	exit 4
-fi
+[ -z "$problems" ] && exit 0
 
 echo "✗ /b-implement cannot run."
 echo

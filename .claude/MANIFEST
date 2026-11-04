@@ -35,7 +35,7 @@ agents/bao-tester.md
 agents/bao-debugger.md
 agents/bao-reviewer.md
 agents/bao-shipper.md
-# Tool agents for /b-graphify, /b-archify, /b-audit, and /b-help, not bao-fleet roles.
+# Tool agents for /b-graphify, /b-archify, /b-audit, and /b-help, not role specialists.
 agents/bao-graphify.md
 agents/bao-archify.md
 agents/bao-auditor.md

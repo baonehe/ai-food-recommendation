@@ -16,7 +16,7 @@ argument-hint: "<file>[:<line>[-<line>]] | <symbol>"
 2. Run `sh .claude/scripts/why-trail.sh . <file> <start> <end>`. If it exits 1 or 2, print its output verbatim and **stop**. Its rows are the plan for every step below.
 3. Read the file each `decision` row names. A decision there outranks every other source.
 4. For each `commit` row, newest first:
-   - Run `sh .claude/scripts/batch-provider.sh . prs-of <sha>`, then `body . <id>` for each id it prints.
+   - Run `sh .claude/scripts/git-host.sh . prs-of <sha>`, then `body . <id>` for each id it prints.
    - Read `requirement.md`, `plan.md`, and `summary.md` in the folder of the commit's `task` row.
    - Read **Decisions made without asking** in that folder's `progress.md`.
 5. When `sh .claude/scripts/plane-config.sh . project` prints a value, read from Plane through the `bao-plane` skill. Only read.

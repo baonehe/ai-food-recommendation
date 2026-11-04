@@ -50,7 +50,7 @@ Ten semantics. The **alias** column lists names MPE also accepts; they resolve t
 | `warning` | `caution` `attention` | **signal** |
 | `danger` | `error` `bug` | **signal** |
 
-Signal is reserved for semantics that demand action. A neutral callout is a grey block whose colour sits only in its icon. A signal callout has no block, and its title carries the colour. Hex values live in `style.less`. This file deliberately does not repeat them.
+Signal is reserved for semantics that demand action. A neutral callout is a grey block with a deep blue title, and its semantic colour sits only in its icon. A signal callout has no block, and its title carries the colour. Hex values live in `style.less`. This file deliberately does not repeat them.
 
 ## Five authoring rules
 

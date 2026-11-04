@@ -1,11 +1,11 @@
-# Defaults for /b-plane-sync-task and /b-watch. Copy this file to .claude/plane.yml
+# Defaults for /b-plane-sync-task. Copy this file to .claude/plane.yml
 # to point one project at its Plane project; plane-config.sh reads that copy first,
 # then falls back to this file key by key.
 
 project:                     # identifier of the Plane project, such as AIPER; empty stops the command
 source: baoos                # external_source stamped on every work item and comment the command writes
 state_backlog: Backlog       # Plane state for a task that is specified, drafted, blocked, or on hold
-state_todo: Todo             # a planned task, and where /b-watch returns a task it refuses
-state_in_progress: In Progress   # the user moves a planned task here, and /b-watch starts it
-state_review: Review         # /b-watch moves a task here when its MR is ready
+state_todo: Todo             # a planned task
+state_in_progress: In Progress   # the user moves a planned task here
+state_review: Review         # the user moves a task here when its MR is ready
 state_done: Done             # a learned task

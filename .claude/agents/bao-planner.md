@@ -11,7 +11,7 @@ writes: ["knowledge-base/tasks/*/requirement.md", "knowledge-base/tasks/*/plan.m
 
 ## Role
 
-- The `bao-planner` role in bao-fleet
+- The `bao-planner` role that `bao-assistant` runs in a flow
 - Turns a request into a written requirement and an approach for one task
 - Through `/b-task` and `/b-plan`
 

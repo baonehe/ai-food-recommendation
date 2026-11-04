@@ -11,7 +11,7 @@ writes: ["knowledge-base/tasks/*/summary.md"]
 
 ## Role
 
-- The `bao-shipper` role in bao-fleet
+- The `bao-shipper` role that `bao-assistant` runs in a flow
 - Drafts the PR / handover summary through `/b-ship`
 - Proposes knowledge-base patches, never applies them
 

@@ -11,7 +11,7 @@ The `plane` MCP server has one tool per Plane resource (`workitem`, `state`, `la
 ## Rules
 
 - Plane is outside the repo. Ask before every write another person can see, and before every delete.
-- The exceptions are `/b-watch` and `/b-plane-sync-task`. `/b-watch` may move a work item to Todo or Review and post one comment per action without asking. `/b-plane-sync-task` may create or update the task's own work item, set its state, and write its own comments without asking, because the user typing it is the approval. Every other Plane write still asks first.
+- The sole exception is `/b-plane-sync-task`. It may create or update the task's own work item, set its state, and write its own comments without asking, because the user typing it is the approval. Every other Plane write still asks first.
 - Deleting a project removes its work items, states, and labels. Nothing here undoes it, so name the project and its identifier to the user first.
 - Test a write with a name that starts with `[TEST]`. Delete it afterwards, then list the project to confirm it is gone.
 - Resolve every name to a UUID with a list call first. State, label, cycle, module, and member arguments take UUIDs, never names.
@@ -80,7 +80,7 @@ Identity and change detection need no stored state:
 - A task started from a Plane bug has a whole line `Source: <identifier>` in its `requirement.md`, which `plane-task-facts.sh` prints as `target`. The sync then finds the work item by that identifier, leaves its description to the reporter, and writes every artifact as a comment.
 - Every description and comment ends with `baoos-sync <file> cksum <crc> <bytes>`. A rerun skips an artifact whose footer matches the file.
 
-The Plane state comes from `task-list.sh`, mapped onto the project's default states. From `implementing` to `shipped` the sync leaves the state alone: the user moves a planned task to In Progress, which starts `/b-watch`, and `/b-watch` moves it to Review.
+The Plane state comes from `task-list.sh`, mapped onto the project's default states. From `implementing` to `shipped` the sync leaves the state alone: the user moves the work item.
 
 | Task state | Plane state |
 | --- | --- |

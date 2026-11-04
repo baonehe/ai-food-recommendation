@@ -11,7 +11,7 @@ writes: plan-scope
 
 ## Role
 
-- The `bao-coder` role in bao-fleet
+- The `bao-coder` role that `bao-assistant` runs in a flow
 - Implements the active task through `/b-implement`
 - Stays inside the file scope that task's `plan.md` already committed
 

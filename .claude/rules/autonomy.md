@@ -11,7 +11,7 @@ Every question a command asks has a class. The class decides whether to ask.
 | Human decision | Requirement, plan, a fact for `knowledge-base/` | Stop and ask, as the command says |
 | Irreversible or outward | Push, merge, opening an MR, writing to Plane | The `permissions` rules in `settings.local.json` decide. This rule adds no stop |
 
-At the trusted level, a trivial or small plan is reversible execution, and `/b-task` says how. At the continuous level, a requirement and a plan of a task that an approved map links are reversible execution too, and bao-fleet says how.
+At the trusted level, a trivial or small plan is reversible execution, and `/b-task` says how. At the continuous level, a requirement and a plan of a task that an approved map links are reversible execution too, and `bao-assistant` says how.
 
 ## Steps
 

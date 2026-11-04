@@ -15,11 +15,7 @@
      and `continuous` for a plan of a task a map approved for a continuous
      run links. plan-gate.sh refuses `trusted` unless autonomy-level.sh and
      task-size.sh agree, and `continuous` unless autonomy-level.sh and
-     continuous-approval.sh agree.
-     Checked against code: absent until /b-implement checks a plan 2 or
-     more days old against the code. plan-age.sh counts it with Updated,
-     the later date winning, and plan-gate.sh refuses a plan whose
-     latest date is 2 or more days back. -->
+     continuous-approval.sh agree. -->
 
 ## Options considered
 
@@ -95,21 +91,6 @@
      case and one failure case, and test-gate.sh refuses a feature that lacks
      a passing row for either. Leave it empty when the project has no
      verification skill. -->
-
-## Agents
-<!-- The agents this task runs with, one `- <role> <mode>` line each, in
-     order. Roles: session · coder · tester · reviewer · shipper. Modes:
-     tab · pane · subagent. Each role appears once at most. Leave it empty
-     for one session in one tab. A `subagent` row must be the only row:
-     that session dispatches the bao-* roles itself. plan-gate.sh refuses
-     any other line. batch-orca.sh starts one agent per tab or pane row.
-     A subagent row starts one session. -->
-
-## Why one task
-<!-- Only when the file list is longer than `Max files per task` in
-     CONVENTIONS.md (15 when that is blank): why this cannot be split into
-     smaller tasks. plan-gate.sh refuses the plan without it. Leave it empty
-     otherwise. -->
 
 ## Risks
 <!-- What could break that is not in the file list above. -->

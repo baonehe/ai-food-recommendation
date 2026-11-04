@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # `/b-parallel <task1> <task2> [...]`
 
-This command starts building and stops there. To take each task through tests, review, an MR, and CI until it is ready to merge, use `/b-batch start`.
+This command starts building and stops there. To take each task through tests, review, and an MR, ask `bao-assistant`.
 
 ## Steps
 

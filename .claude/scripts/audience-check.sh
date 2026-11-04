@@ -11,7 +11,6 @@ violation() { printf '✗ %s\n' "$1" >&2; fail=3; }
 is_exception() {
 	case "$1" in
 	parallel.yml)              return 0 ;;  # per-project config, deliberately not MANIFEST-owned
-	batch.yml)                 return 0 ;;  # per-project overrides of templates/batch.yml, likewise
 	plane.yml)                 return 0 ;;  # per-project overrides of templates/plane.yml, likewise
 	backlog.yml)               return 0 ;;
 	pages.yml)                 return 0 ;;  # the project's HTML pages folder, copied from templates/pages.yml, likewise

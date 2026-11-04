@@ -40,7 +40,6 @@ Ships the named task, or the newest `reviewed` entry.
 - **Never write to `knowledge-base/` without explicit approval**, one patch at a time. `/b-ship` defers every knowledge-base patch for `/b-knowledge`.
 - Do not tick an acceptance criterion without evidence. "Looks right" is not evidence. Write each criterion as `- [x] <criterion> · Evidence: <test name, command output, or path>`, one line per criterion in `requirement.md`. `summary-check.sh` refuses a missing line, an unticked one, and one without `Evidence:`.
 - If the test command is not recorded in `operations/commands.md` and `test-report.md` has no `Waived:` line, stop and point at `/b-knowledge operations`. Do not guess it.
-- In a batch worktree, every question this command would put to the user goes to `sh .claude/scripts/batch-store.sh ask . "<the question>"` instead. When it exits 0, the batch report now carries the question. Stop there and leave the step unfinished. When it exits 1, this is not a batch run, so ask the user as the step says.
 - Never write inside `.claude/`.
 
 ## Output shape

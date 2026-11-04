@@ -1,5 +1,7 @@
 ---
 tier: required
+retired:
+  - old: "## How many files one task may change before it must be split"
 ---
 # Conventions
 
@@ -14,14 +16,6 @@ Created: {{DATE}} · Updated: {{DATE}}
      Example: Source: `.prettierrc` · `.eslintrc.cjs`, enforced in CI only -->
 
 Source: ____
-
-## How many files one task may change before it must be split
-<!-- A plan whose file list is longer than this number must say under
-     `## Why one task` why the work cannot be split, or plan-gate.sh refuses
-     it. Leave the blank and the limit is 15.
-     Example: Max files per task: 10 -->
-
-Max files per task: ____
 
 ## Which changes the quick lane may take
 <!-- kb:optional -->

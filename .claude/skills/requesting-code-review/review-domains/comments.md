@@ -19,7 +19,6 @@ End the domain's report with one line that counts each kind, such as `Comments: 
 ## Blocking 🔴
 
 - Does an added comment say what the code does, list its steps, tell its history, or name the feature, task, or ticket it came from, instead of the reason for a decision?
-- Does an added comment run past 2 lines, or name another option it was compared with? `sh .claude/scripts/comment-check.sh . <task-name>` prints both.
 
 ## Should fix 🟡
 

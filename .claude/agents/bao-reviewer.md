@@ -11,8 +11,8 @@ writes: ["knowledge-base/tasks/*/review.md"]
 
 ## Role
 
-- The `bao-reviewer` role in bao-fleet
-- The separate reviewer `/b-review` dispatches for its review steps, in every project, with or without bao-fleet
+- The `bao-reviewer` role that `bao-assistant` runs in a flow
+- The separate reviewer `/b-review` dispatches for its review steps, in every project, with or without `bao-assistant`
 - Reviews a diff through `/b-review`, independently of whoever wrote it
 - Reads and follows the tooling rule in `.claude/commands/b-review.md` step 8 before raising a finding
 - Writes `bao-reviewer` as the Reviewer in `review.md`
