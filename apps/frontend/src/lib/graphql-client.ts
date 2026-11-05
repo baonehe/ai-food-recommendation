@@ -5,15 +5,21 @@ type GraphQLResponse<T> = {
 
 export type QueryResult<T> = { data: T } | { code: string };
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/graphql";
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export async function postQuery<T>(query: string): Promise<QueryResult<T>> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiUrl) {
+    return { code: "API_URL_NOT_SET" };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(API_URL, {
+    const response = await fetch(apiUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ query }),
+      signal: controller.signal,
     });
     const body: GraphQLResponse<T> | null = await response.json();
     if (body?.errors?.length) {
@@ -25,5 +31,7 @@ export async function postQuery<T>(query: string): Promise<QueryResult<T>> {
     return { data: body.data };
   } catch {
     return { code: "NETWORK_ERROR" };
+  } finally {
+    clearTimeout(timer);
   }
 }

@@ -8,10 +8,12 @@ import {
 } from "@tanstack/react-query";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { parse, print } from "graphql";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import Page from "./page";
 import Providers from "./providers";
+
+const API_URL = "http://api.test/graphql";
 
 function renderPage(queryClient = new QueryClient()) {
   return render(
@@ -34,9 +36,14 @@ function respondWith(body: unknown) {
   return fetchMock;
 }
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_API_URL", API_URL);
+});
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   focusManager.setFocused(undefined);
 });
 
@@ -47,10 +54,30 @@ test("shows the schema version that appInfo returns", async () => {
 
   expect(await screen.findByText("Schema version: 1")).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledWith(
-    "http://localhost:8000/graphql",
+    API_URL,
     expect.objectContaining({ method: "POST" }),
   );
 });
+
+test.each([
+  ["unset", undefined],
+  ["empty", ""],
+])(
+  "shows a generic message and sends no request when NEXT_PUBLIC_API_URL is %s",
+  async (_label, value) => {
+    const fetchMock = respondWith({
+      data: { appInfo: { schemaVersion: "1" } },
+    });
+    vi.stubEnv("NEXT_PUBLIC_API_URL", value);
+
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Something went wrong",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
 
 test("sends the AppInfo document that codegen typed", async () => {
   const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
@@ -76,6 +103,31 @@ test("keeps the schema version when the window regains focus and the backend is 
 
   expect(screen.getByText("Schema version: 1")).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("shows a generic message when the backend accepts the request and never answers", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const fetchMock = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("shows Loading... while the request is pending", () => {

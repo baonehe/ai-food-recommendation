@@ -1,7 +1,7 @@
 # Progress on 2026-11-03-frontend-typed-query
 
 > [!SUCCESS] Complete
-> Created `2026-11-04` · Updated `2026-11-04` · Started at `231dcc93db07612b0e88443b417d9358671f7047`
+> Created `2026-11-04` · Updated `2026-11-05` · Started at `231dcc93db07612b0e88443b417d9358671f7047`
 
 <!-- Status: In progress while any breakdown item is unticked · Complete once
      every one is. Set Updated each time an item is ticked. Started at is the
@@ -37,6 +37,17 @@
 - A headless Chromium run against `http://localhost:3000`, after `docker compose restart frontend` ran `npm ci` on the new lockfile, showed `Schema version: 1`, the title, and the `DATABASE_UNAVAILABLE` message with the GraphQL route mocked. It logged no console errors.
 - Review findings left as they are. The page reads only `data`, so a `queryFn` that rejects would show "Loading..." forever. `postQuery` catches every error, and `shows a generic message when the request itself fails` covers that. `useState` holds the `QueryClient` with no Suspense boundary, which TanStack's App Router guide warns about only when something suspends, and nothing does. `queryFn` ignores the abort `signal`, because `postQuery` takes none.
 - Codegen inside the container wrote `src/gql/` as root. `docker compose exec frontend chown -R 1000:1000 src/gql` gave it back to the host user.
+- Follow-up after the user removed the `http://localhost:8000/graphql` fallback by hand. `graphql-client.ts` keeps that removal and adds no URL. The edit left `API_URL` typed `string | undefined` with no semicolon, which `fetch` rejects under `tsc`.
+- `postQuery` now reads `process.env.NEXT_PUBLIC_API_URL` on each call, and returns `{ code: "API_URL_NOT_SET" }` without calling `fetch` when the value is unset or empty. The unset case follows the existing contract that `postQuery` never throws, and the page maps an unknown code to its generic message. A throw at module load would also break `next build` and every import of the file. An empty value is treated like an unset one, because `fetch("")` would post to the page's own URL. Undo by restoring a module-level `const` and a fallback.
+- Reading the variable on each call is what lets a test change it with `vi.stubEnv`. Next inlines the literal `process.env.NEXT_PUBLIC_API_URL` at build time in either position.
+- `page.test.tsx` stubs `NEXT_PUBLIC_API_URL` to `http://api.test/graphql` in `beforeEach` and asserts `fetch` received that value, so the test no longer depends on `BACKEND_PORT` or on the container's environment. This also covers the branch that `2026-11-03-frontend-app-info`'s review found untested. A new `test.each` covers the unset and empty cases. Red step: with the module-level constant, 3 tests failed, the value test with `http://localhost:1011/graphql` received and the two new ones with no `alert`. Green after the change, 13 of 13.
+- Checks ran with `docker compose exec -T frontend` and no service was started, restarted, or recreated: `npm test` 13 passed, `npm run lint`, `npm run format:check`, and `npx tsc --noEmit` all exited 0.
+
+- Review round 2 found that `postQuery` sent `fetch` no abort signal, so a backend that accepted the connection and never answered left the page on "Loading..." with no message. `postQuery` now aborts the request after `REQUEST_TIMEOUT_MS` (10 seconds), clears the timer in a `finally` block, and returns `NETWORK_ERROR` through its existing catch. Undo by removing the controller, the timer, and the constant.
+- The timer covers the body read as well as the response headers, because the abort signal also cancels `response.json()`. The timeout is 10 seconds because a healthy local query returns in milliseconds and no requirement names a value. Change the constant to tune it.
+- The fix uses `AbortController` and `setTimeout` and not `AbortSignal.timeout`, so the test can fake the timer with `vi.useFakeTimers`.
+- `graphql-client.ts` still reads only `process.env.NEXT_PUBLIC_API_URL` and adds no fallback URL, which keeps the user's earlier decision.
+- Red step: `shows a generic message when the backend accepts the request and never answers` failed with no `alert` and "Loading..." on screen. Green after the change, 14 of 14. `npm run lint`, `npm run format:check`, and `npx tsc --noEmit` exited 0, all through `docker compose exec -T frontend`, with no service started, restarted, or recreated.
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
