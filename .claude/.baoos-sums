@@ -1,7 +1,7 @@
 2414484307 2602 CLAUDE.md
 2556471441 1433 MANIFEST
 2323861118 3893 agents/bao-archify.md
-648106861 3605 agents/bao-assistant.md
+2226079797 3612 agents/bao-assistant.md
 3534359781 2113 agents/bao-auditor.md
 1653580678 770 agents/bao-coder.md
 2077804590 780 agents/bao-debugger.md
@@ -70,11 +70,11 @@
 3104741242 1122 references/one-sitting-plan.md
 3876894389 2929 references/task-interview.md
 1038760224 1274 rules/agent-docs.md
-166702700 2436 rules/autonomy.md
+127381505 2436 rules/autonomy.md
 278530380 567 rules/baoos.markdownlint.jsonc
-2129104906 7242 rules/components.md
+2509227333 7242 rules/components.md
 4020438819 3884 rules/markdown.md
-3328182029 9155 rules/writing.md
+1980604313 9155 rules/writing.md
 4095126917 933 scripts/agentic-mermaid-check.sh
 2397865286 829 scripts/agentic-mermaid-render.sh
 2553993776 723 scripts/archify-light.sh
@@ -95,9 +95,9 @@
 1282430180 1981 scripts/doc-parse.awk
 3943508173 5748 scripts/feedback-item.sh
 1217068880 1257 scripts/fence.awk
-120391030 3254 scripts/final-check.sh
+1064706840 4049 scripts/final-check.sh
 4194496210 896 scripts/fleet-agent.sh
-623958345 1240 scripts/fleet-scope-check.sh
+556798410 3370 scripts/fleet-scope-check.sh
 1406765042 4982 scripts/flow-next.sh
 34023783 9759 scripts/git-host.sh
 1538663804 1596 scripts/growth-home.sh
@@ -119,7 +119,7 @@
 1010557714 9223 scripts/live-check.sh
 2518612226 1585 scripts/markdownlint-check.sh
 346612034 1929 scripts/no-change-check.sh
-3669436966 3667 scripts/orca-tabs.sh
+2084299107 6197 scripts/orca-tabs.sh
 2076179368 1771 scripts/pages-config.sh
 1531343173 824 scripts/plan-files.sh
 2296085942 6252 scripts/plan-gate.sh
@@ -139,7 +139,7 @@
 3458926876 6002 scripts/review-parse.awk
 3003191083 1903 scripts/review-refs.sh
 32884317 6706 scripts/scaffold.sh
-2462722483 2963 scripts/scope-check.sh
+1121858550 3277 scripts/scope-check.sh
 2172128503 2719 scripts/scope-guard-hook.sh
 961335057 1373 scripts/scope-overlap.sh
 2366847438 5213 scripts/skill-select.sh
@@ -164,11 +164,11 @@
 1279166136 707 scripts/writing-phrases.tsv
 635297710 3619 settings.json
 3135198696 6126 skills/bao-assistant/SKILL.md
-1865257087 13592 skills/bao-assistant/conduct.md
+1030521629 16442 skills/bao-assistant/conduct.md
 4242551815 2971 skills/bao-assistant/feedback-template.md
 139200219 21415 skills/bao-assistant/guide.md
 932250761 6684 skills/bao-case-audit/SKILL.md
-141017481 18658 skills/bao-case-audit/catalog.md
+3740522855 18658 skills/bao-case-audit/catalog.md
 1143009931 1464 skills/bao-case-audit/record-template.md
 3154161073 5134 skills/bao-convert-to-html/SKILL.md
 710306062 3117 skills/bao-convert-to-html/assets/diagram.cjs

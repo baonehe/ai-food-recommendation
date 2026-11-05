@@ -3,11 +3,17 @@
 # of another task being built is that task's change.
 set -eu
 
-[ $# -eq 2 ] || { echo "usage: scope-check.sh <project-dir> <task-name>" >&2; exit 2; }
+usage="usage: scope-check.sh <project-dir> <task-name> [--only-paths <file>]"
+[ $# -eq 2 ] || { [ $# -eq 4 ] && [ "$3" = "--only-paths" ]; } || { echo "$usage" >&2; exit 2; }
 
 SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
 TASK=$2
+ONLY=''
+if [ $# -eq 4 ]; then
+	[ -f "$4" ] || { echo "✗ no such paths file: $4" >&2; exit 2; }
+	ONLY=$4
+fi
 
 TMPD=$(mktemp -d)
 trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
@@ -26,36 +32,40 @@ for dir in "$PROJECT"/knowledge-base/tasks/*/; do
 	sh "$SCRIPTS/plan-files.sh" "$PROJECT" "$other" >> "$TMPD/others" 2>/dev/null || true
 done
 
-# --no-renames splits a rename into a deletion and an addition, so both paths are
-# checked. A path git still escapes, with a quote, backslash, or newline, is a stray.
-if ! porcelain=$(cd "$PROJECT" \
-	&& git -c core.quotePath=false status --porcelain --no-renames -uall); then
-	echo "✗ cannot read git status in $PROJECT. Scope cannot be checked" >&2
-	exit 2
-fi
+if [ -n "$ONLY" ]; then
+	grep -v '^$' "$ONLY" | sort -u > "$TMPD/changed" || true
+else
+	# --no-renames splits a rename into a deletion and an addition, so both paths are
+	# checked. A path git still escapes, with a quote, backslash, or newline, is a stray.
+	if ! porcelain=$(cd "$PROJECT" \
+		&& git -c core.quotePath=false status --porcelain --no-renames -uall); then
+		echo "✗ cannot read git status in $PROJECT. Scope cannot be checked" >&2
+		exit 2
+	fi
 
-PROGRESS="$PROJECT/knowledge-base/tasks/$TASK/progress.md"
-start=''
-if [ -f "$PROGRESS" ]; then
-	start=$(sed -n 's/.*Started at `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$PROGRESS" | head -n 1)
-fi
-committed=''
-if [ -z "$start" ]; then
-	echo "⚠ progress.md records no start commit, so only uncommitted changes are checked" >&2
-elif ! (cd "$PROJECT" && git cat-file -e "$start^{commit}") 2>/dev/null; then
-	echo "⚠ start commit $start is not in this repo, so only uncommitted changes are checked" >&2
-elif ! committed=$(cd "$PROJECT" \
-	&& git -c core.quotePath=false diff --no-renames --name-only "$start" HEAD); then
-	echo "✗ cannot diff $start..HEAD in $PROJECT. Scope cannot be checked" >&2
-	exit 2
-fi
+	PROGRESS="$PROJECT/knowledge-base/tasks/$TASK/progress.md"
+	start=''
+	if [ -f "$PROGRESS" ]; then
+		start=$(sed -n 's/.*Started at `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$PROGRESS" | head -n 1)
+	fi
+	committed=''
+	if [ -z "$start" ]; then
+		echo "⚠ progress.md records no start commit, so only uncommitted changes are checked" >&2
+	elif ! (cd "$PROJECT" && git cat-file -e "$start^{commit}") 2>/dev/null; then
+		echo "⚠ start commit $start is not in this repo, so only uncommitted changes are checked" >&2
+	elif ! committed=$(cd "$PROJECT" \
+		&& git -c core.quotePath=false diff --no-renames --name-only "$start" HEAD); then
+		echo "✗ cannot diff $start..HEAD in $PROJECT. Scope cannot be checked" >&2
+		exit 2
+	fi
 
-# Whole-line comparisons: splitting on whitespace let the halves of one path
-# match the halves of another, so a stray could pass by sharing a prefix.
-{
-	printf '%s\n' "$porcelain" | cut -c4-
-	printf '%s\n' "$committed"
-} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sort -u > "$TMPD/changed" || true
+	# Whole-line comparisons: splitting on whitespace let the halves of one path
+	# match the halves of another, so a stray could pass by sharing a prefix.
+	{
+		printf '%s\n' "$porcelain" | cut -c4-
+		printf '%s\n' "$committed"
+	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sort -u > "$TMPD/changed" || true
+fi
 
 stray=""
 while IFS= read -r path; do

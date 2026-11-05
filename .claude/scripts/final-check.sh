@@ -40,9 +40,34 @@ for kind in lint boundary; do
 	add "$(printf '%s\n' "$out" | head -n 20 | sed 's/^/  /')"
 done
 
-base=$(sh "$SCRIPTS/base-ref.sh" "$PROJECT" "$TASK" 2>/dev/null | cut -f1) || base=''
-[ -n "$base" ] || base=HEAD
+start=''
+PROGRESS="knowledge-base/tasks/$TASK/progress.md"
+if [ -f "$PROGRESS" ]; then
+	start=$(sed -n 's/.*Started at `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$PROGRESS" | head -n 1)
+	if [ -n "$start" ]; then
+		start=$(git rev-parse --verify --quiet "$start^{commit}" 2>/dev/null) || start=''
+	fi
+	if [ -n "$start" ] && ! git merge-base --is-ancestor "$start" HEAD 2>/dev/null; then
+		start=''
+	fi
+fi
+if [ -n "$start" ]; then
+	base=$start
+else
+	base=$(sh "$SCRIPTS/base-ref.sh" "$PROJECT" "$TASK" 2>/dev/null | cut -f1) || base=''
+	[ -n "$base" ] || base=HEAD
+fi
 markdown=$(sh "$SCRIPTS/diff-scope.sh" "$PROJECT" "$TASK" 2>/dev/null | grep '\.md$') || markdown=''
+if [ -n "$start" ]; then
+	since=$( {
+		git -c core.quotePath=false diff --name-only "$start"
+		git -c core.quotePath=false ls-files --others --exclude-standard
+	} | sort -u)
+	markdown=$(printf '%s\n' "$markdown" | while IFS= read -r path; do
+		[ -n "$path" ] || continue
+		printf '%s\n' "$since" | grep -Fxq -- "$path" && printf '%s\n' "$path"
+	done)
+fi
 hits=$(printf '%s\n' "$markdown" | while IFS= read -r path; do
 	[ -f "$path" ] || continue
 	found=$( {

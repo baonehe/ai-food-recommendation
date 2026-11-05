@@ -54,7 +54,7 @@ Hold a task and tell the user why when either of these is true. Start it when a 
 
 ## Write the flow
 
-1. A new task needs a task folder before `flow-next.sh --init`. Both task commands run in the main checkout, where this session is, so the folder starts under the main checkout's `knowledge-base/tasks/`. Run `/b-task` for a request that needs a requirement. For a quick fix, run `sh .claude/scripts/task-new.sh --kind quick . <slug>`. Never write the folder by hand.
+1. A new task needs a task folder before `flow-next.sh --init`. Both task commands run in the main checkout, where this session is, so the folder starts under the main checkout's `knowledge-base/tasks/`. Run `/b-task` for a request that needs a requirement. The assistant runs `/b-task` itself through the Skill tool and never asks the user to type it. For a quick fix, run `sh .claude/scripts/task-new.sh --kind quick . <slug>`. Never write the folder by hand.
 2. The task name is the folder name, the last part of the path `task-new.sh` prints, such as `2026-11-04-fix-login`. It is never the slug.
 3. When `<checkout>` is a worktree, move the folder after `/b-task` ends, or after `task-new.sh` for a quick fix, and before `flow-next.sh --init`. Run `mkdir -p <checkout>/knowledge-base/tasks`, then `mv knowledge-base/tasks/<task> <checkout>/knowledge-base/tasks/<task>`, then `sh .claude/scripts/task-dashboard.sh .` and `sh .claude/scripts/task-dashboard.sh <checkout>`. Each command is its own call. In the main checkout the folder is already in place.
 4. A task that already has `flow.md` in `<checkout>` runs without asking. Skip to Run each step.
@@ -64,6 +64,21 @@ Hold a task and tell the user why when either of these is true. Start it when a 
 8. When the flow has no planner, write `requirement.md` and `plan.md` in `<checkout>/knowledge-base/tasks/<task>/` from the request. `bao-coder` builds only inside a committed file scope, and `plan-gate.sh` needs an approved plan. These two files are the only writes the assistant makes besides `flow.md`.
 
 ## Run each step
+
+Run every running task in one loop. Send a step's request and never wait on that tab, so a task the user gives while another runs starts at once. Claude Code delivers a message the user types between tool calls, so no single call may block for long.
+
+A task has a step in flight from the moment its request is sent until its result is handled. Keep the handle of each tab with a step in flight.
+
+Each pass of the loop:
+
+1. Start or advance every task that has no step in flight and can move. A task the user just gave counts, once it has a checkout, passes Hold a task, and has its flow. Run Send a step for each of them.
+2. Run `sh .claude/scripts/orca-tabs.sh ready . 120 <handle>...` with the handle of every tab that has a step in flight. It polls `orca worktree ps --json` every 5 seconds and prints the first of those rows whose agent is not working, as the registry row, a tab, and the state.
+   - Exit 3. Every tab is still working at the timeout. Start the next pass.
+   - Exit 1. No handle names a task row, or Orca failed, and the message on stderr says which. With no step in flight the loop is over. Otherwise report the stderr message to the user.
+   - Exit 0. Run Handle a result for the printed row, then start the next pass.
+3. Stop the loop when no task has a step in flight and none can move. A task held for a question or a stop does not count as one that can move.
+
+### Send a step
 
 Before each step, read `flow.md` again, because the user may have edited it, then run:
 
@@ -82,33 +97,43 @@ It prints `<action><TAB><reason>`. The action is a role, `stop`, or `done`. Neve
 
    The title is the role name exactly, such as `bao-planner`, never `planner` or `bao-planner tab`. Every role gets its own tab, never a split pane. Keep the `handle` and `tabId` the command returns, and record them with `orca-tabs.sh add`. `--agent <role>` loads the role's system prompt, `tools`, and `model`. A role left running from an earlier step is reused when the flow comes back to it.
 3. A leftover tab with a stale title is renamed only after `orca terminal show --terminal <handle> --json` confirms it holds that role's agent. Every other tab is the user's own.
-4. Send the request in plain language, then wait:
+4. Right before sending the request, take the scope snapshot:
+
+   ```bash
+   sh .claude/scripts/fleet-scope-check.sh snapshot <checkout> <task>
+   ```
+
+   It records the path and a content checksum of every path `git status` lists in `<checkout>`, under that checkout's own git directory. The flow commits nothing between steps, so the files of the earlier steps and the user's own uncommitted work are already in the status when a step starts. The check after `done` judges only the paths that changed since this snapshot. Take it again before every step, including a role the flow comes back to.
+5. Send the request in plain language, and do not wait on the tab:
 
    ```bash
    orca terminal send --terminal <handle> --text "<your request to this role>" --enter --wait-submit 30 --json
-   orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 120000 --json
    ```
 
-5. Read the role's state and output. The state is the `agents[]` entry of `orca worktree ps --json` whose `paneKey` is the terminal's `tabId` and `leafId` joined by `:`.
+   The task has a step in flight now. Add the tab's handle to the handles that step 2 of the loop passes to `ready`.
 
-   ```bash
-   orca worktree ps --json
-   orca terminal read --terminal <handle> --limit 120
-   ```
+### Handle a result
 
-   - `waiting`, no agent entry for that pane, or any state not named here. Stop and relay what you read to the user. Never answer for the role, even when the answer looks obvious.
-   - `working`. The turn is still running. Run the same `orca terminal wait` command again, then read again. Repeat until the state changes, and report to the user only for a stop listed under What stops the flow.
-   - `done`. Run the scope check below.
+`ready` prints the registry row and the state of one tab. The state is the `agents[]` entry of `orca worktree ps --json` whose `paneKey` is the row's tab id and the terminal's leaf id joined by `:`, and `ready` prints `missing` when there is no such entry. Read the role's output:
 
-6. On `done`, run `sh .claude/scripts/fleet-scope-check.sh <checkout> <role> <task>`. A non-zero exit means the role touched something outside its declared scope. Show the user what the script printed and stop. Do not report the work as done, and do not decide whether to keep or revert the stray change.
-7. When the scope check passes, run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It ticks the step. After a failed test or a 🔴 finding it appends a repair round and unticks the steps that run again.
-8. Ask `flow-next.sh` for the next step, and repeat. Do not stop between steps.
+```bash
+orca terminal read --terminal <handle> --limit 120
+```
+
+- `waiting`, `missing`, or any state not named here. Hold this task and take the handle out of the handles in flight. Never answer for the role, even when the answer looks obvious.
+- `done`. Run the scope check below.
+
+Before asking the user, run `sh .claude/scripts/orca-tabs.sh ready . 0 <handle>...` with the handles still in flight, and handle each row it prints, until it exits 3. Then put every question collected in one message, in the format of `.claude/rules/autonomy.md`. Each question's title names its task, and the numbers keep counting across rounds. A question holds only its own task, and every other task keeps running. On the user's answer, send it unchanged to that role's tab with `orca terminal send`, and put the handle back in flight.
+
+1. On `done`, run `sh .claude/scripts/fleet-scope-check.sh <checkout> <role> <task>`. A non-zero exit means the role changed something outside its declared scope since the snapshot. Show the user what the script printed and hold the task. Do not report the work as done, and do not decide whether to keep or revert the stray change. A `no scope snapshot` warning means step 4 of Send a step was skipped, so every changed path was checked. Tell the user.
+2. When the scope check passes, run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It ticks the step. After a failed test or a 🔴 finding it appends a repair round and unticks the steps that run again.
+3. Take the handle out of the handles in flight. The task has no step in flight, so step 1 of the next pass asks `flow-next.sh` for its next step. Do not stop between steps.
 
 A role's tab is a full coding-agent session. It may dispatch its own subagents, and `fleet-scope-check.sh` checks the resulting file changes whoever produced them.
 
 ## What stops the flow
 
-Stop and report to the user in these cases, and in no others.
+Stop the task and report to the user in these cases, and in no others. The other tasks keep running.
 
 - `flow-next.sh` prints `stop`. A repair loop reached 3 rounds, or a report is missing or malformed. Show the reason.
 - A role is in `waiting`. Relay its question.

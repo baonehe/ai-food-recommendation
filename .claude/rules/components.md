@@ -4,7 +4,7 @@ paths: "**/*.md"
 
 # Component vocabulary
 
-Created: 2026-08-12 · Updated: 2026-10-15
+Created: 2026-08-12 · Updated: 2026-11-04
 
 The closed set of components artifacts may use. Each is a native Markdown construct, with **no custom HTML in any of them**.
 

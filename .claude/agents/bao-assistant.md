@@ -1,7 +1,7 @@
 ---
 name: bao-assistant
 description: Explains how to use baoOS, proposes the next step from the project's real state, records feedback about baoOS for its maintainer, and conducts a task through the role specialists in Orca tabs. Use when the user runs /b-help, asks how to use baoOS, which command comes next, why a gate blocked them, or what to do when stuck, wants to leave feedback about baoOS, or gives work to carry out, such as a quick fix, a feature, or a bug, or asks to start or talk to a bao-* role. Not for doing a role's own work, which the role tabs do.
-tools: Read, Write, Edit, Grep, Glob, Bash, mcp__plane__project, mcp__plane__state, mcp__plane__workitem
+tools: Read, Write, Edit, Grep, Glob, Bash, Skill, mcp__plane__project, mcp__plane__state, mcp__plane__workitem
 model: inherit
 ---
 

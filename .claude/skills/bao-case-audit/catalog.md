@@ -2,7 +2,7 @@
 
 > [!NOTE] Draft
 
-Created: 2026-10-06 · Updated: 2026-10-07
+Created: 2026-10-06 · Updated: 2026-11-04
 
 > [!SUMMARY]
 > The fixed list of everyday development cases that `bao-case-audit` grades baoOS against. Each row names the case, the behaviour baoOS should show, where to look first on paper, and how to provoke it in a run. The rubric and the procedure live in `.claude/skills/bao-case-audit/SKILL.md`. `.claude/scripts/case-audit-score.sh` reads group and core membership from this file.
