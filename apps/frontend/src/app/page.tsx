@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { postQuery } from "../lib/graphql-client";
+import type { AppInfoQuery } from "../gql/graphql";
+import { postQuery, type QueryResult } from "../lib/graphql-client";
 
-type AppInfoData = { appInfo?: { schemaVersion?: unknown } | null };
+const APP_INFO_QUERY = "query AppInfo { appInfo { schemaVersion } }";
 
 type State =
   | { status: "loading" }
@@ -20,29 +21,27 @@ const ERROR_MESSAGES = new Map([
 
 const FALLBACK_MESSAGE = "Something went wrong. Try again in a moment.";
 
-function toState(result: { data: AppInfoData } | { code: string }): State {
+function toState(result: QueryResult<AppInfoQuery> | undefined): State {
+  if (result === undefined) {
+    return { status: "loading" };
+  }
   if ("code" in result) {
     return { status: "error", code: result.code };
   }
   const schemaVersion = result.data.appInfo?.schemaVersion;
-  if (typeof schemaVersion !== "string") {
+  if (schemaVersion == null) {
     return { status: "error", code: "UNKNOWN_ERROR" };
   }
   return { status: "value", schemaVersion };
 }
 
 export default function Page() {
-  const [state, setState] = useState<State>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-    postQuery<AppInfoData>("{ appInfo { schemaVersion } }").then((result) => {
-      if (active) setState(toState(result));
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data } = useQuery({
+    queryKey: ["appInfo"],
+    queryFn: () => postQuery<AppInfoQuery>(APP_INFO_QUERY),
+    staleTime: Infinity,
+  });
+  const state = toState(data);
 
   if (state.status === "loading") {
     return <p>Loading...</p>;
