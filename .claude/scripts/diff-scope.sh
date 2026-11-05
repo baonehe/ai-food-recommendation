@@ -46,6 +46,6 @@ esac
 			print path
 		}
 	'
-} | grep -v '^knowledge-base/' | grep -v '^$' | LC_ALL=C sort -u
+} | grep -v '^knowledge-base/' | grep -v '^$' | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | LC_ALL=C sort -u
 
 exit "$rc"

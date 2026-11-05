@@ -84,6 +84,7 @@ scripts/archify-light.sh
 scripts/audience-check.sh
 scripts/autonomy-level.sh
 scripts/backlog-pull.sh
+scripts/baoos-paths.sh
 scripts/base-ref.sh
 scripts/base-worktree.sh
 scripts/browser-mcp-check.sh

@@ -46,13 +46,24 @@ fi
 # does the function git names in each hunk header.
 CHANGED=$(mktemp)
 trap 'rm -f "$CHANGED"' EXIT HUP INT TERM
+changed_lines() {
+	set -- . ':(exclude)knowledge-base'
+	while IFS= read -r owned; do
+		[ -n "$owned" ] || continue
+		set -- "$@" ":(exclude,literal)$owned"
+	done <<EOF
+$(git -C "$PROJECT" -c core.quotePath=false diff --name-only "${base:-HEAD}" 2>/dev/null \
+		| sh "$CLAUDE_DIR/scripts/baoos-paths.sh" --owned "$PROJECT")
+EOF
+	git -C "$PROJECT" diff --no-color --no-ext-diff -U0 "${base:-HEAD}" -- "$@" 2>/dev/null
+}
 [ "$PLAN_MODE" = 1 ] || {
 	base=$(sh "$CLAUDE_DIR/scripts/base-ref.sh" "$PROJECT" ${TASK:+"$TASK"} 2>/dev/null | cut -f1)
-	git -C "$PROJECT" diff --no-color --no-ext-diff -U0 "${base:-HEAD}" \
-		-- . ':(exclude)knowledge-base' 2>/dev/null \
+	changed_lines \
 		| sed -n -e '/^+++ /d' -e '/^--- /d' -e 's/^@@[^@]*@@//p' -e '/^[-+]/p'
 	git -C "$PROJECT" -c core.quotePath=false ls-files -o --exclude-standard \
 		-- . ':(exclude)knowledge-base' \
+		| sh "$CLAUDE_DIR/scripts/baoos-paths.sh" "$PROJECT" \
 		| while IFS= read -r u; do
 			grep -Ihs '' -- "$PROJECT/$u" || true
 		done

@@ -33,7 +33,7 @@ for dir in "$PROJECT"/knowledge-base/tasks/*/; do
 done
 
 if [ -n "$ONLY" ]; then
-	grep -v '^$' "$ONLY" | sort -u > "$TMPD/changed" || true
+	grep -v '^$' "$ONLY" | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
 else
 	# --no-renames splits a rename into a deletion and an addition, so both paths are
 	# checked. A path git still escapes, with a quote, backslash, or newline, is a stray.
@@ -64,7 +64,7 @@ else
 	{
 		printf '%s\n' "$porcelain" | cut -c4-
 		printf '%s\n' "$committed"
-	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sort -u > "$TMPD/changed" || true
+	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
 fi
 
 stray=""

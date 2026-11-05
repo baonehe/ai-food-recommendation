@@ -81,6 +81,7 @@
 3377529073 3702 scripts/audience-check.sh
 283632157 1707 scripts/autonomy-level.sh
 2634082079 3257 scripts/backlog-pull.sh
+4294429286 1847 scripts/baoos-paths.sh
 1920522466 3870 scripts/base-ref.sh
 661318830 1439 scripts/base-worktree.sh
 2386982780 1664 scripts/browser-mcp-check.sh
@@ -91,7 +92,7 @@
 3275244096 6141 scripts/comment-check.sh
 3610148488 1482 scripts/continuous-approval.sh
 175292840 1324 scripts/debug-tag-check.sh
-54264099 1290 scripts/diff-scope.sh
+2207203544 1332 scripts/diff-scope.sh
 1282430180 1981 scripts/doc-parse.awk
 3943508173 5748 scripts/feedback-item.sh
 1217068880 1257 scripts/fence.awk
@@ -139,10 +140,10 @@
 3458926876 6002 scripts/review-parse.awk
 3003191083 1903 scripts/review-refs.sh
 32884317 6706 scripts/scaffold.sh
-1121858550 3277 scripts/scope-check.sh
+2860603412 3361 scripts/scope-check.sh
 2172128503 2719 scripts/scope-guard-hook.sh
 961335057 1373 scripts/scope-overlap.sh
-2366847438 5213 scripts/skill-select.sh
+3852949447 5586 scripts/skill-select.sh
 3998926670 2127 scripts/stop-gate-hook.sh
 3305062445 4364 scripts/summary-check.sh
 3325554036 728 scripts/task-dashboard-hook.sh
