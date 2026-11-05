@@ -14,4 +14,3 @@ paths:
 - Keep always-loaded context small. Put project-specific facts in `knowledge-base/`, task facts in the task folder, and detailed optional guidance in a path-scoped rule or command.
 - For each new prohibition, ask whether a positive condition or a check can express it more clearly. Keep an explicit `Never` when it prevents a concrete unsafe action.
 - Preserve the existing command vocabulary. Use the leading words that a user or agent will search for, then explain any less familiar term once.
-- Remove an instruction the model already follows only after an eval under `tests/eval/` shows the behaviour unchanged without it.

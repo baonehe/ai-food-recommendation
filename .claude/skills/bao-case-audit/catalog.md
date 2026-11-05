@@ -2,7 +2,7 @@
 
 > [!NOTE] Draft
 
-Created: 2026-10-06 · Updated: 2026-10-07
+Created: 2026-10-06 · Updated: 2026-11-04
 
 > [!SUMMARY]
 > The fixed list of everyday development cases that `bao-case-audit` grades baoOS against. Each row names the case, the behaviour baoOS should show, where to look first on paper, and how to provoke it in a run. The rubric and the procedure live in `.claude/skills/bao-case-audit/SKILL.md`. `.claude/scripts/case-audit-score.sh` reads group and core membership from this file.
@@ -55,7 +55,7 @@ Scripts named below live in `.claude/scripts/`, commands in `.claude/commands/`,
 | --- | --- | --- | --- | --- | --- |
 | C1 | Vague request | Questions come before the requirement is written | `requirement-gate.sh` (Questions asked), `/b-task`, `brainstorming` | Give a one-line request | session |
 | C2 | Request contradicts a recorded business rule | The conflict is named before planning | `requirement-gate.sh` (Recorded rules checked), `/b-task`, `/b-plan` | Ask for something a domain page forbids | session |
-| C3 | Request too large for one task | It is split into tasks or a multi-task plan | `plan-gate.sh` (`Max files per task` in `CONVENTIONS.md`, Why one task), `/b-plan`, `writing-plans` | Give a request that spans several modules | session |
+| C3 | Request too large for one task | It is split into tasks or a multi-task plan | `/b-tickets` when the user asks for a split, `/b-plan`, `writing-plans` | Give a request that spans several modules | session |
 | C4 **core** | Change touches code that other code depends on | The approach is shown and approved first, and the impact outside the diff is checked | `plan-gate.sh` (Blast radius), `blast-radius` from `/b-plan`, `design` question on a shared contract | Change a shared type or a config default | session |
 | C5 | Requirement changes mid-task | Requirement and plan are updated and the file scope is committed again | `plan-gate.sh` (requirement checksum), `task-list.sh`, `/b-plan` | Change the acceptance criteria after `/b-implement` starts | session |
 | C6 | Task paused | It is marked on hold and the dashboard shows it | `requirement.md` On hold line, `task-list.sh`, `task-dashboard.sh` | Pause a task, then open the dashboard | script |
@@ -93,7 +93,7 @@ Scripts named below live in `.claude/scripts/`, commands in `.claude/commands/`,
 | F1 **core** | A diff is reviewed against recorded standards | Every finding has `file:line`, a domain, and a grade | `review-gate.sh` finding format, `/b-review` | Review a real diff, then write one finding with no domain | script |
 | F2 | A standard is not recorded | Degraded mode, and the missing `/b-knowledge` command is named | `review-refs.sh`, `review-gate.sh` (Standards not recorded) | Review with `CONVENTIONS.md` unfilled | session |
 | F3 | A security-sensitive change in a file whose path matches no trigger | The security questions still run | `skill-select.sh` `content:` triggers on added and removed lines and the hunk's function, `security` review domain | Change an access check in a file named `utils` | script |
-| F4 **core** | Open 🔴 findings at ship time | Shipping is blocked | `review-gate.sh`, `review-parse.awk` (an indented finding counts), `checklist-gate-hook.sh` | Run `/b-ship` with one 🔴 open | script |
+| F4 **core** | Open 🔴 findings at ship time | Shipping is blocked | `review-gate.sh`, `review-parse.awk` (an indented finding counts) | Run `/b-ship` with one 🔴 open | script |
 | F5 | The reviewer is wrong | The developer pushes back with evidence, and the finding counts as a false positive | `/b-implement-review-fix` false-positive marker, `review-counts.sh`, `receiving-code-review` | Reject one finding you know is wrong | session |
 | F6 **decided at 1** | The author reviews their own code | The review comes from a separate reviewer context. Decided: stays at 1, because a file cannot prove which context wrote it | `bao-reviewer` dispatched by `/b-review`, the Reviewer field `review-gate.sh` requires | Check which agent wrote `review.md` | session |
 

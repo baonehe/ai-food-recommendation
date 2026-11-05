@@ -6,7 +6,7 @@
 #               requirement, without a second yes. It needs a filled
 #               knowledge-base/TESTING.md whose Handover checklist gives a pass
 #               condition in every row. Without that, the level reads as guided.
-#   continuous  bao-fleet runs a /b-map map without a stop between requirement,
+#   continuous  bao-assistant runs a /b-map map without a stop between requirement,
 #               plan, build, test, review, and ship. It needs the same
 #               TESTING.md as trusted, and a map whose ## Decided holds your
 #               one approval of its Destination, Out of scope, and a budget in

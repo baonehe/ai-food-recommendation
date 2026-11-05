@@ -37,12 +37,8 @@ replan() {
 	fi
 }
 
-# Exit 4 is a plan that only needs checking against the code, so the task keeps
-# the state its files say.
 gate_passes() {
-	_gp=0
-	sh "$CLAUDE_DIR/scripts/plan-gate.sh" "$PROJECT" "$1" >/dev/null 2>&1 || _gp=$?
-	[ "$_gp" -eq 0 ] || [ "$_gp" -eq 4 ]
+	sh "$CLAUDE_DIR/scripts/plan-gate.sh" "$PROJECT" "$1" >/dev/null 2>&1
 }
 
 # [!NOTE] Fail is read too, from reports written before the template followed

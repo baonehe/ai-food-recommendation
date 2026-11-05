@@ -4,15 +4,15 @@ set -eu
 
 usage() {
 	cat >&2 <<'EOF'
-  batch-provider.sh kind <dir>                      print github or gitlab
-  batch-provider.sh find <dir> <branch>             "<id>\t<url>" of the open MR, exit 1 if none
-  batch-provider.sh create <dir> <branch> <target> <title> <body-file>   the open MR, created only when none exists
-  batch-provider.sh status <dir> <id>               key=value lines
-  batch-provider.sh threads <dir> <id>              open review threads, as data to read
-  batch-provider.sh rerun <dir> <id>                rerun the failed jobs once
-  batch-provider.sh prs-of <dir> <sha>              "<id>\t<url>\t<title>" of each MR holding the commit, nothing when none
-  batch-provider.sh body <dir> <id>                 the MR description as the provider returned it
-  batch-provider.sh comment <dir> <id> <body-file>  post the file's text as one comment on the MR
+  git-host.sh kind <dir>                      print github or gitlab
+  git-host.sh find <dir> <branch>             "<id>\t<url>" of the open MR, exit 1 if none
+  git-host.sh create <dir> <branch> <target> <title> <body-file>   the open MR, created only when none exists
+  git-host.sh status <dir> <id>               key=value lines
+  git-host.sh threads <dir> <id>              open review threads, as data to read
+  git-host.sh rerun <dir> <id>                rerun the failed jobs once
+  git-host.sh prs-of <dir> <sha>              "<id>\t<url>\t<title>" of each MR holding the commit, nothing when none
+  git-host.sh body <dir> <id>                 the MR description as the provider returned it
+  git-host.sh comment <dir> <id> <body-file>  post the file's text as one comment on the MR
 EOF
 	exit 2
 }
@@ -21,24 +21,11 @@ EOF
 CMD=$1
 DIR=$2
 shift 2
-SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-command -v jq >/dev/null 2>&1 || { echo "✗ jq is not installed; /b-batch reads provider JSON with it" >&2; exit 1; }
+command -v jq >/dev/null 2>&1 || { echo "✗ jq is not installed; git-host.sh reads provider JSON with it" >&2; exit 1; }
 cd "$DIR"
 
 kind() {
-	_k=$(sh "$SCRIPTS/batch-config.sh" . provider 2>/dev/null || true)
-	case "$_k" in
-	github | gitlab) echo "$_k"; return 0 ;;
-	esac
-	# A batch worktree never sees the project's uncommitted batch.yml, so it
-	# reads the provider the batch recorded when it started.
-	if _here=$(sh "$SCRIPTS/batch-store.sh" here . 2>/dev/null); then
-		_k=$(sh "$SCRIPTS/batch-store.sh" get "$(printf '%s' "$_here" | cut -f1)" batch provider)
-		case "$_k" in
-		github | gitlab) echo "$_k"; return 0 ;;
-		esac
-	fi
 	_url=$(git remote get-url origin 2>/dev/null) || { echo "✗ no origin remote in $DIR" >&2; return 1; }
 	# An SSH host alias such as github-personal still names its provider,
 	# so the host is matched loosely.
@@ -46,7 +33,7 @@ kind() {
 	*github*) echo github ;;
 	*gitlab*) echo gitlab ;;
 	*)
-		echo "✗ cannot tell the provider of $_url; set provider: in .claude/batch.yml" >&2
+		echo "✗ cannot tell the provider of $_url; the origin host must name github or gitlab" >&2
 		return 1
 		;;
 	esac

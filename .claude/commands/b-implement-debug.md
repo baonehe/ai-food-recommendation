@@ -34,7 +34,6 @@ Resumes the named task, or the newest task whose `test-report.md` failed.
 - Never write a token, a password, or personal data into `progress.md` or `test-report.md`.
 - One fix at a time. Do not bundle a test fix with an implementation change.
 - Each reversible execution decision taken without asking goes under **Decisions made without asking** in `progress.md`, as `.claude/rules/autonomy.md` defines it. Add the section to an older `progress.md` that lacks it.
-- In a batch worktree, every question this command would put to the user goes to `sh .claude/scripts/batch-store.sh ask . "<the question>"` instead. When it exits 0, the batch report now carries the question. Stop there and leave the step unfinished. When it exits 1, this is not a batch run, so ask the user as the step says.
 - Never write inside `.claude/`.
 
 ## Output shape

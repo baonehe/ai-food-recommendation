@@ -44,7 +44,7 @@ commands:
   - name: b-tickets
     produces: approved child requirement.md and plan.md files, plus optional Plane work items
     chain: false
-    why: Splits an oversized Draft plan after /b-plan, then returns the approved children to the existing task chain
+    why: Splits a Draft plan the user chooses to break up, then returns the approved children to the existing task chain
   - name: b-map
     produces: knowledge-base/maps/<slug>.md and investigation or prototype tasks
     chain: false
@@ -73,14 +73,6 @@ commands:
     produces: .parallel/sessions.json (subagent/orca modes only)
     chain: false
     why: Runs tasks that already passed the gates above; it weakens none of them
-  - name: b-batch
-    produces: $BAOOS_HOME/batches/<repo>/<batch-id>/ (state and report, outside the project)
-    chain: false
-    why: Runs planned tasks through the existing gates in their own worktrees; it weakens none of them and changes no task state itself
-  - name: b-run-task
-    produces: none (runs the one command or remote action batch-next.sh names)
-    chain: false
-    why: The /b-batch supervisor sends it to a task's session; the command it runs produces that step's artifact
   - name: b-publish
     produces: a pushed branch and one MR
     chain: false
@@ -93,10 +85,6 @@ commands:
     produces: draft task requirements and Plane work items
     chain: false
     why: Imports open source issues by their URL and syncs new tasks through b-plane-sync-task; clarification and planning stay with the user
-  - name: b-watch
-    produces: one /b-batch run per task moved to In Progress, and Plane state moves and comments (outside the repo)
-    chain: false
-    why: Starts only a task whose plan passes plan-gate.sh, through the existing batch and its gates; the user moves the card, and watch-next.sh decides every action
   - name: b-implement-plan
     produces: none (ticks the plan file's own checkboxes)
     chain: false

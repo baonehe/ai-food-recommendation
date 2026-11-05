@@ -31,7 +31,6 @@
 - State assumptions when the request is ambiguous
 - Solve the smallest stated problem
 - Measure; never estimate
-- Update `Updated:` when rewriting generated files
 
 ### Running commands
 
@@ -48,7 +47,7 @@
 
 ### Code comments
 
-- A comment records one decision and its reason, in 1 or 2 lines. Name no other option. An outside constraint or invariant is written as the reason
+- A comment records one decision and its reason. An outside constraint or invariant is written as the reason
 - Never restate what the code does. Never name a feature, task, or ticket in a comment; that belongs in the commit
 - A decision that spans many files goes in `knowledge-base/decisions/`, and the comment points to it
 - A public API docstring, a script's usage header, and a license header are contracts, not comments, and stay

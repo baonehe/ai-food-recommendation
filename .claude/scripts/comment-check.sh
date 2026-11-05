@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-LIST=0
-[ "${1:-}" = --list ] && { LIST=1; shift; }
+[ "${1:-}" = --list ] && shift
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: comment-check.sh [--list] <project-dir> [<task-name>]" >&2; exit 2; }
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -19,7 +18,7 @@ cd "$PROJECT"
 {
 	git diff --name-only --no-renames --diff-filter=AM "$base" --
 	git ls-files --others --exclude-standard
-} | sort -u > "$TMP/files"
+} | sort -u | sh "$CLAUDE_DIR/scripts/baoos-paths.sh" "$PROJECT" > "$TMP/files"
 
 while IFS= read -r file; do
 	[ -f "$file" ] || continue
@@ -43,7 +42,7 @@ while IFS= read -r file; do
 		echo ALL > "$TMP/added"
 	fi
 
-	awk -v kind="$kind" -v shell="$shell" -v py="$py" -v path="$file" -v addedfile="$TMP/added" -v list="$LIST" '
+	awk -v kind="$kind" -v shell="$shell" -v py="$py" -v path="$file" -v addedfile="$TMP/added" '
 	function flush() {
 		if (buf != "") printf "%s:%d: %s\n", path, bufstart, buf
 		buf = ""
@@ -92,8 +91,7 @@ while IFS= read -r file; do
 		return 0
 	}
 	function trailing(s) {
-		if (list) { printf "%s:%d: %s\n", path, NR, ctext(s); return }
-		if (tolower(s) ~ /instead of|rather than/) printf "%s:%d: a comment that names another option\n", path, NR
+		printf "%s:%d: %s\n", path, NR, ctext(s)
 	}
 	function tripleat(s) {
 		dtail = ""
@@ -107,7 +105,7 @@ while IFS= read -r file; do
 		dbuf = (dbuf == "") ? piece : dbuf " / " piece
 	}
 	function docflush() {
-		if (list && dwant && dbuf != "") printf "%s:%d: %s\n", path, dstart, dbuf
+		if (dwant && dbuf != "") printf "%s:%d: %s\n", path, dstart, dbuf
 		dbuf = ""; dwant = 0; indoc = 0
 	}
 	function opener(s,   m) {
@@ -134,7 +132,7 @@ while IFS= read -r file; do
 		line = $0
 		if (striptabs) sub(/^\t+/, "", line)
 		if (line == heredoc) heredoc = ""
-		flush(); prev = 0; run = 0
+		flush(); prev = 0
 		next
 	}
 	py && tq != "" {
@@ -143,7 +141,7 @@ while IFS= read -r file; do
 		pos = tpos($0)
 		if (tq == "") docflush()
 		if (pos && (all || (NR in add))) trailing(substr($0, pos))
-		prev = 0; run = 0
+		prev = 0
 		next
 	}
 	{
@@ -162,7 +160,7 @@ while IFS= read -r file; do
 			}
 		}
 		if (!c) {
-			flush(); prev = 0; run = 0
+			flush(); prev = 0
 			pos = 0
 			if (t != "" && !(kind == "hash" && substr(t, 1, 1) == "#")) {
 				if (py) {
@@ -192,24 +190,14 @@ while IFS= read -r file; do
 			flush()
 			blocks++
 			exempt = (blocks == 1 && !code)
-			run = 0
 		}
 		if (docstart) { exempt = 1; docstart = 0 }
 		prev = 1
-		if (exempt || !(all || (NR in add))) { flush(); run = 0; next }
-		if (list) {
-			text = ctext(t)
-			if (buf == "") { buf = text; bufstart = NR } else buf = buf " / " text
-			next
-		}
-		if (run == 0) first = NR
-		run++
-		if (run == 3) printf "%s:%d: a comment of 3 or more lines\n", path, first
-		if (tolower($0) ~ /instead of|rather than/) printf "%s:%d: a comment that names another option\n", path, NR
+		if (exempt || !(all || (NR in add))) { flush(); next }
+		text = ctext(t)
+		if (buf == "") { buf = text; bufstart = NR } else buf = buf " / " text
 	}' "$file" >> "$TMP/out"
 done < "$TMP/files"
 
 [ -s "$TMP/out" ] || exit 0
 sort -t: -k1,1 -k2,2n "$TMP/out"
-[ "$LIST" -eq 1 ] && exit 0
-exit 1

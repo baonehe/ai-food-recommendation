@@ -1,6 +1,6 @@
 # Writing rules
 
-Created: 2026-10-01 · Updated: 2026-10-20
+Created: 2026-10-01 · Updated: 2026-11-04
 
 Patterns that make English prose read as machine-written, and the fix for each. They apply to every piece of English text: documentation, skill and command files, code comments, commit messages, PR descriptions. Chat stays in Vietnamese per `.claude/CLAUDE.md`; rules 20, 22, and 42 apply to it too.
 
@@ -91,13 +91,13 @@ Rule numbers are stable ids. A removed rule leaves a gap; never renumber.
 | 32 | Mannered prose: aphorisms ("wire it or delete it"), deep-sounding sayings ("at its core"), rhetorical fragments, personified code ("the plan holds it"), figurative verbs ("rides along", "stands on") | Say it literally |
 | 33 | Over-compression: dropped articles, verbless fragments, arrows and abbreviations in prose. "Parser rejects bad date → exit 2, no write" | Whole sentences: "The parser rejects a bad date, exits with code 2, and writes nothing." Arrows stay legal in tables, index lists, and diagrams, where they are notation |
 
-## Checked on every save
+## Checked by final-check
 
-`writing-check-hook.sh` runs after every Markdown save. It sends Claude back to rewrite any line the save added that has an em dash, an en dash, a spaced hyphen used as a dash (rule 13), a curly quote (rule 19), or a phrase in the script data file. It skips code fences, indented code, inline code, text in straight double quotes outside frontmatter, and `> [!QUOTE]` blocks. Every other rule needs judgment, so the writer still owns it. When `markdownlint-cli2` is installed, the same hook also lints the save against `.claude/rules/baoos.markdownlint.jsonc` and reports a finding in an added line the same way.
+`final-check.sh` runs once, when `/b-implement` has ticked every item of a task. It reports each line the task added to a Markdown file outside `knowledge-base/` that has an em dash, an en dash, a spaced hyphen used as a dash (rule 13), a curly quote (rule 19), or a phrase in the script data file. No check runs on a save while Claude writes. It skips code fences, indented code, inline code, text in straight double quotes outside frontmatter, and `> [!QUOTE]` blocks. Every other rule needs judgment, so the writer still owns it. When `markdownlint-cli2` is installed, it also lints those files against `.claude/rules/baoos.markdownlint.jsonc` and reports a finding in an added line the same way.
 
 A phrase matches in any case, starting at a word boundary. A single word also matches its inflections, so `delve` catches "delves" and "delved". A rule 7 word with a technical sense, such as underscore, or one inside a product name, such as enhance in Markdown Preview Enhanced, stays off the phrase list.
 
-The phrase list lives in `.claude/scripts/writing-phrases.tsv`, which `writing-check.sh` reads when it checks a save.
+The phrase list lives in `.claude/scripts/writing-phrases.tsv`, which `writing-check.sh` reads when it checks a file.
 
 ## How to apply
 

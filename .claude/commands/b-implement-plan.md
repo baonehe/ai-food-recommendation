@@ -12,11 +12,6 @@ Executes the named plan file, a markdown document with `## Task N: ...` headings
 
 1. Read the whole plan file once, in full.
 2. Review it critically: note any internal contradiction (two tasks that assume different things about the same file or interface) or gap (a step referencing something no earlier task created). If anything is found, present each finding beside the plan text it conflicts with and ask which governs before starting. If nothing is found, proceed without comment.
-   - Then run `sh .claude/scripts/plan-age.sh <plan-file>`. On exit 4 or 3, the plan is 2 or more days old or has no readable date, so check it before the next pending task.
-   - Confirm each fact in its Input table, and each path its pending tasks name, against the code.
-   - Fix a fact drift in the plan, and log it under `## Decisions made during the run`, adding that section at the end of the plan file when it has none.
-   - Stop and ask when the drift changes what a task should do.
-   - Set the plan's `Updated` to today.
 3. Run `sh .claude/scripts/plan-progress.sh --next <plan-file>`.
    - Empty output: every task is done. Skip to step 7.
    - Otherwise: read that task's `**Files:**` and steps in full.

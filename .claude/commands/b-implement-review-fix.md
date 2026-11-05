@@ -24,7 +24,6 @@ Resumes the named task, or the newest task whose `review.md` has open 🔴 findi
 - Never touch a 🟡 or 🟢 finding here. Those are the user's call, not a blocker.
 - Never edit `review.md`'s grading (🔴/🟡/🟢). Edit only the checkbox on what you fixed or refuted, and the false-positive marker with its evidence.
 - Each reversible execution decision taken without asking goes under **Decisions made without asking** in `progress.md`, as `.claude/rules/autonomy.md` defines it. Add the section to an older `progress.md` that lacks it.
-- In a batch worktree, every question this command would put to the user goes to `sh .claude/scripts/batch-store.sh ask . "<the question>"` instead. When it exits 0, the batch report now carries the question. Stop there and leave the step unfinished. When it exits 1, this is not a batch run, so ask the user as the step says.
 - Never write inside `.claude/`.
 
 ## Output shape

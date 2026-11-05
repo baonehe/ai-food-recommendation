@@ -4,7 +4,7 @@ paths: "**/*.md"
 
 # Component vocabulary
 
-Created: 2026-08-12 · Updated: 2026-10-15
+Created: 2026-08-12 · Updated: 2026-11-04
 
 The closed set of components artifacts may use. Each is a native Markdown construct, with **no custom HTML in any of them**.
 
@@ -50,7 +50,7 @@ Ten semantics. The **alias** column lists names MPE also accepts; they resolve t
 | `warning` | `caution` `attention` | **signal** |
 | `danger` | `error` `bug` | **signal** |
 
-Signal is reserved for semantics that demand action. A neutral callout is a grey block whose colour sits only in its icon. A signal callout has no block, and its title carries the colour. Hex values live in `style.less`. This file deliberately does not repeat them.
+Signal is reserved for semantics that demand action. A neutral callout is a grey block with a deep blue title, and its semantic colour sits only in its icon. A signal callout has no block, and its title carries the colour. Hex values live in `style.less`. This file deliberately does not repeat them.
 
 ## Five authoring rules
 

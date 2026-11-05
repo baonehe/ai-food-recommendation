@@ -11,7 +11,7 @@ writes: ["knowledge-base/tasks/*/test-report.md"]
 
 ## Role
 
-- The `bao-tester` role in bao-fleet
+- The `bao-tester` role that `bao-assistant` runs in a flow
 - Runs the project's tests for the active task through `/b-test`
 - Records the result
 

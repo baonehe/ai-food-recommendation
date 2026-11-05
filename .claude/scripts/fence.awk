@@ -7,7 +7,7 @@
 #
 # Load it next to the script that needs it:
 #
-#   awk -f fence.awk -f wrap.awk file.md
+#   awk -f fence.awk -f layout-check.awk file.md
 #
 # in_fence(line) is 1 when the line opens, closes, or sits inside a fence,
 # and 0 when it is ordinary Markdown. Call it once per line, in order.

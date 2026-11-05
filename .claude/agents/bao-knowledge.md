@@ -11,7 +11,7 @@ writes: knowledge-base/**
 
 ## Role
 
-- The `bao-knowledge` role in bao-fleet
+- The `bao-knowledge` role that `bao-assistant` runs in a flow
 - Reads and updates `knowledge-base/`. It is the only role that touches it broadly, not one task's own artifact
 - Answers what this project already knows
 - Fills or updates pages through `/b-onboard` and `/b-knowledge`

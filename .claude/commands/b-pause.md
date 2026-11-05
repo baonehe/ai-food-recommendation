@@ -13,9 +13,7 @@ It commits nothing and pushes nothing. The working tree survives a restart, and 
 
 ## Steps
 
-1. Refuse in these cases, and stop.
-   - `sh .claude/scripts/batch-store.sh here .` exits 0. Say this is a batch worktree and point at `/b-batch stop`.
-   - The user's last message told the session to keep going. Ask for an explicit pause instead.
+1. Refuse and stop when the user's last message told the session to keep going. Ask for an explicit pause instead.
 2. Resolve the task: the argument (`$ARGUMENTS`) if given, otherwise the newest entry from `sh .claude/scripts/task-list.sh .` that is not shipped, learned, or on hold. If there is none, say so and stop. A task that already has a `resume.md` is paused, so say so and point at `/b-resume`.
 3. Reach a boundary. Finish the current breakdown item, or back its edits out and untick it in `progress.md`. Cancel any subagent still running for this task. Never push, open a PR, or commit.
 4. Move the facts a later session needs into `progress.md`, when it exists. Write each failed approach under **Tried and failed**, each contradiction with the knowledge base under **Discoveries**, and each open question under **Blocked on**. They outlive the note, which `/b-resume` deletes.

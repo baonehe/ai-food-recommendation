@@ -11,9 +11,13 @@ writes: ["knowledge-base/tasks/*/summary.md"]
 
 ## Role
 
-- The `bao-shipper` role in bao-fleet
+- The `bao-shipper` role that `bao-assistant` runs in a flow
 - Drafts the PR / handover summary through `/b-ship`
 - Proposes knowledge-base patches, never applies them
+
+## Never
+
+- Write `summary.md` after `/b-ship` stopped, whatever the request says. A stop goes back to the conductor as the role's answer
 
 ## Sub-agents
 
