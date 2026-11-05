@@ -104,7 +104,8 @@ It prints `<action><TAB><reason>`. The action is a role, `stop`, or `done`. Neve
    ```
 
    It records the path and a content checksum of every path `git status` lists in `<checkout>`, under that checkout's own git directory. The flow commits nothing between steps, so the files of the earlier steps and the user's own uncommitted work are already in the status when a step starts. The check after `done` judges only the paths that changed since this snapshot. Take it again before every step, including a role the flow comes back to.
-5. Send the request in plain language, and do not wait on the tab:
+5. When `flow-next.sh` printed a repair, record the repair round now, before sending the request. It printed a repair when the role is not the next unticked step in `flow.md`: `bao-debugger` after a failed test, or `bao-coder` after an open 🔴. Run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It appends the round and unticks the steps that run again. The repair role fixes the failure, so once it is done the failure no longer shows, and `flow-next.sh` could not record the round any more.
+6. Send the request in plain language, and do not wait on the tab:
 
    ```bash
    orca terminal send --terminal <handle> --text "<your request to this role>" --enter --wait-submit 30 --json
@@ -126,7 +127,7 @@ orca terminal read --terminal <handle> --limit 120
 Before asking the user, run `sh .claude/scripts/orca-tabs.sh ready . 0 <handle>...` with the handles still in flight, and handle each row it prints, until it exits 3. Then put every question collected in one message, in the format of `.claude/rules/autonomy.md`. Each question's title names its task, and the numbers keep counting across rounds. A question holds only its own task, and every other task keeps running. On the user's answer, send it unchanged to that role's tab with `orca terminal send`, and put the handle back in flight.
 
 1. On `done`, run `sh .claude/scripts/fleet-scope-check.sh <checkout> <role> <task>`. A non-zero exit means the role changed something outside its declared scope since the snapshot. Show the user what the script printed and hold the task. Do not report the work as done, and do not decide whether to keep or revert the stray change. A `no scope snapshot` warning means step 4 of Send a step was skipped, so every changed path was checked. Tell the user.
-2. When the scope check passes, run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It ticks the step. After a failed test or a 🔴 finding it appends a repair round and unticks the steps that run again.
+2. When the scope check passes, run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It ticks the step. A repair step was recorded when it was sent. Do not record it again, and go to the next step, which `flow-next.sh` names as the tester.
 3. Take the handle out of the handles in flight. The task has no step in flight, so step 1 of the next pass asks `flow-next.sh` for its next step. Do not stop between steps.
 
 A role's tab is a full coding-agent session. It may dispatch its own subagents, and `fleet-scope-check.sh` checks the resulting file changes whoever produced them.
