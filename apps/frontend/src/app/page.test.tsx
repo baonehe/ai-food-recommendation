@@ -1,8 +1,32 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { readFileSync } from "node:fs";
+
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { parse, print } from "graphql";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import Page from "./page";
+import Providers from "./providers";
+
+const API_URL = "http://api.test/graphql";
+
+function renderPage(queryClient = new QueryClient()) {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <Page />
+    </QueryClientProvider>,
+  );
+}
+
+function sentQuery(fetchMock: ReturnType<typeof vi.fn>): string {
+  const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+  return JSON.parse(init.body as string).query;
+}
 
 function respondWith(body: unknown) {
   const fetchMock = vi
@@ -12,24 +36,131 @@ function respondWith(body: unknown) {
   return fetchMock;
 }
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_API_URL", API_URL);
+});
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  focusManager.setFocused(undefined);
 });
 
 test("shows the schema version that appInfo returns", async () => {
   const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByText("Schema version: 1")).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledWith(
-    "http://localhost:8000/graphql",
-    expect.objectContaining({
-      method: "POST",
-      body: JSON.stringify({ query: "{ appInfo { schemaVersion } }" }),
-    }),
+    API_URL,
+    expect.objectContaining({ method: "POST" }),
   );
+});
+
+test.each([
+  ["unset", undefined],
+  ["empty", ""],
+])(
+  "shows a generic message and sends no request when NEXT_PUBLIC_API_URL is %s",
+  async (_label, value) => {
+    const fetchMock = respondWith({
+      data: { appInfo: { schemaVersion: "1" } },
+    });
+    vi.stubEnv("NEXT_PUBLIC_API_URL", value);
+
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Something went wrong",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
+test("sends the AppInfo document that codegen typed", async () => {
+  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const document = readFileSync("src/graphql/app-info.graphql", "utf8");
+
+  renderPage();
+  await screen.findByText("Schema version: 1");
+
+  expect(print(parse(sentQuery(fetchMock)))).toBe(print(parse(document)));
+});
+
+test("keeps the schema version when the window regains focus and the backend is down", async () => {
+  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  renderPage();
+  await screen.findByText("Schema version: 1");
+  fetchMock.mockRejectedValue(new Error("connection refused"));
+
+  await act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+
+  expect(screen.getByText("Schema version: 1")).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("shows a generic message when the backend accepts the request and never answers", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const fetchMock = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("shows Loading... while the request is pending", () => {
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  renderPage();
+
+  expect(screen.getByText("Loading...")).toBeInTheDocument();
+});
+
+test("renders the schema version under the app's Providers", async () => {
+  respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+
+  render(
+    <Providers>
+      <Page />
+    </Providers>,
+  );
+
+  expect(await screen.findByText("Schema version: 1")).toBeInTheDocument();
+});
+
+test("fetches appInfo once when two pages share a query client", async () => {
+  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const queryClient = new QueryClient();
+
+  renderPage(queryClient);
+  renderPage(queryClient);
+
+  await waitFor(() =>
+    expect(screen.getAllByText("Schema version: 1")).toHaveLength(2),
+  );
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test("shows a message written from the error code and no raw error text", async () => {
@@ -40,7 +171,7 @@ test("shows a message written from the error code and no raw error text", async 
     ],
   });
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "The database is unavailable",
@@ -54,7 +185,7 @@ test("shows a generic message when the request itself fails", async () => {
     vi.fn().mockRejectedValue(new Error("connection refused")),
   );
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Something went wrong",
@@ -65,7 +196,7 @@ test("shows a generic message when the request itself fails", async () => {
 test("shows a generic message when the response body is JSON null", async () => {
   respondWith(null);
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Something went wrong",
@@ -75,7 +206,7 @@ test("shows a generic message when the response body is JSON null", async () => 
 test("shows a generic message when appInfo is null and no errors come back", async () => {
   respondWith({ data: { appInfo: null } });
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Something went wrong",
@@ -88,7 +219,7 @@ test("shows the generic message for an error code that is an object property nam
     errors: [{ message: "raw detail", extensions: { code: "constructor" } }],
   });
 
-  render(<Page />);
+  renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Something went wrong",
