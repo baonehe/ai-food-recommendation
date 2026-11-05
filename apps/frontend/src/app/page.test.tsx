@@ -119,7 +119,7 @@ test("shows a generic message when the backend accepts the request and never ans
     vi.stubGlobal("fetch", fetchMock);
 
     renderPage();
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30_000);
     });

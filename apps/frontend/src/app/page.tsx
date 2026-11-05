@@ -44,7 +44,7 @@ export default function Page() {
   const state = toState(data);
 
   if (state.status === "loading") {
-    return <p>Loading...</p>;
+    return <p role="status">Loading…</p>;
   }
   if (state.status === "error") {
     return (
