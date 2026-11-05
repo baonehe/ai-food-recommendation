@@ -152,9 +152,13 @@ ready)
 		first=$(jq -r --slurpfile agents "$work/agents.json" --slurpfile leaves "$work/leaves.json" '
 			[.[]
 				| . as $r
-				| ($leaves[0] | map(select(.handle == $r.handle)) | .[0].leafId // "") as $leaf
-				| (if $leaf == "" then "missing"
-					else ($agents[0] | map(select(.paneKey == ($r.tabId + ":" + $leaf))) | .[0].state // "missing") end) as $state
+				| ($leaves[0] | map(select(.handle == $r.handle)) | .[0]) as $term
+				| ($agents[0] | map(select(.paneKey | startswith($r.tabId + ":")))) as $intab
+				| (if $term == null then "missing"
+					elif $term.tabId == $r.tabId then
+						($agents[0] | map(select(.paneKey == ($r.tabId + ":" + $term.leafId))) | .[0].state // "missing")
+					elif ($intab | length) == 1 then $intab[0].state
+					else "missing" end) as $state
 				| select($state != "working")
 				| [$r.task, $r.role, $r.checkout, $r.branch, $r.handle, $r.tabId, $r.created, $state]
 				| @tsv][0] // empty' "$work/watched.json")

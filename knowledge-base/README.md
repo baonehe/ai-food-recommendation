@@ -1,6 +1,6 @@
 # Knowledge Base
 
-Built with baoOS 4.3.0.
+Built with baoOS 4.4.0.
 
 Fill top to bottom. `/b-task`, `/b-plan` and `/b-implement` stay blocked
 until every item under **Required** is ticked.
