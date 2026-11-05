@@ -45,5 +45,9 @@ class Query:
                 "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
             ) from None
 
+    @strawberry.field
+    def health(self) -> str:
+        return "ok"
+
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])
