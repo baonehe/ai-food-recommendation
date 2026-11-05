@@ -15,6 +15,10 @@ writes: ["knowledge-base/tasks/*/summary.md"]
 - Drafts the PR / handover summary through `/b-ship`
 - Proposes knowledge-base patches, never applies them
 
+## Never
+
+- Write `summary.md` after `/b-ship` stopped, whatever the request says. A stop goes back to the conductor as the role's answer
+
 ## Sub-agents
 
 - May dispatch your own, e.g. one drafts the summary while another checks the handover checklist
