@@ -6,7 +6,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 
 ## Todo
 
-- [2026-11-03-frontend-typed-query](2026-11-03-frontend-typed-query/requirement.md) · planned · next `/b-implement`
+- [2026-11-03-operations-commands](2026-11-03-operations-commands/requirement.md) · planned · next `/b-implement`
 
 ## Pending
 
@@ -14,5 +14,10 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 
 ## Complete
 
+- [2026-11-05-openapi-version-from-package](2026-11-05-openapi-version-from-package/requirement.md) · shipped
+- [2026-11-05-loading-status-ellipsis](2026-11-05-loading-status-ellipsis/requirement.md) · shipped
+- [2026-11-05-graphql-health-field](2026-11-05-graphql-health-field/requirement.md) · shipped · next `/b-learn`
+- [2026-11-05-fastapi-app-title](2026-11-05-fastapi-app-title/requirement.md) · shipped
+- [2026-11-03-frontend-typed-query](2026-11-03-frontend-typed-query/requirement.md) · shipped · next `/b-learn`
 - [2026-11-03-frontend-app-info](2026-11-03-frontend-app-info/requirement.md) · learned
 - [2026-11-03-backend-app-info](2026-11-03-backend-app-info/requirement.md) · learned

@@ -120,7 +120,7 @@
 1010557714 9223 scripts/live-check.sh
 2518612226 1585 scripts/markdownlint-check.sh
 346612034 1929 scripts/no-change-check.sh
-2084299107 6197 scripts/orca-tabs.sh
+429997060 6384 scripts/orca-tabs.sh
 2076179368 1771 scripts/pages-config.sh
 1531343173 824 scripts/plan-files.sh
 2296085942 6252 scripts/plan-gate.sh
@@ -165,7 +165,7 @@
 1279166136 707 scripts/writing-phrases.tsv
 635297710 3619 settings.json
 3135198696 6126 skills/bao-assistant/SKILL.md
-4028595395 17123 skills/bao-assistant/conduct.md
+3179575083 18122 skills/bao-assistant/conduct.md
 4242551815 2971 skills/bao-assistant/feedback-template.md
 139200219 21415 skills/bao-assistant/guide.md
 932250761 6684 skills/bao-case-audit/SKILL.md

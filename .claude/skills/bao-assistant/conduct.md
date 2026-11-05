@@ -18,6 +18,8 @@ Before sending work to a role, read its `.claude/agents/<role>.md`, including `d
 
 ## Start
 
+The user starts this session in an Orca tab with `claude --agent bao-assistant --permission-mode auto`. In manual mode, every command that expands a shell variable stops on a permission prompt, starting with step 1 below. When that happens, tell the user to restart the session with that command.
+
 1. Run `test -n "${ORCA_TERMINAL_HANDLE:-}"`. When it fails, say this session is not inside an Orca terminal, and stop. Run no `orca` command first.
 2. Run `sh .claude/scripts/orca-tabs.sh prune .` before every read of the registry.
 3. Make sure this session's own tab has a row. When `sh .claude/scripts/orca-tabs.sh list .` shows no row whose handle is `$ORCA_TERMINAL_HANDLE`, read its `tabId` from `orca terminal show --terminal "$ORCA_TERMINAL_HANDLE" --json` and add the row with task `-` and role `bao-assistant`.
@@ -39,9 +41,11 @@ The registry maps a task and a role to a tab. It stores no state. The state of a
 ## Pick the checkout
 
 1. Read the task's checkout with `sh .claude/scripts/orca-tabs.sh holder . "$PWD"`. Nothing printed means no task holds the main checkout.
-2. Main checkout free. Ask the user to confirm the current branch, which `git branch --show-current` names. Create no branch. Record the main checkout and that branch for the task.
-3. Main checkout held by another task. Ask the user for the new task's branch name. On the answer, run `orca worktree create --name <branch> --branch <branch> --base-branch <main branch> --no-parent --json`, where `<main branch>` is the branch `git branch --show-current` names in the main checkout, so the new branch starts from it. Orca adds a numeric suffix to a taken branch name, so read the path and the branch from the command's JSON output, never from the name asked for. Record that path and branch with the task's first `orca-tabs.sh add`, and report both to the user.
-4. A free main checkout takes the next task before any worktree is made.
+2. Read the default branch with `git rev-parse --abbrev-ref origin/HEAD`, and drop its `origin/` prefix. When the command fails, ask the user which branch is the default.
+3. Main checkout free and on a branch other than the default. Ask the user to confirm the current branch, which `git branch --show-current` names. Create no branch. Record the main checkout and that branch for the task.
+4. Main checkout free and on the default branch. Ask the user for the task's branch name, in the same question as the flow. On the answer, run `git switch -c <branch>` in the main checkout. Uncommitted changes stay in the working tree. Record the main checkout and that branch for the task. Never commit a task on the default branch.
+5. Main checkout held by another task. Ask the user for the new task's branch name. On the answer, run `orca worktree create --name <branch> --branch <branch> --no-parent --json`. The command names no base, so the new branch starts from the repository's default base, never from the branch of another running task. Orca adds a numeric suffix to a taken branch name, so read the path and the branch from the command's JSON output, never from the name asked for. Record that path and branch with the task's first `orca-tabs.sh add`, and report both to the user.
+6. A free main checkout takes the next task before any worktree is made.
 
 `<checkout>` in the rest of this file is the path this step picked, the main checkout or the worktree. Every task script and every task file path below uses it, never `.`, because a role writes `test-report.md` and `review.md` under its own checkout's `knowledge-base/tasks/<task>/`.
 
@@ -92,10 +96,10 @@ It prints `<action><TAB><reason>`. The action is a role, `stop`, or `done`. Neve
 2. When the role has no tab, read its kind with `sh .claude/scripts/fleet-agent.sh . <role> kind` and open one in the task's checkout:
 
    ```bash
-   orca terminal create --worktree "path:<checkout>" --title <role> --command "<kind from above> --agent <role>" --json
+   orca terminal create --worktree "path:<checkout>" --title <role> --command "<kind from above> --agent <role> --permission-mode auto" --json
    ```
 
-   The title is the role name exactly, such as `bao-planner`, never `planner` or `bao-planner tab`. Every role gets its own tab, never a split pane. Keep the `handle` and `tabId` the command returns, and record them with `orca-tabs.sh add`. `--agent <role>` loads the role's system prompt, `tools`, and `model`. A role left running from an earlier step is reused when the flow comes back to it.
+   The title is the role name exactly, such as `bao-planner`, never `planner` or `bao-planner tab`. Every role gets its own tab, never a split pane. Keep the `handle` and `tabId` the command returns, and record them with `orca-tabs.sh add`. `--agent <role>` loads the role's system prompt, `tools`, and `model`. `--permission-mode auto` lets the role run its commands without a permission prompt in each step. The `deny` rules in `settings.local.json` still apply. A role left running from an earlier step is reused when the flow comes back to it.
 3. A leftover tab with a stale title is renamed only after `orca terminal show --terminal <handle> --json` confirms it holds that role's agent. Every other tab is the user's own.
 4. Right before sending the request, take the scope snapshot:
 
