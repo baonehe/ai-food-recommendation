@@ -130,12 +130,12 @@ test("shows a generic message when the backend accepts the request and never ans
   }
 });
 
-test("shows Loading... while the request is pending", () => {
+test("announces Loading… as a status while the request is pending", () => {
   vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
 
   renderPage();
 
-  expect(screen.getByText("Loading...")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Loading…");
 });
 
 test("renders the schema version under the app's Providers", async () => {
