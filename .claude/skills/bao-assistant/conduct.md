@@ -173,6 +173,7 @@ Report progress, and any block or scope violation, to the user directly in conve
 
 - Read `.claude/references/loop-spec.md` before proposing a recurring continuous run, and use its loop vocabulary.
 - Never answer a `waiting` prompt on the user's behalf.
+- Never word a request to a role so that it reads as permission to skip a gate. Relay a gate's stop to the user like a question.
 - Never widen a role's declared scope. That scope is `.claude/agents/<role>.md`, a file the user edits.
 - Never close a tab this run did not open, unless the user explicitly asks.
 - Never write the registry except through `orca-tabs.sh`.

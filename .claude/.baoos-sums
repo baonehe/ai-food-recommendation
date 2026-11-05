@@ -9,7 +9,7 @@
 2453554975 767 agents/bao-knowledge.md
 2880129005 705 agents/bao-planner.md
 3770717249 1272 agents/bao-reviewer.md
-1875372899 608 agents/bao-shipper.md
+1321794372 747 agents/bao-shipper.md
 2444762649 633 agents/bao-tester.md
 42488130 1315 commands/b-archify.md
 2688909713 1886 commands/b-audit.md
@@ -41,7 +41,7 @@
 3899901623 4465 commands/b-quick.md
 3974170980 1723 commands/b-resume.md
 3464778011 10387 commands/b-review.md
-4291733226 7974 commands/b-ship.md
+2071258491 8147 commands/b-ship.md
 2921520807 8022 commands/b-task.md
 246191400 7002 commands/b-test.md
 3188822434 4169 commands/b-tickets.md
@@ -89,7 +89,7 @@
 4216926179 2447 scripts/ci-fix-check.sh
 1241556795 2410 scripts/claude-write-guard.sh
 843377842 3866 scripts/code-map.sh
-3275244096 6141 scripts/comment-check.sh
+2313278998 6194 scripts/comment-check.sh
 3610148488 1482 scripts/continuous-approval.sh
 175292840 1324 scripts/debug-tag-check.sh
 2207203544 1332 scripts/diff-scope.sh
@@ -165,7 +165,7 @@
 1279166136 707 scripts/writing-phrases.tsv
 635297710 3619 settings.json
 3135198696 6126 skills/bao-assistant/SKILL.md
-1030521629 16442 skills/bao-assistant/conduct.md
+2200097202 16571 skills/bao-assistant/conduct.md
 4242551815 2971 skills/bao-assistant/feedback-template.md
 139200219 21415 skills/bao-assistant/guide.md
 932250761 6684 skills/bao-case-audit/SKILL.md
