@@ -6,7 +6,7 @@ from strawberry.fastapi import GraphQLRouter
 
 from app.graphql.schema import schema
 
-app = FastAPI()
+app = FastAPI(title="AI Food Recommendation API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.environ.get("FRONTEND_ORIGIN") or "http://localhost:3000"],
