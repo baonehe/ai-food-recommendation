@@ -1,6 +1,6 @@
 # Autonomy rule
 
-Created: 2026-10-19 · Updated: 2026-10-29
+Created: 2026-10-19 · Updated: 2026-11-05
 
 Every question a command asks has a class. The class decides whether to ask.
 

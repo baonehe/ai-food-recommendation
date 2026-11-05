@@ -1,6 +1,6 @@
 # Writing rules
 
-Created: 2026-10-01 · Updated: 2026-10-20
+Created: 2026-10-01 · Updated: 2026-11-04
 
 Patterns that make English prose read as machine-written, and the fix for each. They apply to every piece of English text: documentation, skill and command files, code comments, commit messages, PR descriptions. Chat stays in Vietnamese per `.claude/CLAUDE.md`; rules 20, 22, and 42 apply to it too.
 

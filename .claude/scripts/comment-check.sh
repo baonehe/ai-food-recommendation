@@ -18,7 +18,7 @@ cd "$PROJECT"
 {
 	git diff --name-only --no-renames --diff-filter=AM "$base" --
 	git ls-files --others --exclude-standard
-} | sort -u > "$TMP/files"
+} | sort -u | sh "$CLAUDE_DIR/scripts/baoos-paths.sh" "$PROJECT" > "$TMP/files"
 
 while IFS= read -r file; do
 	[ -f "$file" ] || continue
