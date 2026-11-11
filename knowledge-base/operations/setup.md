@@ -1,24 +1,34 @@
 # Setup
 
-Created: 2026-11-03 · Updated: 2026-11-03
+Created: 2026-11-03 · Updated: 2026-11-11
 
 ## Where the tool versions are pinned, and the steps from a clean checkout
 
-Source: none yet. The repository has no version file, README, or setup script on 2026-11-03. The playbook's Step 4 says the README will hold the clone, env, and run steps.
+`apps/frontend/.nvmrc` pins Node. `apps/backend/.python-version` pins Python. `docker-compose.yml` pins the Postgres image and the backend and frontend images.
+
+`apps/frontend/package-lock.json` and `apps/backend/uv.lock` pin the packages.
+
+From a clean clone, install Docker with Compose, copy `.env.example` to `.env`, and run `docker compose up`.
+
+That starts `db`, `backend`, and `frontend`. The first start installs dependencies inside the containers.
 
 ## Which services this needs and how to get each running locally
 
-No compose file exists yet. The rows below are the agreed plan.
-
 | Service | How to run it locally | Stand-in if it cannot run locally |
 | --- | --- | --- |
-| PostgreSQL | A Postgres container in Docker Compose. Supabase is for production only | None, always local |
-| Redis | Not used until a measured need appears | None |
-| OpenAI API | Cannot run locally | A dev API key in `.env` for manual runs. Tests mock the AI provider |
+| PostgreSQL | `docker compose up` starts `db` | None, always local |
+| Backend | `docker compose up` starts `backend` | None, always local |
+| Frontend | `docker compose up` starts `frontend` | None, always local |
+| Redis | Not used | None |
+| OpenAI API | Cannot run locally | A dev key in `.env` for manual runs. Tests mock the provider |
 
 ## The one command that proves setup worked
 
-None yet. There is nothing to set up until the first app code lands.
+The host port in this URL is `BACKEND_PORT` from `.env`. A clean clone copies that value from `.env.example`.
 
-    command: none yet
-    expected output: none yet
+    command: curl -s -X POST http://localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ appInfo { schemaVersion } }"}'
+    expected output: {"data":{"appInfo":{"schemaVersion":"1"}}}
+
+## Related
+
+- [Commands](commands.md)

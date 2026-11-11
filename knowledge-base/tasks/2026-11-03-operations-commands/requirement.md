@@ -1,7 +1,7 @@
 # operations-commands
 
 > [!SUCCESS] Agreed
-> Created `2026-11-03` · Updated `2026-11-03` · Kind `feature`
+> Created `2026-11-03` · Updated `2026-11-11` · Kind `feature`
 
 <!-- Status: Draft while any question below is open · Agreed once the client has
      confirmed the acceptance criteria, written `> [!SUCCESS] Agreed`.
@@ -24,10 +24,10 @@ A developer can create a new migration, and the knowledge base names the real co
 
 ## Acceptance criteria
 
-- [ ] `docker compose exec backend uv run alembic revision -m "<message>"` creates a new file in `apps/backend/alembic/versions/`.
-- [ ] `knowledge-base/operations/commands.md` names the commands to start the app, run each full suite and a single test, apply pending migrations, create a migration, and run each lint check and auto-fix. No line under a command heading says `none yet`.
-- [ ] The `check:` line in `commands.md` finishes within a minute from the project root.
-- [ ] `knowledge-base/operations/setup.md` names the files that pin the versions, the steps from a clean clone, and one command with its expected output that proves setup worked.
+- [x] `docker compose exec backend uv run alembic revision -m "<message>"` creates a new file in `apps/backend/alembic/versions/`. · Evidence: the command with message `probe operations commands` wrote `apps/backend/alembic/versions/6f7e11fff408_probe_operations_commands.py`, then that file was deleted
+- [x] `knowledge-base/operations/commands.md` names the commands to start the app, run each full suite and a single test, apply pending migrations, create a migration, and run each lint check and auto-fix. No line under a command heading says `none yet`. · Evidence: the page names `docker compose up`, both suites, both single tests, `alembic upgrade head`, `alembic revision`, and each lint and auto-fix command. `grep` finds `None yet` only in the production prose
+- [x] The `check:` line in `commands.md` finishes within a minute from the project root. · Evidence: that line exited 0 in 3.43 seconds on 2026-11-11 with the containers up
+- [x] `knowledge-base/operations/setup.md` names the files that pin the versions, the steps from a clean clone, and one command with its expected output that proves setup worked. · Evidence: the page points at `apps/frontend/.nvmrc`, `apps/backend/.python-version`, `docker-compose.yml`, and the two lockfiles, lists `cp .env.example .env` and `docker compose up`, and the curl command printed `{"data":{"appInfo":{"schemaVersion":"1"}}}`
 
 ## Out of scope
 
