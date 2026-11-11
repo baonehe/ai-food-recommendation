@@ -63,7 +63,7 @@ This is the CI work `2026-11-03-walking-skeleton` left for a later task. The fou
 
 - Does this task add a frontend production build? `apps/frontend/package.json` has no build script, and `commands.md` keeps `command: none` because `2026-11-03-operations-commands` left that command to the deploy task. Yes keeps the production-build criterion above.
 - Does the workflow fail when a fresh codegen would change `apps/frontend/src/gql/graphql.ts`? `2026-11-03-frontend-typed-query` left that check to the CI task. Yes keeps the codegen criterion above.
-- Does this task configure GitHub so a merge waits on these checks? Project-wide rule 6 says nobody merges while CI fails, and that switch lives in GitHub settings. No keeps branch protection under Out of scope. The owner turns the checks on after the workflow exists.
+- Does branch protection stay out of this task? Project-wide rule 6 says nobody merges while CI fails, and that switch lives in GitHub settings. Yes leaves it under Out of scope. The owner turns the checks on after the workflow exists.
 
 ## Questions asked
 
@@ -75,7 +75,7 @@ This is the CI work `2026-11-03-walking-skeleton` left for a later task. The fou
 - Why must the workflow start Compose? The `check:` prose says that line needs the containers from `docker compose up`. `apps/backend/tests/test_app_info.py` reads `app_meta`. Source: those two files.
 - Where does a build command live? Nowhere yet. `apps/frontend/package.json` has no build script, and the production-build command line is `none`. Left open.
 - Who owns the codegen match? `2026-11-03-frontend-typed-query` put it on the CI task. Left open, with yes as the proposed answer.
-- Who turns on required checks? Left open. Proposed answer: the owner, in GitHub, after this task. Source: playbook project-wide rule 6, and pull request 16, which says no required check is configured.
+- Who turns on required checks? Left open. Proposed answer: yes, the owner does it in GitHub after this task, and branch protection stays out of scope. Source: playbook project-wide rule 6, and pull request 16, which says no required check is configured.
 - What is out of scope? Deploy, the production Dockerfile, and the product work already listed on the walking skeleton, plus the container user and branch protection under the proposed answer. Source: `2026-11-03-walking-skeleton` requirement. Pull request 16 keeps the backend container as root.
 - Deadline or constraint? No deadline was stated. The playbook allows at most one or two new technologies in a phase. This task adds GitHub Actions, which the Stack section already names. Source: the playbook, shown before the rounds.
 - Is this a slice of `2026-11-03-walking-skeleton`? The four slices are shipped or learned, and that requirement left CI as later work. This task is that later work. Source: `task-list.sh` and that requirement.
