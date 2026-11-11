@@ -1,38 +1,42 @@
 # Commands
 
-Created: 2026-11-03 · Updated: 2026-11-03
+Created: 2026-11-03 · Updated: 2026-11-11
 
 ## The command that starts the app locally, and the port it binds
 
-None yet. The repository has no app code on 2026-11-03. The playbook plans Docker Compose for local development (Step 4).
+`docker compose up` from the project root starts Postgres, the backend, and the frontend. The first start installs dependencies inside the containers, and the backend applies pending migrations before it serves. Postgres publishes `POSTGRES_PORT` from `.env`.
 
-    command: none yet
-    port: none yet
+    command: docker compose up
+    port: 3000 for the frontend, 8000 for the backend, override with FRONTEND_PORT and BACKEND_PORT in .env
 
 ## The command for the full suite, and for a single file or test
 
-None yet. No test exists. The planned runners are Pytest, Vitest, and Playwright.
+Pytest runs the backend suite. Vitest runs the frontend suite. The lines below run both. Either half runs alone.
 
-    full suite: docker compose exec backend uv run pytest
-    single file or test: docker compose exec backend uv run pytest tests/test_app_info.py
+    full suite: docker compose exec backend uv run pytest && docker compose exec frontend npm test
+    single file or test: docker compose exec backend uv run pytest tests/test_health.py::test_health_returns_ok && docker compose exec frontend npm test -- src/app/page.test.tsx -t "shows the schema version that appInfo returns"
 
 ## The command for a production build, and where the output lands
 
 None yet. The playbook plans Vercel for the frontend and a backend container on Render (Step 7).
 
-    command: none yet
-    output path: none yet
+    command: none
+    output path: none
 
 ## The commands to apply pending migrations and to create a new one
 
-None yet. The playbook plans Alembic (Stack section).
+`alembic upgrade head` applies pending files. The backend container also runs that on start. `alembic revision` writes a new file under `apps/backend/alembic/versions/`. The container runs as root, so that file is owned by root.
 
-    apply pending: none yet
-    create new: none yet
+    apply pending: docker compose exec backend uv run alembic upgrade head
+    create new: docker compose exec backend uv run alembic revision -m "<message>"
 
 ## The command to check lint, and the one that auto-fixes
 
-None yet. No linter is configured, so the stop gate runs no lint check.
+Ruff checks and formats the backend. mypy checks backend types. ESLint and Prettier check the frontend. `tsc --noEmit` checks frontend types. mypy and `tsc` have no auto-fix. The `check:` line runs all six and needs the containers from `docker compose up`.
 
-    check: none
-    auto-fix (or "none"): none
+    check: docker compose exec backend uv run ruff check && docker compose exec backend uv run ruff format --check && docker compose exec backend uv run mypy app && docker compose exec frontend npm run lint && docker compose exec frontend npm run format:check && docker compose exec frontend npx tsc --noEmit
+    auto-fix (or "none"): docker compose exec backend uv run ruff check --fix && docker compose exec backend uv run ruff format && docker compose exec frontend npm run lint -- --fix && docker compose exec frontend npx prettier --write . "!.next"
+
+## Related
+
+- [Setup](setup.md)
