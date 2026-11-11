@@ -1,6 +1,6 @@
 # github-actions-ci
 
-> [!NOTE] Draft
+> [!SUCCESS] Agreed
 > Created `2026-11-11` · Updated `2026-11-11` · Kind `feature`
 
 <!-- Status: Draft while any question below is open · Agreed once the client has
@@ -36,7 +36,7 @@ GitHub Actions runs the `check:` and `full suite:` lines from `knowledge-base/op
 
 Those lines use `docker compose exec`, and the full suite reads `app_meta`, so the workflow starts the Compose stack from `.env.example` first.
 
-The acceptance criteria also include a frontend production build and a codegen match. Both are open below, and a no removes that criterion.
+The workflow also runs next build inside the frontend service and fails when a fresh codegen would change `apps/frontend/src/gql/graphql.ts`. Branch protection stays with the owner, in GitHub settings.
 
 This is the CI work `2026-11-03-walking-skeleton` left for a later task. The four slices of that task stay as they are.
 
@@ -61,9 +61,7 @@ This is the CI work `2026-11-03-walking-skeleton` left for a later task. The fou
 
 ## Open questions
 
-- Does this task add a frontend production build? `apps/frontend/package.json` has no build script, and `commands.md` keeps `command: none` because `2026-11-03-operations-commands` left that command to the deploy task. Yes keeps the production-build criterion above.
-- Does the workflow fail when a fresh codegen would change `apps/frontend/src/gql/graphql.ts`? `2026-11-03-frontend-typed-query` left that check to the CI task. Yes keeps the codegen criterion above.
-- Does branch protection stay out of this task? Project-wide rule 6 says nobody merges while CI fails, and that switch lives in GitHub settings. Yes leaves it under Out of scope. The owner turns the checks on after the workflow exists.
+None.
 
 ## Questions asked
 
@@ -73,9 +71,12 @@ This is the CI work `2026-11-03-walking-skeleton` left for a later task. The fou
 - What does done look like for lint, types, and tests? The workflow runs the `check:` line and the `full suite:` line. Source: the request, and `knowledge-base/operations/commands.md` on main after pull request 15.
 - Which commands are already chosen? The `check:` line runs Ruff, Ruff format, mypy, ESLint, Prettier, and tsc. The `full suite:` line runs Pytest and Vitest. Both go through Compose. Source: `commands.md`, shown before the rounds.
 - Why must the workflow start Compose? The `check:` prose says that line needs the containers from `docker compose up`. `apps/backend/tests/test_app_info.py` reads `app_meta`. Source: those two files.
-- Where does a build command live? Nowhere yet. `apps/frontend/package.json` has no build script, and the production-build command line is `none`. Left open.
-- Who owns the codegen match? `2026-11-03-frontend-typed-query` put it on the CI task. Left open, with yes as the proposed answer.
-- Who turns on required checks? Left open. Proposed answer: yes, the owner does it in GitHub after this task, and branch protection stays out of scope. Source: playbook project-wide rule 6, and pull request 16, which says no required check is configured.
+- Where does a build command live? Nowhere yet. `apps/frontend/package.json` has no build script, and the production-build command line is `none`. Ella answered on 2026-11-11: this task adds the build.
+- Who owns the codegen match? `2026-11-03-frontend-typed-query` put it on the CI task. Ella answered yes on 2026-11-11.
+- Who turns on required checks? Ella answered on 2026-11-11: the owner, in GitHub, after this task. Branch protection stays out of scope. Source: playbook project-wide rule 6, and pull request 16, which says no required check is configured.
+- Does this task add a frontend production build? Yes. The workflow runs next build inside the frontend service, and `commands.md` records that command and `.next/`. Source: Ella, 2026-11-11.
+- Does the workflow fail when a fresh codegen would change `apps/frontend/src/gql/graphql.ts`? Yes. Source: Ella, 2026-11-11.
+- Does branch protection stay out of this task? Yes. The owner turns the checks on in GitHub after the workflow exists. Source: Ella, 2026-11-11.
 - What is out of scope? Deploy, the production Dockerfile, and the product work already listed on the walking skeleton, plus the container user and branch protection under the proposed answer. Source: `2026-11-03-walking-skeleton` requirement. Pull request 16 keeps the backend container as root.
 - Deadline or constraint? No deadline was stated. The playbook allows at most one or two new technologies in a phase. This task adds GitHub Actions, which the Stack section already names. Source: the playbook, shown before the rounds.
 - Is this a slice of `2026-11-03-walking-skeleton`? The four slices are shipped or learned, and that requirement left CI as later work. This task is that later work. Source: `task-list.sh` and that requirement.
@@ -89,8 +90,8 @@ This is the CI work `2026-11-03-walking-skeleton` left for a later task. The fou
 - `knowledge-base/GLOSSARY.md`: no word in the request is one of its terms. No conflict.
 - `knowledge-base/decisions/2026-11-03-use-graphql.md`: the app API stays GraphQL served by Strawberry. This task adds no API. No conflict.
 - `knowledge-base/CONVENTIONS.md`: GitHub Actions is the planned runner for the linters, and no secret is committed. The page still says no formatter config exists. Pull request 16 corrects that. No conflict with the secret rule.
-- `knowledge-base/TESTING.md`: the page says the suite runs in GitHub Actions and that nobody may waive a failing check. No workflow file exists, so the first claim is ahead of the repo. Pull request 16 rewrites it. No conflict with the waiver rule. Enforcing it with branch protection is an open question.
+- `knowledge-base/TESTING.md`: the page says the suite runs in GitHub Actions and that nobody may waive a failing check. No workflow file exists, so the first claim is ahead of the repo. Pull request 16 rewrites it. No conflict with the waiver rule. Ella left branch protection out of this task.
 - `knowledge-base/SCOPE.md`: the product deploys to Vercel and Render, and no deployment exists. Deploy stays out of this task. No conflict.
-- `2026-11-03-operations-commands` requirement: a production build command belongs to the deploy task, and `command: none` stays. The production-build criterion conflicts with that line. Named under Open questions.
+- `2026-11-03-operations-commands` requirement: a production build command belongs to the deploy task, and `command: none` stays. Ella agreed this task records the frontend production build. Deploy stays out of scope.
 - `2026-11-03-frontend-typed-query` requirement: a CI check that the generated file matches the schema belongs to the CI task. The codegen criterion is that item. No conflict.
 - `2026-11-03-walking-skeleton` requirement: CI with GitHub Actions is later work, outside that task. This task is that work. No conflict.

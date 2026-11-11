@@ -6,7 +6,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 
 ## Todo
 
-- [2026-11-11-github-actions-ci](2026-11-11-github-actions-ci/requirement.md) · specified · next `/b-plan`
+- [2026-11-11-github-actions-ci](2026-11-11-github-actions-ci/requirement.md) · planned · next `/b-implement`
 
 ## Pending
 
