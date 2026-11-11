@@ -1,11 +1,11 @@
 # Plan for operations-commands
 
 > [!SUCCESS] Approved
-> Created `2026-11-03` · Updated `2026-11-03` · Kind `feature` · Requirement `2791614430 2370`
+> Created `2026-11-03` · Updated `2026-11-11` · Kind `feature` · Requirement `2791614430 2370`
 
 ## Options considered
 
-The data shape is the two operations pages. `stop-gate-hook.sh` reads the `check:` line under the lint heading, and `batch-preflight.sh` reads the `full suite:` line. Both treat only an empty value, `none`, `None`, or `____` as missing.
+The data shape is the two operations pages. `final-check.sh` reads the `check:` line under the lint heading. It treats an empty value, `none`, `None`, or `____` as missing. No script reads the `full suite:` line.
 
 ### Option A: `one check command for both apps`
 
@@ -39,8 +39,8 @@ Option A, because Docker is the only host requirement the earlier slices set.
 
 ## Blast radius
 
-- `.claude/scripts/stop-gate-hook.sh` runs the new `check:` line after every turn that changed code, with a 100-second timeout. Checked by reading the script.
-- `.claude/scripts/batch-preflight.sh` runs the new `full suite:` line before a batch. Today it would run `none yet` as a command. Checked by reading the script.
+- `.claude/scripts/final-check.sh` reads the `check:` line under the lint heading and runs it, with a 100 second timeout. An empty value, `none`, `None`, or `____` is skipped. Checked by reading the script.
+- No script reads the `full suite:` line. `batch-preflight.sh` is not in `.claude/scripts`. `/b-test` reads the suite command from this plan, and `/b-ship` reads it from `operations/commands.md`.
 
 ## Answered up front
 

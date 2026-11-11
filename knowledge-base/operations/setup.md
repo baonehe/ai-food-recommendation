@@ -22,6 +22,8 @@ That starts `db`, `backend`, and `frontend`. The first start installs dependenci
 | Redis | Not used | None |
 | OpenAI API | Cannot run locally | A dev key in `.env` for manual runs. Tests mock the provider |
 
+The backend service runs as root. A file it writes into `apps/backend/`, including a new migration, is owned by root. `commands.md` records why the compose file leaves that user in place.
+
 ## The one command that proves setup worked
 
 The host port in this URL is `BACKEND_PORT` from `.env`. A clean clone copies that value from `.env.example`.

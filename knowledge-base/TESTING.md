@@ -1,10 +1,12 @@
 # Testing
 
-Created: 2026-11-03 · Updated: 2026-11-03
+Created: 2026-11-03 · Updated: 2026-11-11
 
 ## What is tested, and at what level
 
-No test exists yet. The levels below are the plan in Step 6 of `AI-Food-Recommendation-Engineering-Playbook.md`.
+Backend tests are in `apps/backend/tests/` and run with Pytest. Frontend tests are in `apps/frontend/src/app/page.test.tsx` and run with Vitest and Testing Library.
+
+The commands are the `full suite:` line in `operations/commands.md`. Playwright is not set up, and recommendation logic has no suite yet. The table is the plan in Step 6 of `AI-Food-Recommendation-Engineering-Playbook.md` for those layers.
 
 | Layer or component | Test level |
 | --- | --- |
@@ -20,9 +22,9 @@ Real OpenAI calls. Every test mocks the AI provider, because a real call costs m
 
 ## Where the suite runs, and who can waive a failing check
 
-Locally and in GitHub Actions, with the same commands. CI runs lint, type check, tests, and build. Nobody may merge while CI or a required check fails, so nobody can waive one.
+Locally, with the commands in `operations/commands.md`. No file under `.github/workflows/` runs the suite. Nobody may merge while a required check fails, and no required check is configured.
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6
+Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6. That source says CI runs the same commands. No workflow file does.
 
 ## Handover checklist
 
@@ -43,3 +45,8 @@ None agreed. The project does not measure performance.
 
 | Scenario | Target | Agreed where |
 | --- | --- | --- |
+
+## Related
+
+- [Commands](operations/commands.md)
+- [Conventions](CONVENTIONS.md)
