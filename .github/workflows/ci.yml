@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Recorded commands
+        run: python3 tests/test_ci_workflow.py
+
+      - name: Environment
+        run: cp .env.example .env
+
+      - name: Start
+        run: docker compose up -d --wait
+
+      - name: Lint and types
+        run: docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
+
+      - name: Tests
+        run: docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
+
+      - name: Build
+        run: docker compose exec -T frontend npm run build
+
+      - name: Codegen drift
+        run: |
+          docker compose exec -T -e GRAPHQL_SCHEMA_URL=http://backend:8000/graphql frontend npm run codegen
+          git diff --exit-code -- apps/frontend/src/gql/graphql.ts
