@@ -17,6 +17,8 @@
 
 ## Scope changes
 
+- `apps/frontend/src/gql/graphql.ts`: the first Actions run showed codegen adds `health` to `Query`. The committed file was generated before that field. `plan.v1.md` is the plan from before this path.
+
 ## Decisions made without asking
 
 - The run instruction was to continue through plan, implement, test, and ship after Ella agreed the requirement. The plan was approved on that instruction. Setting the plan back to Draft and running `/b-plan` undoes it.

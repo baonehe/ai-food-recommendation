@@ -53,6 +53,7 @@ Option A, because the four commands share one stack and the boot is the slow par
 - .github/workflows/ci.yml
 - knowledge-base/CONVENTIONS.md
 - knowledge-base/TESTING.md
+- apps/frontend/src/gql/graphql.ts
 <!-- scope:end -->
 
 ## Patterns to mirror

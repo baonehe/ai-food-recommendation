@@ -25,6 +25,7 @@ export type AppInfo = {
 export type Query = {
   __typename?: "Query";
   appInfo: AppInfo;
+  health: Scalars["String"]["output"];
 };
 
 export type AppInfoQueryVariables = Exact<{ [key: string]: never }>;
