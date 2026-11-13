@@ -24,10 +24,8 @@ sh "$SCRIPTS/plan-files.sh" "$PROJECT" "$TASK" > "$TMPD/declared"
 
 : > "$TMPD/others"
 other_active=0
-for dir in "$PROJECT"/knowledge-base/tasks/*/; do
-	other=$(basename -- "$dir")
+for other in $(sh "$SCRIPTS/active-tasks.sh" "$PROJECT" 2>/dev/null); do
 	[ "$other" = "$TASK" ] && continue
-	sh "$SCRIPTS/task-active.sh" "$PROJECT" "$other" 2>/dev/null || continue
 	other_active=1
 	sh "$SCRIPTS/plan-files.sh" "$PROJECT" "$other" >> "$TMPD/others" 2>/dev/null || true
 done

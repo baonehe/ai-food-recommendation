@@ -12,8 +12,13 @@ for each role, longest first, then "total" and "stops".
 
 A send line opens a span for its role. The span ends at the next send, result,
 stop, or done line, and its minutes go to the role. A span still open at the
-end of the log counts nothing, and so does a result with no open span. The
-number after "stops" is the count of stop lines.
+end of the log counts nothing, and so does a result with no open span.
+
+The number after "stops" counts each time the flow held for the user. A stop
+line is one. So is a result line that names a hold, with "waiting for the user"
+or "holding for the user" in its text, unless the next log line is a stop line,
+which counts that hold alone. A log written before holds logged a stop line
+still counts them.
 
 Exit 0 on success, 1 when the folder or its flow.md is missing, 2 on a bad
 argument.
@@ -54,7 +59,10 @@ in_log && /^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[
 	event = $3
 	sub(/:$/, "", event)
 	if (event == "send" || event == "result" || event == "stop" || event == "done") close_span(at)
+	if (pending && event != "stop") stops++
+	pending = 0
 	if (event == "stop") stops++
+	if (event == "result" && ($0 ~ /waiting for the user/ || $0 ~ /holding for the user/)) pending = 1
 	if (event == "send") {
 		role = $4
 		sub(/,$/, "", role)
@@ -64,6 +72,7 @@ in_log && /^- [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[
 	}
 }
 END {
+	if (pending) stops++
 	total = 0
 	for (r in secs) {
 		printf "r%s%s%s%.1f\n", tab, r, tab, secs[r] / 60

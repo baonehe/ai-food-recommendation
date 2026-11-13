@@ -100,7 +100,7 @@ else
 		END { for (p in before) if (!(p in seen)) print p }
 	' "$SNAP" "$TMPD/now" | sort -u > "$TMPD/changed"
 	grep -v -x -F -e 'knowledge-base/README.md' -e 'knowledge-base/tasks/README.md' \
-		-e "knowledge-base/tasks/$TASK/flow.md" "$TMPD/changed" > "$TMPD/judged" || true
+		-e "knowledge-base/tasks/$TASK/flow.md" -e "knowledge-base/tasks/$TASK/steps.yml" "$TMPD/changed" > "$TMPD/judged" || true
 	mv "$TMPD/judged" "$TMPD/changed"
 
 	if [ "$writes" = "plan-scope" ]; then

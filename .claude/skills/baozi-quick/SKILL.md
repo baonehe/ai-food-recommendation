@@ -23,7 +23,7 @@ The quick lane from `.claude/playbooks/quick.md`, for a change too small for the
 7. Commit, then push.
    1. Stage the step 1 files, the step 4 test, and the task folder, each with `git add -A -- <path>`. When `git status --porcelain -- knowledge-base/tasks/README.md` prints a line, stage `knowledge-base/tasks/README.md` the same way, because the task dashboard hook regenerated it. Leave every other path unstaged and name it in the report.
    2. Commit in the convention from `CONVENTIONS.md`, or as `fix: <request>` without one.
-   3. Push with `git push -u origin <branch>`, and the user answers the permission prompt. The `Bash(git push *)` ask rule raises that prompt in every permission mode, `auto` included, so ask no chat question first. Never force, and never pass `--no-verify`. When the prompt is denied, as in a session nobody can answer, or git refuses the push, show what was returned, report `Pushed: no`, tell the user the commit is local, and give them `! git push -u origin <branch>` to run. Never retry the push or change a permission rule.
+   3. Push with `git push -u origin <branch>`, and the user answers the permission prompt. The `Bash(git push *)` ask rule raises that prompt in every permission mode, `auto` included, so ask no chat question first. A project whose `settings.local.json` lists `Bash(git push *)` under `allow` gets no prompt. Never force, and never pass `--no-verify`. When the prompt is denied, as in a session nobody can answer, or git refuses the push, show what was returned, report `Pushed: no`, tell the user the commit is local, and give them `! git push -u origin <branch>` to run. Never retry the push or change a permission rule.
 
 ## Rules
 

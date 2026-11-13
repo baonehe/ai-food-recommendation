@@ -1,5 +1,5 @@
 4189333313 2778 CLAUDE.md
-1615093188 12356 GUIDE.md
+3009218952 12578 GUIDE.md
 764834892 2266 MANIFEST
 2903609274 3738 agents/baozi-archify.md
 670375253 1697 agents/baozi-auditor.md
@@ -12,9 +12,9 @@
 2028204207 1161 agents/baozi-reviewer.md
 3551922186 636 agents/baozi-shipper.md
 3133701506 503 agents/baozi-tester.md
-3061540458 2859 commands/baozi-help.md
+1613810695 3178 commands/baozi-help.md
 168905673 6605 commands/baozi-onboard.md
-3607349557 6630 commands/baozi-publish.md
+226760473 6762 commands/baozi-publish.md
 586879871 7775 commands/baozi-task.md
 1601669714 5766 commands/baozi-upgrade.md
 3611419441 616 guards/autonomy-level-shell.md
@@ -73,7 +73,7 @@
 3796133449 2568 references/summary-sections.md
 1609444951 2955 references/task-interview.md
 4276968292 1463 rules/agent-docs.md
-3139041629 2076 rules/autonomy.md
+2174796810 2349 rules/autonomy.md
 278530380 567 rules/baozi.markdownlint.jsonc
 3747929654 7261 rules/components.md
 4020438819 3884 rules/markdown.md
@@ -109,10 +109,10 @@
 1217068880 1257 scripts/fence.awk
 309524058 3742 scripts/final-check.sh
 4194496210 896 scripts/fleet-agent.sh
-3573321392 3925 scripts/fleet-scope-check.sh
+577785485 3967 scripts/fleet-scope-check.sh
 2394221760 3436 scripts/flow-config.sh
 736049454 8489 scripts/flow-next.sh
-4202598515 2212 scripts/flow-time.sh
+499238238 2668 scripts/flow-time.sh
 2989531494 1120 scripts/format-hook.sh
 4031782863 10722 scripts/git-host.sh
 1071055085 2848 scripts/growth-home.sh
@@ -162,7 +162,7 @@
 3163672353 3554 scripts/review-tick.sh
 2702210721 18 scripts/risky-domains.txt
 1944842874 6710 scripts/scaffold.sh
-2682187120 3029 scripts/scope-check.sh
+2497152310 2949 scripts/scope-check.sh
 304361873 4005 scripts/scope-guard-hook.sh
 961335057 1373 scripts/scope-overlap.sh
 1132174022 3412 scripts/session-tasks.sh
@@ -205,8 +205,8 @@
 4217511871 2147 skills/baozi-ask/steps/questionnaire.md
 3254254744 900 skills/baozi-ask/steps/wait-what.md
 1736380716 2675 skills/baozi-ask/steps/why.md
-880412557 7062 skills/baozi-assistant/SKILL.md
-1912415287 24319 skills/baozi-assistant/conduct.md
+127528962 7302 skills/baozi-assistant/SKILL.md
+3201125961 25288 skills/baozi-assistant/conduct.md
 2264329413 2545 skills/baozi-assistant/feedback-template.md
 1655978940 22776 skills/baozi-assistant/guide.md
 701847686 1979 skills/baozi-audit/SKILL.md
@@ -251,7 +251,7 @@
 321113616 1744 skills/baozi-plane/steps/plan.md
 2186203351 7387 skills/baozi-plane/steps/sync.md
 3458704225 973 skills/baozi-plane/steps/ticket.md
-3743698560 5139 skills/baozi-quick/SKILL.md
+1579109423 5232 skills/baozi-quick/SKILL.md
 1898351158 8862 skills/baozi-review/SKILL.md
 2256740430 7948 skills/baozi-ship/SKILL.md
 3874051163 7065 skills/baozi-test/SKILL.md

@@ -55,5 +55,9 @@ class Query:
     def server_time(self) -> str:
         return datetime.now(UTC).isoformat()
 
+    @strawberry.field
+    def server_date(self) -> str:
+        return datetime.now(UTC).date().isoformat()
+
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])

@@ -130,7 +130,7 @@ It prints `<action><TAB><reason>`. The action is a role, `stop`, or `done`. Neve
    The task has a step in flight now. Add the tab's handle to the handles that step 2 of the loop passes to `ready`.
 7. Log the send with `sh .claude/scripts/flow-next.sh --log <checkout> <task> send "<role>, <reason flow-next.sh printed>"`.
 
-When `flow-next.sh` prints `stop`, log it with `--log <checkout> <task> stop "<reason>"` before you tell the user. When it prints `done`, log `--log <checkout> <task> done "every step ticked"`.
+When `flow-next.sh` prints `stop`, log it with `--log <checkout> <task> stop "<reason>"` before you tell the user. Log every hold twice: the `result` line, then `--log <checkout> <task> stop "<role> <state>: <reason>"`, so `flow-time.sh` counts it. When it prints `done`, log `--log <checkout> <task> done "every step ticked"`.
 
 `--record` and `--approve` log their own line. The log is the `## Log` section of `flow.md`, one line per event with its UTC time, and only `flow-next.sh` writes it. Never edit or delete a log line.
 
@@ -142,12 +142,12 @@ When `flow-next.sh` prints `stop`, log it with `--log <checkout> <task> stop "<r
 orca terminal read --terminal <handle> --limit 120
 ```
 
-- `waiting`, `missing`, or any state not named here. Log `--log <checkout> <task> result "<role> <state>, waiting for the user"`. Hold this task and take the handle out of the handles in flight. Never answer for the role, even when the answer looks obvious.
+- `waiting`, `missing`, or any state not named here. Log `--log <checkout> <task> result "<role> <state>, waiting for the user"`, then log `--log <checkout> <task> stop "<role> <state>: <reason>"`. Hold this task and take the handle out of the handles in flight. Never answer for the role, even when the answer looks obvious.
 - `done`. Run the scope check below.
 
 Before asking the user, run `sh .claude/scripts/orca-tabs.sh ready . 0 <handle>...` with the handles still in flight, and handle each row it prints, until it exits 3. Then put every question collected in one message, in the format of `.claude/rules/autonomy.md`. Each question's title names its task, and the numbers keep counting across rounds. A question holds only its own task, and every other task keeps running. On the user's answer, send it unchanged to that role's tab with `orca terminal send`, and put the handle back in flight.
 
-1. On `done`, run `sh .claude/scripts/fleet-scope-check.sh <checkout> <role> <task>`, then log `--log <checkout> <task> result "<role> done, scope check exit <n>"`. A non-zero exit means the role changed something outside its declared scope since the snapshot. Show the user what the script printed and hold the task. Do not report the work as done, and do not decide whether to keep or revert the stray change. A `no scope snapshot` warning means step 4 of Send a step was skipped, so every changed path was checked. Tell the user.
+1. On `done`, run `sh .claude/scripts/fleet-scope-check.sh <checkout> <role> <task>`, then log `--log <checkout> <task> result "<role> done, scope check exit <n>"`. A non-zero exit means the role changed something outside its declared scope since the snapshot. Log the hold as `result "<role> done, scope check exit <n>, holding for the user"`, then log `--log <checkout> <task> stop "<role> scope check exit <n>: <first line the script printed>"`. Show the user what the script printed and hold the task. Do not report the work as done, and do not decide whether to keep or revert the stray change. A `no scope snapshot` warning means step 4 of Send a step was skipped, so every changed path was checked. Tell the user.
 2. When the scope check passes, run `sh .claude/scripts/flow-next.sh --record <checkout> <task> <role>`. It ticks the step. A repair step was recorded when it was sent. Do not record it again.
 3. Commit a checkpoint of the step with `sh .claude/scripts/checkpoint.sh commit <checkout> <task> <role>`. For a repair step, add its round as a fourth argument, such as `"review round 2"`. It commits only the plan's declared files and the task folder, as `checkpoint(<task>): <role>`, so a stray path and the user's own uncommitted work stay out. It prints `nothing to checkpoint` and exits 0 when those paths did not change. On a non-zero exit, show its message, run `--log <checkout> <task> checkpoint "<role> skipped: <first line of its message>"`, and go on, because a checkpoint is a restore point and never a gate. Never bypass a commit hook, never amend a commit, and never push a checkpoint. On success, log `--log <checkout> <task> checkpoint "<role> <short sha>"`.
 4. When the role is one of the roles `sh .claude/scripts/flow-config.sh <checkout> clear-after` prints, send `/clear` to its tab with `orca terminal send --terminal <handle> --text "/clear" --enter --json`, so its next step starts from the task files alone.
@@ -165,6 +165,8 @@ Stop the task and report to the user in these cases, and in no others. The other
 - A push. The `permissions` rules in `settings.local.json` decide it, and the assistant asks before it even when they allow it.
 - An MR. Ask before each one, separately from the push.
 - A scope check fails.
+
+The plan critique of `/baozi-plan` step 9 needs the Agent tool, which you do not have. Never ask the user whether to run the plan critique. It is a process step and not a decision. When `/baozi-plan` reaches it, end your reply with the line `Critique needed: <task>` and the path of the task folder, hold the task, and ask nothing: the session that dispatched you runs a fresh `baozi-reviewer` and sends you its questions, which you keep for the plan's approval as step 9 says. Started in its own tab, nobody dispatched you, so use the self-review fallback of step 9 and go on.
 
 Never merge, at any level. Never delete a branch.
 

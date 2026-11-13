@@ -47,7 +47,7 @@ A task is one request. Its records live in `knowledge-base/tasks/<date>-<slug>/`
 
 Every question Claude asks shows a recommended answer, and replying `yes` accepts it. Each command ends with a `→ Next:` line naming the command to type. You can type it, reply yes, or ask for the work in your own words.
 
-You type `/baozi-publish` yourself, as you type `/baozi-onboard` and `/baozi-upgrade`. Claude never runs these three, because each pushes, sets up a project, or replaces `.claude/`. The push still raises a permission prompt that you answer.
+You type `/baozi-publish` yourself, as you type `/baozi-onboard` and `/baozi-upgrade`. Claude never runs these three, because each pushes, sets up a project, or replaces `.claude/`. The push raises a permission prompt that you answer, in every permission mode, `auto` included, while `settings.local.json` keeps `Bash(git push *)` under `ask`, as the install seeds it. A project that moved the rule to `allow` gets no prompt.
 
 Use `/clear` between steps. Each command reads its input from the task folder, the knowledge base, and the code, so it never needs the previous chat.
 
@@ -72,7 +72,7 @@ It stops for the requirement, the plan, a push, a merge request, a security find
 
 `/baozi-quick "<change>"` fits a text, style, or position change in a few lines. It does not fit a change to logic, an API, data, or what a test expects.
 
-Claude names the files and a short slug, and you say yes once. It makes the change, and `quick-gate.sh` checks the size and the review domains. A test or a before and after screenshot proves the change, a separate reviewer reads the diff, and one commit follows. You answer the permission prompt for the push.
+Claude names the files and a short slug, and you say yes once. It makes the change, and `quick-gate.sh` checks the size and the review domains. A test or a before and after screenshot proves the change, a separate reviewer reads the diff, and one commit follows. You answer the permission prompt for the push, unless your project allows the push.
 
 When the change grows, the gate refuses and leaves the edit in your working tree. The work then goes to `/baozi-task`, or to `/baozi-hotfix` when it is urgent.
 
