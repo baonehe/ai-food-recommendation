@@ -40,7 +40,9 @@ Write each round in the shape that `.claude/rules/autonomy.md` defines under Que
 ## Finish
 
 - Continue until no question remains open in the interview frontier.
-- Restate the shared understanding and ask the user to confirm it. Apply corrections and repeat until confirmed.
+- The last round also shows the requirement drafted from every recommended answer, and the slug, in the fields `/baozi-task` step 7 lists. This draft is the restatement of the shared understanding. Put it below the questions, with a line saying that a bare `yes` accepts the answers and approves this requirement.
+- A bare `yes` to the last round accepts its answers and approves the drafted requirement. `/baozi-task` then writes `requirement.md` from the draft and approves it without a second question.
+- A reply that changes any answer keeps the second stop. Record the corrections, rewrite the requirement, and let `/baozi-task` step 8 ask for its approval.
 
 ## Precise answers
 

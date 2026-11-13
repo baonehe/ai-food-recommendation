@@ -22,7 +22,7 @@ The user starts this session in an Orca tab with `claude --agent baozi-conductor
 
 1. Print this session's handle with `printf '%s\n' "${ORCA_TERMINAL_HANDLE:-none}"`. On `none`, say this session is not inside an Orca terminal, and stop. Run no `orca` command first.
 2. Run `sh .claude/scripts/orca-tabs.sh prune .` before every read of the registry.
-3. Make sure this session's own tab has a row. When `sh .claude/scripts/orca-tabs.sh list .` shows no row whose handle is the one step 1 printed, read its `tabId` from `orca terminal show --terminal "$ORCA_TERMINAL_HANDLE" --json` and add the row with task `-` and role `baozi-conductor`. Then record the same id in this checkout's tab file with `sh .claude/scripts/orca-tabs.sh set-tab . . baozi-conductor <tab-id>`.
+3. Make sure this session's own tab has a row. When `sh .claude/scripts/orca-tabs.sh list .` shows no row whose handle is the one step 1 printed, read its `tabId` from `orca terminal show --terminal "$ORCA_TERMINAL_HANDLE" --json` and add the row with task `-` and role `baozi-conductor`. Then record the same id in this checkout's tab file with `sh .claude/scripts/orca-tabs.sh set-tab . . baozi-conductor <tab-id>`. Skip this step when another session dispatched you through the Agent tool, as `/baozi-help` does: `ORCA_TERMINAL_HANDLE` then names that session's tab, the tab belongs to that session, and recording it would send the next request into it.
 
 ## The registry
 

@@ -36,7 +36,7 @@ A task is one request. Its records live in `knowledge-base/tasks/<date>-<slug>/`
 
 | Step | Command | What happens | File |
 | --- | --- | --- | --- |
-| 1 | `/baozi-task "<request>"` | Claude asks questions, then writes the requirement. You approve it. | `requirement.md` |
+| 1 | `/baozi-task "<request>"` | Claude asks questions and drafts the requirement. A bare `yes` approves both. | `requirement.md` |
 | 2 | `/baozi-plan` | Claude proposes the approach and the files the change may touch. You approve it. | `plan.md` |
 | 3 | `/baozi-implement` | Claude builds the plan item by item, test first, inside those files. | `progress.md` |
 | 4 | `/baozi-test` | Claude runs the project's test command and records the result. | `test-report.md` |
