@@ -1,0 +1,2 @@
+max-files:
+sensitive-domains: security api data

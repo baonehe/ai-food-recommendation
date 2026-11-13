@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import strawberry
 from graphql import GraphQLError
 from sqlalchemy.exc import OperationalError
@@ -48,6 +50,10 @@ class Query:
     @strawberry.field
     def health(self) -> str:
         return "ok"
+
+    @strawberry.field
+    def server_time(self) -> str:
+        return datetime.now(UTC).isoformat()
 
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])

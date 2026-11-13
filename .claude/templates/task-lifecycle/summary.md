@@ -1,10 +1,11 @@
 # Summary of {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}`
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `{{KIND}}` · Risk `{{RISK}}`
 
-<!-- Status: Draft until the PR is merged · Merged once it is. Set Updated
-     whenever this file changes. -->
+<!-- Status: Draft until the PR is merged · Merged once it is. Merged closes
+     the task. Set it back to Draft to reopen it. Set Updated whenever this
+     file changes. -->
 
 ## What changed
 <!-- Two or three sentences for the reviewer on the approach, with the main
@@ -60,7 +61,7 @@
      when nothing is needed. -->
 
 ## Open items
-<!-- Every open item /b-ship found, one line each, in the shape
+<!-- Every open item /baozi-ship found, one line each, in the shape
      `- Danger: <item>` for something that can break after the merge, or
      `- Test Result: <item>` for something not tested or not verified.
      "None." when there are none. summary-check.sh refuses any other shape. -->

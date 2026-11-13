@@ -1,9 +1,9 @@
 # Summary of {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `investigation`
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `investigation` · Risk `low`
 
-<!-- Status: Draft while /b-task investigates · Complete once every claim
+<!-- Status: Draft while /baozi-task investigates · Complete once every claim
      below cites its evidence and no-change-check.sh passes. Set Updated
      whenever this file changes. Kind stays investigation: task-list.sh reads
      it to list this task as shipped with no next step. -->

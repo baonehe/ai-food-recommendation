@@ -1,14 +1,14 @@
 # {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}` · Kind ``
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `` · Risk ``
 
 <!-- Status: Draft while any question below is open · Agreed once the client has
-     confirmed the acceptance criteria, written `> [!SUCCESS] Agreed`.
+     confirmed the acceptance criteria, set by `task-approve.sh`.
      requirement-gate.sh refuses to plan anything else. Set Updated whenever
      this file changes.
-     Kind: the playbook /b-task picked, such as feature, fix, or refactor.
-     /b-plan copies it into plan.md. -->
+     Kind: the playbook /baozi-task picked, such as feature, fix, or refactor.
+     /baozi-plan copies it into plan.md. -->
 
 <!-- To pause this task, add a line here that starts with "On hold:" and gives
      the reason. task-list.sh then reports it as on-hold. Delete the line to
@@ -35,7 +35,7 @@
      "Works well" is not a criterion. "Export of 10k rows finishes under
      30s and opens in Excel 2016" is. Include at least one criterion on how
      the change fails, such as "a save the server refuses shows an error and
-     never Saved", because /b-test drives a failure case for each feature. -->
+     never Saved", because /baozi-test drives a failure case for each feature. -->
 
 - [ ]
 
@@ -48,7 +48,7 @@
      as long as they are visible. -->
 
 ## Questions asked
-<!-- Each question /b-task asked before writing this, and the answer, one
+<!-- Each question /baozi-task asked before writing this, and the answer, one
      per line. requirement-gate.sh refuses an empty section, because a
      requirement nobody asked about is a guess. -->
 

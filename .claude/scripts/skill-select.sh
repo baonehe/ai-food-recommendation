@@ -10,11 +10,11 @@ esac
 TASK=${2:-}
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SKILLS="$CLAUDE_DIR/skills/requesting-code-review/review-domains"
+SKILLS="$CLAUDE_DIR/references/review-domains"
 REGISTRY="$SKILLS/registry.md"
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
 
-# Pass the 3 on, so /b-review stops before it trusts a selection made from
+# Pass the 3 on, so /baozi-review stops before it trusts a selection made from
 # uncommitted work alone.
 scope_rc=0
 if [ "$PLAN_MODE" = 1 ]; then
@@ -44,16 +44,20 @@ fi
 
 # Removed lines count, since deleting a guard is a security change too, and so
 # does the function git names in each hunk header.
+PAGES=$(sh "$CLAUDE_DIR/scripts/pages-config.sh" "$PROJECT" dir 2>/dev/null) || PAGES=''
+PAGES=${PAGES%/}
+PAGE_DIR=${PAGES:+$PAGES/review}
+PAGE_DIR=${PAGE_DIR:-knowledge-base}
 CHANGED=$(mktemp)
 trap 'rm -f "$CHANGED"' EXIT HUP INT TERM
 changed_lines() {
-	set -- . ':(exclude)knowledge-base'
+	set -- . ':(exclude)knowledge-base' ":(exclude)$PAGE_DIR"
 	while IFS= read -r owned; do
 		[ -n "$owned" ] || continue
 		set -- "$@" ":(exclude,literal)$owned"
 	done <<EOF
 $(git -C "$PROJECT" -c core.quotePath=false diff --name-only "${base:-HEAD}" 2>/dev/null \
-		| sh "$CLAUDE_DIR/scripts/baoos-paths.sh" --owned "$PROJECT")
+		| sh "$CLAUDE_DIR/scripts/baozi-paths.sh" --owned "$PROJECT")
 EOF
 	git -C "$PROJECT" diff --no-color --no-ext-diff -U0 "${base:-HEAD}" -- "$@" 2>/dev/null
 }
@@ -62,8 +66,8 @@ EOF
 	changed_lines \
 		| sed -n -e '/^+++ /d' -e '/^--- /d' -e 's/^@@[^@]*@@//p' -e '/^[-+]/p'
 	git -C "$PROJECT" -c core.quotePath=false ls-files -o --exclude-standard \
-		-- . ':(exclude)knowledge-base' \
-		| sh "$CLAUDE_DIR/scripts/baoos-paths.sh" "$PROJECT" \
+		-- . ':(exclude)knowledge-base' ":(exclude)$PAGE_DIR" \
+		| sh "$CLAUDE_DIR/scripts/baozi-paths.sh" "$PROJECT" \
 		| while IFS= read -r u; do
 			grep -Ihs '' -- "$PROJECT/$u" || true
 		done
@@ -77,26 +81,9 @@ changed_match() {
 declared=""
 CONVENTIONS="$PROJECT/knowledge-base/CONVENTIONS.md"
 if [ -f "$CONVENTIONS" ]; then
-	declared=$(awk '
+	declared=$(awk -v html_comment_filter=1 -f "$CLAUDE_DIR/scripts/html-comment.awk" "$CONVENTIONS" | awk '
 		function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
-		{
-			line = $0
-			if (incomment) {
-				if ((i = index(line, "-->")) == 0) next
-				line = substr(line, i + 3)
-				incomment = 0
-			}
-			while ((i = index(line, "<!--")) > 0) {
-				rest = substr(line, i + 4)
-				if ((j = index(rest, "-->")) > 0) {
-					line = substr(line, 1, i - 1) substr(rest, j + 3)
-				} else {
-					line = substr(line, 1, i - 1)
-					incomment = 1
-				}
-			}
-			line = trim(line)
-		}
+		{ line = trim($0) }
 		line ~ /^## / { on = (line == "## Review triggers"); header = 0; next }
 		!on || index(line, "|") == 0 { next }
 		{
@@ -122,7 +109,7 @@ if [ -f "$CONVENTIONS" ]; then
 			if (paths != "") print domain "\tpaths\t" paths
 			if (content != "") print domain "\tcontent\t" content
 		}
-	' "$CONVENTIONS")
+	')
 fi
 
 for f in "$SKILLS"/*.md; do

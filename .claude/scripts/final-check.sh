@@ -40,17 +40,7 @@ for kind in lint boundary; do
 	add "$(printf '%s\n' "$out" | head -n 20 | sed 's/^/  /')"
 done
 
-start=''
-PROGRESS="knowledge-base/tasks/$TASK/progress.md"
-if [ -f "$PROGRESS" ]; then
-	start=$(sed -n 's/.*Started at `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$PROGRESS" | head -n 1)
-	if [ -n "$start" ]; then
-		start=$(git rev-parse --verify --quiet "$start^{commit}" 2>/dev/null) || start=''
-	fi
-	if [ -n "$start" ] && ! git merge-base --is-ancestor "$start" HEAD 2>/dev/null; then
-		start=''
-	fi
-fi
+start=$(sh "$SCRIPTS/base-ref.sh" --start "$PROJECT" "$TASK" 2>/dev/null) || start=''
 if [ -n "$start" ]; then
 	base=$start
 else

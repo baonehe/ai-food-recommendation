@@ -1,0 +1,30 @@
+# How baozi-conductor runs this project's tasks, and how many times /baozi-plan
+# critiques one plan. Copy this file to .claude/flow.yml to change it. An
+# upgrade never replaces that copy. A key the copy lacks takes its value here.
+#
+#   preset           The flow a new task starts from: quick-fix, feature, or bug
+#                    from .claude/templates/flows/. Empty means the conductor
+#                    guesses it from the request.
+#   loop-on          red sends a task back after review only for an open 🔴.
+#                    yellow sends it back for an open 🟡 too.
+#   repair-role      Who a review round goes back to. baozi-coder fixes the
+#                    code. baozi-planner writes the next plan version first,
+#                    then the coder builds it.
+#   planner-decides  yes lets the planner answer each finding itself and approve
+#                    its plan.vN in a repair round. The first plan always waits
+#                    for your yes.
+#   clear-after      Roles whose tab gets /clear once their step is recorded,
+#                    separated by spaces, such as baozi-coder baozi-tester.
+#   critique-rounds  How many times /baozi-plan runs the fresh-reviewer critique
+#                    on one plan before it asks you to approve, at least 1.
+#   dispatch         tabs sends each role's work to its Orca tab, and waits for
+#                    a tab another task holds. subagent sends it to an Agent
+#                    tool subagent, even inside Orca. A task's flow.md overrides
+#                    it with a "Dispatch:" line, which flow-next.sh --init writes.
+preset:
+loop-on: red
+repair-role: baozi-coder
+planner-decides: no
+clear-after:
+critique-rounds: 2
+dispatch: tabs

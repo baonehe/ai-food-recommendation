@@ -6,7 +6,7 @@ set -u
 # Read before any exit: Claude Code reports an unread stdin as a hook error.
 INPUT=$(cat)
 
-case ",${BAOOS_DISABLED_HOOKS:-}," in *,scope-guard,*) exit 0 ;; esac
+case ",$(sh "$(dirname -- "$0")/disabled-list.sh" hook "${1:-.}" 2>/dev/null)," in *,scope-guard,*) exit 0 ;; esac
 
 note() { echo "scope-guard-hook: $1, allowing the write" >&2; }
 
@@ -18,11 +18,9 @@ TASKS="$PROJECT/knowledge-base/tasks"
 
 active=''
 active_count=0
-for dir in "$TASKS"/*/; do
-	[ -f "$dir/progress.md" ] || continue
-	[ -f "$dir/summary.md" ] && continue
-	grep -q '^On hold:' "$dir/requirement.md" 2>/dev/null && continue
-	active="$active $(basename -- "$dir")"
+for name in $(sh "$SCRIPTS/active-tasks.sh" "$PROJECT" 2>/dev/null); do
+	if [ ! -f "$TASKS/$name/plan.md" ] && sh "$SCRIPTS/task-step.sh" "$PROJECT" "$name" plan >/dev/null 2>&1; then continue; fi
+	active="$active $name"
 	active_count=$((active_count + 1))
 done
 [ -n "$active" ] || exit 0
@@ -61,13 +59,39 @@ for task in $active; do
 	printf '%s\n' "$declared" | grep -Fxq -- "$rel" && exit 0
 done
 
+field() { printf '%s' "$INPUT" | sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
+
+agent=$(field agent_type)
+role=false
+case "$agent" in
+baozi-coder|baozi-debugger|baozi-planner|baozi-tester|baozi-reviewer|baozi-shipper) role=true ;;
+esac
+transcript=$(field agent_transcript_path)
+[ -n "$transcript" ] || transcript=$(field transcript_path)
+
+held=''
+for task in $(sh "$SCRIPTS/session-tasks.sh" "$PROJECT" "${agent:--}" "$transcript" 2>/dev/null); do
+	case " $active " in *" $task "*) held="$held $task" ;; esac
+done
+[ -n "$held" ] || { [ "$role" = true ] && held=$active; }
+if [ -z "$held" ]; then
+	tasks=$(printf '%s' "$active" | sed 's/^ //; s/ /, /g')
+	note "$rel is outside the plan scope of $tasks, but this session is not a role of it"
+	exit 0
+fi
+
 shown=$(printf '%s' "$rel" | sed 's/\\/\\\\/g; s/"/\\"/g')
-tasks=$(printf '%s' "$active" | sed 's/^ //; s/ /, /g')
-reason="$shown is outside the plan scope of $tasks. If this write belongs to that task, its scope needs the path first: stop and ask the user whether to add it. If it is unrelated work, the user can allow it."
+tasks=$(printf '%s' "$held" | sed 's/^ //; s/ /, /g')
+plans=$(printf '%s' "$held" | sed 's|^ ||; s| |/plan.md, knowledge-base/tasks/|g')
+plans="knowledge-base/tasks/$plans/plan.md"
+off="To turn this hook off, set BAOZI_DISABLED_HOOKS=scope-guard, or add scope-guard to disabled-hooks in .claude/switches.yml."
+add="To take the path into the scope, add $shown to the scope list in $plans."
 decision=ask
+reason="scope-guard asks before this write: $shown is outside the plan scope of $tasks. If this write belongs to that task, stop and ask the user whether to add it. If it is unrelated work, the user can allow it. $add $off"
 if [ "$active_count" -eq 1 ]; then
 	decision=deny
-	reason="$shown is outside the plan scope of $tasks. Leave it unchanged, record the blocked item in progress.md, and return to /b-plan."
+	reason="scope-guard blocked this write: $shown is outside the plan scope of $tasks. Leave it unchanged, record the blocked item in progress.md, and return to /baozi-plan. $add $off"
 fi
+sh "$SCRIPTS/hook-block-log.sh" scope-guard "$rel" 2>/dev/null || true
 printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$decision" "$reason"
 exit 0

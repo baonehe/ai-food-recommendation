@@ -3,17 +3,26 @@
 > [!NOTE] Pending
 > Created `{{DATE}}` · Updated `{{DATE}}` · Command `{{COMMAND}}` · Tests run `{{TESTS_RUN}}`
 
-<!-- Status: `[!SUCCESS] Pass` · `[!DANGER] Fail` · `[!QUOTE] Not applicable`
-     when no test command is recorded or the recorded command is None. Set it
-     from the run, not from expectation. Set Updated on every re-run.
+<!-- Status: Pass · Fail · Not applicable when no test command is recorded or
+     the recorded command is None. Set it from the run, not from expectation,
+     with `task-step.sh --set . <task> test <status>`. The gates read steps.yml. Set Updated on every re-run.
      Tests run: how many tests the command ran, read from its own output.
      test-gate.sh refuses to ship a report that is not Pass or that ran 0
      tests, unless the user waived tests for this task. To record that, add a
-     line here that starts with "Waived:" and gives the user's reason. /b-ship
+     line here that starts with "Waived:" and gives the user's reason. /baozi-ship
      copies it into the PR text. -->
 
 ## Result
 <!-- Pass/fail counts. -->
+
+## Cases
+<!-- One line per acceptance criterion in requirement.md, in its order, with
+     the test that checks it and what this run showed:
+     - [x] <criterion>: `<test name>` passed
+     - [ ] <criterion>: `<test name>` failed
+     - [ ] <criterion>: no test
+     A drive under Live check counts as a test, named as `<feature> <case>`.
+     The steps live in the feature's Driving it section, not here. -->
 
 ## Failures
 <!-- One per failing test: name and error. Empty if none. -->
@@ -51,19 +60,15 @@
      Empty otherwise. -->
 
 ## Browser check
-<!-- Only when the change touches UI paths, the ones that make skill-select.sh
-     select accessibility: what browser-testing-with-devtools checked in a
-     real browser, page by page, and what it found. Empty otherwise.
-     Start with the mode actually reached, not the one asked for:
-     Reached: browser · screenshot · code only. A check that fell back to
-     reading code says why, so it never reads as a browser pass. -->
+<!-- First line `Reached: browser`, `Reached: screenshot`, or
+     `Reached: code only`, then one line per page: what was checked and what
+     it showed. /baozi-test step 7 says when and how to fill it. Empty
+     otherwise. -->
 
 ## Live check
-<!-- Only when plan.md lists Features to verify. live-check.sh render writes
-     this section from live-check.tsv, one line per feature and case, between
-     the two markers below, so a drive is recorded with live-check.sh run or
-     live-check.sh record and never typed here. test-gate.sh refuses a listed
-     feature with no passing success row and no passing failure row. Empty
-     otherwise. -->
+<!-- One line per feature and case, which live-check.sh render writes
+     between the two markers below. Type nothing here. test-gate.sh refuses
+     a listed feature that lacks a passing success row or a passing failure
+     row. /baozi-test step 8 says how to record a drive. Empty otherwise. -->
 <!-- live:begin -->
 <!-- live:end -->

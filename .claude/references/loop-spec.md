@@ -44,5 +44,5 @@ The spec is done when an implementer can build or configure it without asking a 
 
 ## Related
 
-- [The loop command](../commands/b-loop.md)
+- [The loop step of `/baozi-ask`](../skills/baozi-ask/steps/loop.md)
 - [The interview rules](task-interview.md)

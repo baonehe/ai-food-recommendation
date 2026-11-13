@@ -1,4 +1,4 @@
-# How much baoOS may decide without asking. Copy this file to
+# How much Baozi may decide without asking. Copy this file to
 # .claude/autonomy.yml to change it. An upgrade never replaces that copy.
 #
 #   guided      Every plan waits for your yes. This is the default.
@@ -6,11 +6,12 @@
 #               requirement, without a second yes. It needs a filled
 #               knowledge-base/TESTING.md whose Handover checklist gives a pass
 #               condition in every row. Without that, the level reads as guided.
-#   continuous  bao-assistant runs a /b-map map without a stop between requirement,
+#   continuous  baozi-conductor runs a /baozi-map map without a stop between requirement,
 #               plan, build, test, review, and ship. It needs the same
 #               TESTING.md as trusted, and a map whose ## Decided holds your
 #               one approval of its Destination, Out of scope, and a budget in
-#               tasks. It stops for an answer that changes the spec, a 🔴 left
-#               after three review rounds, a push or an MR, and a spent budget.
+#               tasks. It stops for an answer that changes the spec, an open
+#               🔴 security finding, a 🔴 left after three review rounds, a
+#               push or an MR, and a spent budget.
 #               It never merges.
 level: guided

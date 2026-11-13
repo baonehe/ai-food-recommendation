@@ -6,12 +6,12 @@ Created: {{DATE}} · Updated: {{DATE}}
      attention. -->
 <!-- Every target must carry its own check, which is how you will know you have it.
      "Learn security" is not a target. "I can name the authorisation check
-     that protects every endpoint I touch, before /b-review tells me" is. -->
+     that protects every endpoint I touch, before /baozi-review tells me" is. -->
 
 ## Active
 <!-- Start each line with the skill it names in parentheses, e.g.
      "- (security) I can name the authorisation check that protects every
-     endpoint I touch, before /b-review tells me." skill-select.sh loads that
+     endpoint I touch, before /baozi-review tells me." skill-select.sh loads that
      skill on every review while the target is active, even when the diff
      does not trigger it. A name that is not a registered skill is
      ignored silently. -->

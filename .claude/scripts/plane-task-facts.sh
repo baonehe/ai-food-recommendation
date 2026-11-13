@@ -60,14 +60,14 @@ printf 'kind\t%s\n' "$kind"
 printf 'hold\t%s\n' "$hold"
 printf 'target\t%s\n' "$target"
 
-for entry in requirement:/b-task plan:/b-plan progress:/b-implement test-report:/b-test review:/b-review summary:/b-ship lesson-learned:/b-learn; do
+for entry in requirement:/baozi-task plan:/baozi-plan progress:/baozi-implement test-report:/baozi-test review:/baozi-review summary:/baozi-ship lesson-learned:/baozi-learn; do
 	name=${entry%%:*}
 	cmd=${entry#*:}
 	[ -f "$DIR/$name.md" ] || continue
 	if [ "$name" = summary ]; then
 		case "$kind" in
-			quick) cmd=/b-quick ;;
-			investigation|prototype) cmd=/b-task ;;
+			quick) cmd=/baozi-quick ;;
+			investigation|prototype) cmd=/baozi-task ;;
 		esac
 	fi
 	status=$(awk -v part=status -f "$PARSE" "$DIR/$name.md" | sed 's/^\[![A-Za-z]*\][[:space:]]*//')

@@ -1,6 +1,6 @@
 # visual-parity
 
-Created: 2026-10-18 · Updated: 2026-10-31
+Created: 2026-10-18 · Updated: 2026-11-06
 
 The playbook for a change that must leave a UI looking the same, proved by an image diff per screen.
 
@@ -10,27 +10,26 @@ A UI must look the same after the change, such as a move to another CSS library 
 
 ## Chain
 
-The full chain: `/b-task`, `/b-plan`, `/b-implement`, `/b-test`, `/b-review`, `/b-ship`, and `/b-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
 
 ## Steps
 
-### In `/b-plan`
+### In `/baozi-plan`
 
-List the screens and the viewport sizes to compare, under **Screens** in `plan.md`. Keep the comparison out of the breakdown. `/b-implement` cannot tick an item that only `/b-test` runs, so `task-list.sh` would route the task back to `/b-implement`.
+List the screens and the viewport sizes to compare, under **Screens** in `plan.md`. Keep the comparison out of the breakdown. `/baozi-implement` cannot tick an item that only `/baozi-test` runs, so `task-list.sh` would route the task back to `/baozi-implement`.
 
-### In `/b-implement`
+### In `/baozi-implement`
 
 Never edit a baseline image to make a diff pass.
 
-### In `/b-test`
+### In `/baozi-test`
 
 Capture each listed screen on the base commit and on the branch, and compare them by image diff.
 
 1. Find a diff tool on PATH. ImageMagick's `compare -metric AE <base> <branch> null:` prints the differing pixel count on stderr. `pixelmatch <base> <branch> <diff>` prints `different pixels: <n>`. With neither, say so, name both, write no **Visual diff**, and stop. `test-gate.sh` then refuses the task until the comparison runs.
-2. Take the base commit from `sh .claude/scripts/base-ref.sh . <task-name>`. If it exits 3, show its message, ask the user which branch this work started from, run `sh .claude/scripts/base-ref.sh --set . <branch>` with the answer, say that `git config --worktree --unset baoos.base` undoes it, and run the command again.
-3. Check the base out with `sh .claude/scripts/base-worktree.sh add . <task-name> <base-commit>`, which prints the directory. If an earlier run left a copy, `add` exits 1, so run `sh .claude/scripts/base-worktree.sh remove . <task-name>` first. Start the app there with the start command in `operations/commands.md`, capture each screen from **Screens** at its size, stop the app, and run `remove` again.
-4. Start the app on the branch and capture the same screens at the same sizes.
-5. Compare each pair, and write one line per screen under **Visual diff** in `test-report.md`, as ``- `<screen>` at <size>: `<n>` differing pixels``.
+2. In the `base-worktree.sh` checkout that step 6 of `/baozi-test` makes, start the app with the start command in `operations/commands.md`, capture each screen from **Screens** at its size, and stop the app.
+3. Start the app on the branch and capture the same screens at the same sizes.
+4. Compare each pair, and write one line per screen under **Visual diff** in `test-report.md`, as ``- `<screen>` at <size>: `<n>` differing pixels``.
 
 ## Evidence
 
@@ -50,5 +49,5 @@ The screens and sizes compared, and the diff count for each.
 
 ## Related
 
-- [The test command](../commands/b-test.md)
+- [The test command](../skills/baozi-test/SKILL.md)
 - [The test gate](../scripts/test-gate.sh)

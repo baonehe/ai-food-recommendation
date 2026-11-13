@@ -6,7 +6,7 @@ set -u
 # Read before any exit: Claude Code reports an unread stdin as a hook error.
 INPUT=$(cat)
 
-case ",${BAOOS_DISABLED_HOOKS:-}," in *,guard,*) exit 0 ;; esac
+case ",$(sh "$(dirname -- "$0")/disabled-list.sh" hook "${1:-.}" 2>/dev/null)," in *,guard,*) exit 0 ;; esac
 
 note() { echo "guard-hook: $1" >&2; }
 
@@ -108,7 +108,7 @@ check() {
 	*) note "$f: enabled is neither true nor false, skipped"; return ;;
 	esac
 	if [ "$2" = shipped ]; then
-		case ",${BAOOS_DISABLED_GUARDS:-}," in *,"$name",*) return ;; esac
+		case ",$guards_off," in *,"$name",*) return ;; esac
 	fi
 
 	rule_event=$(field "$TMP/rule" event)
@@ -148,8 +148,19 @@ check() {
 	fi
 	grep -qE -- "$pattern" "$TMP/$subject" 2>/dev/null || return
 
+	if [ "$action" = block ]; then
+		if [ "$2" = shipped ]; then
+			off="To turn this rule off, set BAOZI_DISABLED_GUARDS=$name, or add $name to disabled-guards in .claude/switches.yml."
+		else
+			off="To turn this rule off, set enabled: false in ${f#"$PROJECT"/}."
+		fi
+		printf '**[%s]** %s\\n%s\\n\\n' "$name" "$message" "$off" >> "$TMP/$action"
+		return
+	fi
 	printf '**[%s]** %s\\n\\n' "$name" "$message" >> "$TMP/$action"
 }
+
+guards_off=$(sh "$CLAUDE_DIR/scripts/disabled-list.sh" guard "$PROJECT" 2>/dev/null)
 
 # Project rules first, so one with a shipped rule's name replaces it.
 for dir in "$PROJECT/knowledge-base/guards" "$CLAUDE_DIR/guards"; do
@@ -168,7 +179,9 @@ json() { printf '%s' "$1" | sed 's/\\\([^n]\)/\\\\\1/g; s/"/\\"/g; s/	/\\t/g' | 
 
 if [ -s "$TMP/block" ]; then
 	reason=$(json "$(cat "$TMP/block")")
-	printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"A guard rule blocked this call.\\n\\n%s"}}\n' "$reason"
+	if [ "$event" = bash ]; then detail=$(cat "$TMP/command"); else detail=$file_path; fi
+	sh "$CLAUDE_DIR/scripts/hook-block-log.sh" guard "$detail" 2>/dev/null || true
+	printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"guard-hook blocked this call.\\n\\n%sTo turn this whole hook off, set BAOZI_DISABLED_HOOKS=guard, or add guard to disabled-hooks in .claude/switches.yml."}}\n' "$reason"
 elif [ -s "$TMP/warn" ]; then
 	context=$(json "$(cat "$TMP/warn")")
 	printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"A guard rule matched this call. It is allowed, but read this first.\\n\\n%s"}}\n' "$context"

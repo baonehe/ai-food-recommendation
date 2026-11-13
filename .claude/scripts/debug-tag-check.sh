@@ -13,9 +13,9 @@ tab=$(printf '\t')
 base=${base%%"$tab"*}
 cd "$PROJECT"
 {
- git diff --name-only --no-renames --diff-filter=AM "$base" --
- git ls-files --others --exclude-standard
-} | sort -u > "$TMP/files"
+ git -c core.quotePath=false diff --name-only --no-renames --diff-filter=AM "$base" --
+ git -c core.quotePath=false ls-files --others --exclude-standard
+} | sed 's/^"\(.*\)"$/\1/' | sort -u > "$TMP/files"
 : > "$TMP/hits"
 while IFS= read -r file; do
  [ -f "$file" ] || continue

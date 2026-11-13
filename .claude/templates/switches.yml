@@ -1,0 +1,34 @@
+# Every Baozi switch a project can change, in one file. Copy this file to .claude/switches.yml to change one.
+# An upgrade never replaces that copy. A key the copy lacks keeps its default, or the value in the older flow.yml or quick.yml.
+# sh .claude/scripts/switches.sh . prints each switch with its value and where the value comes from.
+# A setting in the environment wins over this file. Keys not in this file are listed at the bottom.
+
+# Hooks to turn off, separated by commas: workflow-status, code-map, kb-freshness, task-dashboard, guard, scope-guard, stop-gate, format, skill-usage, claude-write-guard. The BAOZI_DISABLED_HOOKS variable wins when it is set.
+disabled-hooks:
+# Guard rules to turn off, separated by commas. A name is a file in .claude/guards/ without .md, such as lint-config. The BAOZI_DISABLED_GUARDS variable wins when it is set.
+disabled-guards:
+
+# The flow a new task starts from: quick-fix, feature, or bug from .claude/templates/flows/. Empty means the conductor guesses it from the request.
+preset:
+# red sends a task back after review only for an open red finding. yellow sends it back for an open yellow finding too.
+loop-on: red
+# Who a review round goes back to. baozi-coder fixes the code. baozi-planner writes the next plan version first, then the coder builds it.
+repair-role: baozi-coder
+# yes lets the planner answer each finding itself and approve its plan.vN in a repair round. The first plan always waits for your yes.
+planner-decides: no
+# Roles whose Orca tab gets /clear once their step is recorded, separated by spaces, such as baozi-coder baozi-tester.
+clear-after:
+# How many times /baozi-plan runs the fresh-reviewer critique on one plan before it asks you to approve, at least 1.
+critique-rounds: 2
+# tabs sends each role's work to its Orca tab. subagent sends it to an Agent tool subagent, even inside Orca.
+dispatch: tabs
+
+# The most files /baozi-quick may change before its gate refuses and the work goes through the full chain. Empty means no file limit.
+max-files:
+# Review domains where /baozi-quick refuses a diff that touches one, separated by spaces. Empty allows every domain.
+sensitive-domains: security api data
+
+# Not in this file, because another file or the environment owns them:
+#   autonomy level   level in .claude/autonomy.yml, which only you set. guided, trusted, or continuous.
+#   parallel mode    mode in .claude/parallel.yml. manual, orca, or subagent.
+#   code map budget  the BAOZI_CODE_MAP_CHARS variable, in characters.

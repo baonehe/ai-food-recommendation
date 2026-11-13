@@ -35,11 +35,19 @@ done < "$TMP/exempt"
 refused=0
 refuse() { printf '✗ %s\n' "$1"; refused=1; }
 
-# baoos.base is HEAD for this run only, so skill-select.sh reads the uncommitted
-# diff. An empty BAOOS_HOME drops learning targets. Env config needs git 2.31.
-risky=$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=baoos.base GIT_CONFIG_VALUE_0=HEAD \
-	BAOOS_HOME="$TMP/home" sh "$CLAUDE_DIR/scripts/skill-select.sh" "$PROJECT" 2>/dev/null |
-	grep -xE 'security|api|data' | tr '\n' ' ' | sed 's/ $//' | sed 's/ /, /g') || risky=''
+max_files=$(sh "$CLAUDE_DIR/scripts/quick-config.sh" "$PROJECT" max-files) || exit 1
+domains=$(sh "$CLAUDE_DIR/scripts/quick-config.sh" "$PROJECT" sensitive-domains) || exit 1
+if [ -n "$max_files" ]; then
+	files=$(awk 'NF { n++ } END { print n + 0 }' "$TMP/paths")
+	[ "$files" -le "$max_files" ] || refuse "$files files changed, max-files in .claude/quick.yml is $max_files"
+fi
+printf '%s\n' "$domains" | tr ' \t' '\n' | sed '/^$/d' > "$TMP/domains"
+
+# baozi.base is HEAD for this run only, so skill-select.sh reads the uncommitted
+# diff. An empty BAOZI_HOME drops learning targets. Env config needs git 2.31.
+risky=$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=baozi.base GIT_CONFIG_VALUE_0=HEAD \
+	BAOZI_HOME="$TMP/home" sh "$CLAUDE_DIR/scripts/skill-select.sh" "$PROJECT" 2>/dev/null |
+	grep -xFf "$TMP/domains" | tr '\n' ' ' | sed 's/ $//' | sed 's/ /, /g') || risky=''
 [ -z "$risky" ] || refuse "the diff touches the $risky domain, which needs the full chain"
 
 field() {

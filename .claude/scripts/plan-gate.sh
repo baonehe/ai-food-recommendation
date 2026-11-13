@@ -8,7 +8,7 @@ if [ "${1:-}" = --requirement-sum ]; then SUM=1; shift; fi
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /b-implement cannot run." >&2
+		echo "✗ /baozi-implement cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -30,7 +30,7 @@ if [ "$SUM" = 1 ]; then
 	if [ ! -f "$REQ" ]; then
 		echo "✗ this task has no requirement.md: $2" >&2
 		echo >&2
-		echo "  → /b-task" >&2
+		echo "  → /baozi-task" >&2
 		exit 1
 	fi
 	requirement_sum
@@ -38,26 +38,31 @@ if [ "$SUM" = 1 ]; then
 fi
 
 if [ ! -f "$PLAN" ]; then
-	echo "✗ /b-implement cannot run." >&2
+	if reason=$(sh "$CLAUDE_DIR/scripts/task-step.sh" "$PROJECT" "$2" plan 2>/dev/null); then
+		echo "✓ The plan step is skipped by the user: $reason"
+		exit 0
+	fi
+	echo "✗ /baozi-implement cannot run." >&2
 	echo >&2
 	echo "This task has no plan.md." >&2
 	echo >&2
-	echo "  → /b-plan" >&2
+	echo "  → /baozi-plan" >&2
 	exit 1
 fi
 
 # A plan with no H1 or no callout under it fails closed and reports "(none)".
-status=$(awk -v part=status -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$PLAN")
+status=$(sh "$CLAUDE_DIR/scripts/task-step.sh" --status "$PROJECT" "$2" plan)
 
-if [ "$status" != "[!SUCCESS] Approved" ]; then
-	echo "✗ /b-implement cannot run."
+if [ "$status" != Approved ]; then
+	echo "✗ /baozi-implement cannot run."
 	echo
 	printf 'plan.md status is %s, not Approved.\n' "${status:-(none)}"
+	sh "$CLAUDE_DIR/scripts/task-step.sh" --note "$PROJECT" "$2" plan
 	echo
 	echo "Why this is blocked: the file scope in plan.md is a promise the user"
 	echo "agreed to. Building against a plan nobody approved skips that agreement."
 	echo
-	echo "  → /b-plan"
+	echo "  → /baozi-plan"
 	exit 1
 fi
 
@@ -95,23 +100,29 @@ fi
 
 if grep -q '^## Answered up front[[:space:]]*$' "$PLAN"; then
 	answers=$(section 'Answered up front')
-	unused=$(printf '%s\n' "$answers" | sed -n 's/^- Unused code:[[:space:]]*//p' | head -n 1)
-	case "$unused" in
-	delete|keep) ;;
-	*) add "## Answered up front: Unused code must be delete or keep" ;;
-	esac
+	if printf '%s\n' "$answers" | grep -q '^- Unused code:'; then
+		unused=$(printf '%s\n' "$answers" | sed -n 's/^- Unused code:[[:space:]]*//p' | head -n 1)
+		case "$unused" in
+		delete|keep) ;;
+		*) add "## Answered up front: Unused code must be delete or keep" ;;
+		esac
+	fi
 	tests=$(printf '%s\n' "$answers" | sed -n 's/^- Tests:[[:space:]]*//p' | head -n 1)
 	waived=$(printf '%s\n' "$answers" | sed -n 's/^- Waived:[[:space:]]*//p' | head -n 1)
 	[ -n "$tests" ] || [ -n "$waived" ] || add "## Answered up front: Tests needs the full-suite command, or Waived needs the user's reason"
-	base=$(printf '%s\n' "$answers" | sed -n 's/^- Base:[[:space:]]*//p' | head -n 1)
-	[ -n "$base" ] || add "## Answered up front: Base is empty"
-	questions=$(printf '%s\n' "$answers" | sed -n 's/^- Questions the build may raise:[[:space:]]*//p' | head -n 1)
-	case "$questions" in
-	''|None:|None:' ') add "## Answered up front: Questions the build may raise needs an answer or None: with a reason" ;;
-	esac
+	if printf '%s\n' "$answers" | grep -q '^- Base:'; then
+		base=$(printf '%s\n' "$answers" | sed -n 's/^- Base:[[:space:]]*//p' | head -n 1)
+		[ -n "$base" ] || add "## Answered up front: Base is empty"
+	fi
+	if printf '%s\n' "$answers" | grep -q '^- Questions the build may raise:'; then
+		questions=$(printf '%s\n' "$answers" | sed -n 's/^- Questions the build may raise:[[:space:]]*//p' | head -n 1)
+		if [ -z "$questions" ] || printf '%s\n' "$questions" | grep -q '^None:[[:space:]]*$'; then
+			add "## Answered up front: Questions the build may raise needs an answer or None: with a reason"
+		fi
+	fi
 fi
 
-# A hotfix skips /b-task and /b-plan, so its plan is held to more.
+# A hotfix skips /baozi-task and /baozi-plan, so its plan is held to more.
 if [ "$kind" = hotfix ]; then
 	tests=0
 	while IFS= read -r path; do
@@ -124,7 +135,7 @@ EOF
 		|| add "a hotfix scope lists no test path: add the test that reproduces the bug"
 fi
 
-# /b-task and /b-plan write trusted or continuous when they approve without
+# /baozi-task and /baozi-plan write trusted or continuous when they approve without
 # asking, and the text alone cannot prove the level, the size, and the map
 # approval still allow it.
 approver=$(field 'Approved by')
@@ -150,6 +161,28 @@ continuous)
 	found=$(sh "$CLAUDE_DIR/scripts/continuous-approval.sh" "$PROJECT" "$2" 2>&1) \
 		|| add "Approved by is continuous, but continuous-approval.sh says: $found"
 	;;
+flow)
+	decides=$(sh "$CLAUDE_DIR/scripts/flow-config.sh" "$PROJECT" planner-decides 2>&1) || decides="invalid ($decides)"
+	[ "$decides" = yes ] \
+		|| add "Approved by is flow, but planner-decides in .claude/flow.yml is $decides, not yes"
+	FIRST="$PROJECT/knowledge-base/tasks/$2/plan.v1.md"
+	if [ ! -f "$FIRST" ]; then
+		add "Approved by is flow, but there is no plan.v1.md the user approved"
+	else
+		first_status=$(awk -v part=status -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$FIRST")
+		first_by=$(awk -v part=field -v name='Approved by' -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$FIRST")
+		case "$first_status" in
+		"[!SUCCESS] Approved" | "[!QUOTE] Superseded") ;;
+		*) first_by="not approved" ;;
+		esac
+		[ -z "$first_by" ] \
+			|| add "Approved by is flow, but plan.v1.md is not a plan the user approved"
+	fi
+	;;
+'') ;;
+*)
+	add "Approved by is $approver, which plan-gate.sh does not know: remove the field for the user's own approval, or write trusted, continuous, or flow"
+	;;
 esac
 
 recorded=$(field Requirement)
@@ -163,7 +196,7 @@ fi
 
 [ -z "$problems" ] && exit 0
 
-echo "✗ /b-implement cannot run."
+echo "✗ /baozi-implement cannot run."
 echo
 echo "plan.md is Approved, but:"
 printf '%s' "$problems"
@@ -172,5 +205,5 @@ echo "Why this is blocked: an approval covers the plan as written against the"
 echo "requirement as it stood. A plan that skips what its change can break, or"
 echo "answers a requirement that has since changed, was never agreed to."
 echo
-echo "  → /b-plan"
+echo "  → /baozi-plan"
 exit 1

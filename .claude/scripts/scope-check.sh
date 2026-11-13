@@ -9,6 +9,8 @@ usage="usage: scope-check.sh <project-dir> <task-name> [--only-paths <file>]"
 SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
 TASK=$2
+PAGES=$(sh "$SCRIPTS/pages-config.sh" "$PROJECT" dir)
+PAGES=${PAGES%/}
 ONLY=''
 if [ $# -eq 4 ]; then
 	[ -f "$4" ] || { echo "✗ no such paths file: $4" >&2; exit 2; }
@@ -25,15 +27,13 @@ other_active=0
 for dir in "$PROJECT"/knowledge-base/tasks/*/; do
 	other=$(basename -- "$dir")
 	[ "$other" = "$TASK" ] && continue
-	[ -f "$dir/progress.md" ] || continue
-	[ -f "$dir/summary.md" ] && continue
-	grep -q '^On hold:' "$dir/requirement.md" 2>/dev/null && continue
+	sh "$SCRIPTS/task-active.sh" "$PROJECT" "$other" 2>/dev/null || continue
 	other_active=1
 	sh "$SCRIPTS/plan-files.sh" "$PROJECT" "$other" >> "$TMPD/others" 2>/dev/null || true
 done
 
 if [ -n "$ONLY" ]; then
-	grep -v '^$' "$ONLY" | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
+	grep -v '^$' "$ONLY" | sh "$SCRIPTS/baozi-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
 else
 	# --no-renames splits a rename into a deletion and an addition, so both paths are
 	# checked. A path git still escapes, with a quote, backslash, or newline, is a stray.
@@ -43,16 +43,9 @@ else
 		exit 2
 	fi
 
-	PROGRESS="$PROJECT/knowledge-base/tasks/$TASK/progress.md"
-	start=''
-	if [ -f "$PROGRESS" ]; then
-		start=$(sed -n 's/.*Started at `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$PROGRESS" | head -n 1)
-	fi
 	committed=''
-	if [ -z "$start" ]; then
-		echo "⚠ progress.md records no start commit, so only uncommitted changes are checked" >&2
-	elif ! (cd "$PROJECT" && git cat-file -e "$start^{commit}") 2>/dev/null; then
-		echo "⚠ start commit $start is not in this repo, so only uncommitted changes are checked" >&2
+	if ! start=$(sh "$SCRIPTS/base-ref.sh" --start "$PROJECT" "$TASK"); then
+		echo "  Only uncommitted changes are checked." >&2
 	elif ! committed=$(cd "$PROJECT" \
 		&& git -c core.quotePath=false diff --no-renames --name-only "$start" HEAD); then
 		echo "✗ cannot diff $start..HEAD in $PROJECT. Scope cannot be checked" >&2
@@ -64,14 +57,14 @@ else
 	{
 		printf '%s\n' "$porcelain" | cut -c4-
 		printf '%s\n' "$committed"
-	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
+	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sh "$SCRIPTS/baozi-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
 fi
 
 stray=""
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
 	case "$path" in
-	knowledge-base/*) continue ;;
+	knowledge-base/*|"$PAGES"/*|.claude/plane.yml) continue ;;
 	esac
 	if grep -Fxq -- "$path" "$TMPD/declared" "$TMPD/others"; then
 		continue

@@ -5,19 +5,21 @@
 
 <!-- Status: In progress while any breakdown item is unticked · Complete once
      every one is. Set Updated each time an item is ticked. Started at is the
-     commit /b-implement began from; scope-check.sh reads it, so never edit it. -->
+     commit /baozi-implement began from; scope-check.sh reads it, so never edit it. -->
 
 ## Breakdown
 <!-- Copied from plan.md. Tick as each item is finished and verified. -->
 
 ## Scope changes
-<!-- Every file added to the plan's scope after the fact, with the reason.
-     An empty section here means the plan was accurate. -->
+<!-- Every path outside the plan's scope, with the reason: a file added to
+     the scope after the fact, a reverted path, or a test path
+     scope-check.sh allowed. See .claude/references/scope-check.md. An empty
+     section here means the plan was accurate. -->
 
 ## Decisions made without asking
 <!-- One line per reversible execution decision taken without asking: what
      was decided, why, and how to undo it. See .claude/rules/autonomy.md.
-     /b-review reads this section, and /b-ship copies it into the summary. -->
+     /baozi-review reads this section, and /baozi-ship copies it into the summary. -->
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
@@ -26,7 +28,7 @@
 
 ## Discoveries
 <!-- Anything found that contradicts the knowledge base, plus the
-     /b-knowledge command that would fix it. Do not fix it inline. -->
+     /baozi-knowledge command that would fix it. Do not fix it inline. -->
 
 ## Noticed
 <!-- Anything worth improving that this task's scope doesn't cover, such as an

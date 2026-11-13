@@ -8,7 +8,12 @@ usage() {
 	echo "       orca-tabs.sh holder <project-dir> <checkout>" >&2
 	echo "       orca-tabs.sh prune <project-dir>" >&2
 	echo "       orca-tabs.sh ready <project-dir> <timeout-seconds> [<handle>...]" >&2
+	echo "       orca-tabs.sh slots <project-dir> <checkout>" >&2
+	echo "       orca-tabs.sh tab <project-dir> <checkout> <role>" >&2
+	echo "       orca-tabs.sh set-tab <project-dir> <checkout> <role> <tab-id>" >&2
 	echo "A task of - marks a tab no task owns, such as the assistant's own." >&2
+	echo "slots, tab, and set-tab read and write <checkout>/.claude/agents/orca-tabs.yml, one tab id per agent." >&2
+	echo "tab prints the tab id and handle of an open tab, and nothing for an empty slot or a closed tab, whose slot it empties." >&2
 	echo "ready polls every 5 seconds, caps the timeout at 120, and prints the first task row" >&2
 	echo "whose agent is not working, then a tab and done, waiting, or missing." >&2
 	echo "It exits 0 on a row, 3 when every row is still working at the timeout, and 1 when no task row exists." >&2
@@ -22,6 +27,9 @@ add) [ $# -eq 8 ] || usage ;;
 remove | holder) [ $# -eq 3 ] || usage ;;
 ready) [ $# -ge 3 ] || usage ;;
 list | prune) [ $# -eq 2 ] || usage ;;
+slots) [ $# -eq 3 ] || usage ;;
+tab) [ $# -eq 4 ] || usage ;;
+set-tab) [ $# -eq 5 ] || usage ;;
 *) usage ;;
 esac
 shift
@@ -58,6 +66,24 @@ if [ "$ACTION" = ready ]; then
 	esac
 fi
 
+TPL="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)/templates/orca-tabs.yml"
+tab_roles() { sed -n 's/^\(baozi-[a-z-]*\):.*/\1/p' "$TPL"; }
+
+case "$ACTION" in
+slots | tab | set-tab)
+	check_field "$2"
+	[ -d "$2" ] || { echo "✗ no such checkout: $2" >&2; exit 1; }
+	if [ "$ACTION" != slots ]; then
+		check_name "$3"
+		if ! tab_roles | grep -qx -- "$3"; then
+			echo "✗ $3 never gets an Orca tab. The agents with a tab are: $(tab_roles | tr '\n' ' ')" >&2
+			exit 2
+		fi
+	fi
+	[ "$ACTION" != set-tab ] || check_field "$4"
+	;;
+esac
+
 command -v jq >/dev/null 2>&1 || { echo "✗ orca-tabs.sh needs jq on PATH" >&2; exit 1; }
 
 PROJECT=$1
@@ -68,11 +94,11 @@ if ! COMMON=$(git -C "$PROJECT" rev-parse --path-format=absolute --git-common-di
 fi
 COMMON=$(CDPATH= cd -- "$COMMON" && pwd -P)
 
-if [ -z "${BAOOS_HOME:-}" ] && [ -z "${HOME:-}" ]; then
-	echo "✗ neither \$BAOOS_HOME nor \$HOME is set" >&2
+if [ -z "${BAOZI_HOME:-}${BAOOS_HOME:-}" ] && [ -z "${HOME:-}" ]; then
+	echo "✗ neither \$BAOZI_HOME nor \$HOME is set" >&2
 	exit 1
 fi
-HOME_DIR=${BAOOS_HOME:-$HOME/.baoos}
+HOME_DIR=$(sh "$(dirname -- "$0")/growth-home.sh" --path) || exit 1
 NAME=$(basename -- "$(dirname -- "$COMMON")")
 SUM=$(printf '%s' "$COMMON" | cksum | cut -d' ' -f1)
 FILE="$HOME_DIR/orca/$NAME-$SUM.json"
@@ -93,6 +119,55 @@ save() {
 
 physical() {
 	if [ -d "$1" ]; then (CDPATH= cd -- "$1" && pwd -P); else printf '%s\n' "$1"; fi
+}
+
+tabfile() { printf '%s/.claude/agents/orca-tabs.yml\n' "$(physical "$1")"; }
+
+ensure_tabs() {
+	f=$(tabfile "$1")
+	if [ ! -f "$f" ]; then
+		mkdir -p "$(dirname -- "$f")"
+		cp "$TPL" "$f"
+		return 0
+	fi
+	for r in $(tab_roles); do
+		grep -q "^$r:" "$f" || printf '%s:\n' "$r" >> "$f"
+	done
+}
+
+slot_of() {
+	sed -n "s/^$2:[[:space:]]*\([^[:space:]#]*\).*/\1/p" "$(tabfile "$1")" | head -n 1
+}
+
+set_slot() {
+	f=$(tabfile "$1")
+	tmp=$(mktemp "$f.XXXXXX")
+	if ! awk -v r="$2" -v v="$3" 'index($0, r ":") == 1 { print (v == "" ? r ":" : r ": " v); next } { print }' "$f" > "$tmp" \
+		|| ! mv "$tmp" "$f"; then
+		rm -f "$tmp"
+		echo "✗ cannot write $f" >&2
+		exit 1
+	fi
+}
+
+orca_state() {
+	orca terminal list --json > "$work/terms.json" 2>/dev/null || return 1
+	orca worktree ps --json > "$work/ps.json" 2>/dev/null || return 1
+	jq -s -e 'all(.[]; .ok == true) and (.[0].result.truncated != true)' "$work/terms.json" "$work/ps.json" >/dev/null 2>&1
+}
+
+open_handle() {
+	h=$(jq -r --arg i "$1" '[.result.terminals[] | select(.tabId == $i) | .handle][0] // empty' "$work/terms.json")
+	if [ -n "$h" ]; then
+		printf '%s\n' "$h"
+		return 0
+	fi
+	n=$(jq --arg i "$1" '[.result.worktrees[].agents[]? | select(.paneKey | startswith($i + ":"))] | length' "$work/ps.json")
+	[ "$n" -gt 0 ] || return 1
+	h=$(rows | jq -r --arg i "$1" --slurpfile t "$work/terms.json" \
+		'[.[] | select(.tabId == $i) | .handle | select(. as $h | $t[0].result.terminals | map(.handle) | index($h))][0] // empty')
+	[ -n "$h" ] || return 2
+	printf '%s\n' "$h"
 }
 
 case "$ACTION" in
@@ -180,10 +255,84 @@ prune)
 		exit 1
 	fi
 	live=$(printf '%s' "$out" | jq -c '[.result.terminals[].handle]')
-	[ -f "$FILE" ] || exit 0
-	current=$(rows)
-	printf '%s' "$current" | jq -r --argjson live "$live" \
-		'.[] | select(.handle as $h | $live | index($h) | not) | ["pruned", .handle, .task, .role] | @tsv'
-	save "$(printf '%s' "$current" | jq --argjson live "$live" 'map(select(.handle as $h | $live | index($h)))')"
+	work=$(mktemp -d)
+	trap 'rm -rf "$work"' EXIT
+	{ physical "$PROJECT"; rows | jq -r '.[].checkout'; } | sort -u > "$work/checkouts"
+	if [ -f "$FILE" ]; then
+		current=$(rows)
+		printf '%s' "$current" | jq -r --argjson live "$live" \
+			'.[] | select(.handle as $h | $live | index($h) | not) | ["pruned", .handle, .task, .role] | @tsv'
+		save "$(printf '%s' "$current" | jq --argjson live "$live" 'map(select(.handle as $h | $live | index($h)))')"
+	fi
+	filled=0
+	while IFS= read -r c; do
+		[ -f "$(tabfile "$c")" ] || continue
+		for r in $(tab_roles); do
+			[ -z "$(slot_of "$c" "$r")" ] || filled=1
+		done
+	done < "$work/checkouts"
+	[ "$filled" -eq 1 ] || exit 0
+	if ! orca_state; then
+		echo "✗ orca worktree ps failed; no tab slot was emptied" >&2
+		exit 1
+	fi
+	while IFS= read -r c; do
+		[ -f "$(tabfile "$c")" ] || continue
+		for r in $(tab_roles); do
+			id=$(slot_of "$c" "$r")
+			[ -n "$id" ] || continue
+			open_handle "$id" >/dev/null && rc=0 || rc=$?
+			[ "$rc" -eq 1 ] || continue
+			set_slot "$c" "$r" ""
+			printf 'emptied\t%s\t%s\t%s\n' "$c" "$r" "$id"
+		done
+	done < "$work/checkouts"
+	;;
+slots)
+	ensure_tabs "$2"
+	for r in $(tab_roles); do
+		printf '%s\t%s\n' "$r" "$(slot_of "$2" "$r")"
+	done
+	;;
+tab)
+	ensure_tabs "$2"
+	id=$(slot_of "$2" "$3")
+	[ -n "$id" ] || exit 0
+	work=$(mktemp -d)
+	trap 'rm -rf "$work"' EXIT
+	if ! orca_state; then
+		echo "✗ orca terminal list or orca worktree ps failed; the slot of $3 is kept" >&2
+		exit 1
+	fi
+	h=$(open_handle "$id") && rc=0 || rc=$?
+	case $rc in
+	0) printf '%s\t%s\n' "$id" "$h" ;;
+	2)
+		echo "✗ the tab $id of $3 is open, but Orca names no terminal handle for it" >&2
+		exit 1
+		;;
+	*)
+		set_slot "$2" "$3" ""
+		echo "→ the tab $id of $3 is closed, so its slot is empty now" >&2
+		;;
+	esac
+	;;
+set-tab)
+	ensure_tabs "$2"
+	cur=$(slot_of "$2" "$3")
+	if [ -n "$cur" ] && [ "$cur" != "$4" ]; then
+		work=$(mktemp -d)
+		trap 'rm -rf "$work"' EXIT
+		if ! orca_state; then
+			echo "✗ orca terminal list or orca worktree ps failed; the slot of $3 is kept" >&2
+			exit 1
+		fi
+		open_handle "$cur" >/dev/null && rc=0 || rc=$?
+		if [ "$rc" -ne 1 ]; then
+			echo "✗ $3 already has the open tab $cur in $2. Close that tab, or empty its slot, first" >&2
+			exit 1
+		fi
+	fi
+	set_slot "$2" "$3" "$4"
 	;;
 esac

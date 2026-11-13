@@ -15,7 +15,10 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
 	exit 2
 }
 
-BASEFILE=$(git rev-parse --git-path "baoos/no-change-$2")
+NEW_NAME="baozi/no-change-$2" OLD_NAME="baoos/no-change-$2"
+BASEFILE=$(git rev-parse --git-path "$NEW_NAME")
+READFILE=$BASEFILE
+[ -f "$BASEFILE" ] || READFILE=$(git rev-parse --git-path "$OLD_NAME")
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -33,10 +36,10 @@ fi
 
 note=
 baseline=
-if [ ! -f "$BASEFILE" ]; then
+if [ ! -f "$READFILE" ]; then
 	note="no baseline for this task"
 else
-	baseline=$(cat "$BASEFILE")
+	baseline=$(cat "$READFILE")
 	if ! git cat-file -e "$baseline^{tree}" 2>/dev/null; then
 		note="baseline $baseline for this task is gone"
 		baseline=
