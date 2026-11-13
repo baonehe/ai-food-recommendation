@@ -5,6 +5,8 @@ usage() {
 	echo "usage: flow-next.sh <project-dir> <task-name>" >&2
 	echo "       flow-next.sh --record <project-dir> <task-name> <role>" >&2
 	echo "       flow-next.sh --init <project-dir> <task-name> <preset>" >&2
+	echo "       flow-next.sh --approve <project-dir> <task-name>" >&2
+	echo "       flow-next.sh --log <project-dir> <task-name> <event> <text>" >&2
 	echo "Prints <action><TAB><reason>. The action is a role, stop, or done." >&2
 	exit 2
 }
@@ -13,6 +15,8 @@ MODE=next
 case "${1:-}" in
 --record) MODE=record; [ $# -eq 4 ] || usage; shift ;;
 --init) MODE=init; [ $# -eq 4 ] || usage; shift ;;
+--approve) MODE=approve; [ $# -eq 3 ] || usage; shift ;;
+--log) MODE=log; [ $# -eq 5 ] || usage; shift ;;
 *) [ $# -eq 2 ] || usage ;;
 esac
 
@@ -29,9 +33,54 @@ PROJECT=$(CDPATH= cd -- "$1" && pwd)
 TASK=$2
 DIR="$PROJECT/knowledge-base/tasks/$TASK"
 FLOW="$DIR/flow.md"
-ROLES=" bao-knowledge bao-planner bao-coder bao-tester bao-debugger bao-reviewer bao-shipper "
+ROLES=" baozi-librarian baozi-planner baozi-coder baozi-tester baozi-debugger baozi-reviewer baozi-shipper "
 MAX_ROUNDS=3
 HEADING="## Repair rounds"
+LOG_HEADING="## Log"
+NL='
+'
+
+write_flow() {
+	tmp=$(mktemp "$FLOW.XXXXXX")
+	FLOW_ADD=$4 awk -v tick="$1" -v untick=" $2 " -v heading="$3" '
+		BEGIN { add = ENVIRON["FLOW_ADD"] }
+		/^- \[[ x]\] [^ ]+$/ {
+			k++
+			role = substr($0, 7)
+			if (k == tick) $0 = "- [x] " role
+			else if (substr($0, 4, 1) == "x" && index(untick, " " role " ")) $0 = "- [ ] " role
+		}
+		{ line[++n] = $0 }
+		END {
+			if (add == "") { for (i = 1; i <= n; i++) print line[i]; exit }
+			h = 0
+			for (i = 1; i <= n; i++) if (line[i] == heading) { h = i; break }
+			if (!h) {
+				end = n
+				while (end > 0 && line[end] == "") end--
+				for (i = 1; i <= end; i++) print line[i]
+				if (end) print ""
+				print heading
+				print ""
+				print add
+				exit
+			}
+			nx = n + 1
+			for (i = h + 1; i <= n; i++) if (line[i] ~ /^## /) { nx = i; break }
+			last = nx - 1
+			while (last > h && line[last] == "") last--
+			for (i = 1; i <= last; i++) print line[i]
+			if (last == h) print ""
+			print add
+			if (nx <= n) { print ""; for (i = nx; i <= n; i++) print line[i] }
+		}
+	' "$FLOW" > "$tmp"
+	mv "$tmp" "$FLOW"
+}
+
+log_line() {
+	write_flow 0 "" "$LOG_HEADING" "- $(date -u +%Y-%m-%dT%H:%M:%SZ) $1: $2"
+}
 
 if [ "$MODE" = init ]; then
 	check_name "$3"
@@ -41,13 +90,38 @@ if [ "$MODE" = init ]; then
 	[ ! -e "$FLOW" ] || { echo "✗ knowledge-base/tasks/$TASK/flow.md already exists" >&2; exit 1; }
 	steps=$(grep -E '^- \[ \] [^ ]+$' "$PRESET" || true)
 	[ -n "$steps" ] || { echo "✗ preset $3 lists no step" >&2; exit 1; }
+	dispatch=$(sh "$CLAUDE_DIR/scripts/flow-config.sh" "$PROJECT" dispatch) || exit 1
 	tmp=$(mktemp "$FLOW.XXXXXX")
-	printf '# Flow for %s\n\nPreset: %s\n\n%s\n\n%s\n' "$TASK" "$3" "$steps" "$HEADING" > "$tmp"
+	printf '# Flow for %s\n\nPreset: %s\nDispatch: %s\n\n%s\n\n%s\n' "$TASK" "$3" "$dispatch" "$steps" "$HEADING" > "$tmp"
 	mv "$tmp" "$FLOW"
 	exit 0
 fi
 
 [ -f "$FLOW" ] || { echo "✗ no flow.md in knowledge-base/tasks/$TASK" >&2; exit 1; }
+
+if [ "$MODE" = log ]; then
+	case "$3" in
+	'' | *[!a-z-]* | -*) echo "✗ the event must be one lowercase word: $3" >&2; exit 2 ;;
+	esac
+	case "$4" in
+	'' | *"$NL"*) echo "✗ the text must be one non-empty line" >&2; exit 2 ;;
+	esac
+	log_line "$3" "$4"
+	exit 0
+fi
+
+role_skipped() {
+	case "$1" in
+	baozi-planner) step=plan ;;
+	baozi-coder) step=implement ;;
+	baozi-debugger) step=debug ;;
+	baozi-tester) step=test ;;
+	baozi-reviewer) step=review ;;
+	baozi-shipper) step=ship ;;
+	*) return 1 ;;
+	esac
+	sh "$CLAUDE_DIR/scripts/task-step.sh" "$PROJECT" "$TASK" "$step" >/dev/null 2>&1
+}
 
 steps=$(awk '/^- \[[ x]\] [^ ]+$/ { print (substr($0, 4, 1) == "x" ? "x" : "o") " " substr($0, 7) }' "$FLOW")
 [ -n "$steps" ] || { echo "✗ flow.md lists no step" >&2; exit 1; }
@@ -55,6 +129,7 @@ steps=$(awk '/^- \[[ x]\] [^ ]+$/ { print (substr($0, 4, 1) == "x" ? "x" : "o") 
 open_idx=0
 open_role=""
 last=""
+passed_over=0
 n=0
 while read -r mark role; do
 	case "$ROLES" in
@@ -65,6 +140,8 @@ while read -r mark role; do
 	if [ -z "$open_role" ]; then
 		if [ "$mark" = x ]; then
 			last=$role
+		elif role_skipped "$role"; then
+			passed_over=1
 		else
 			open_idx=$n
 			open_role=$role
@@ -76,42 +153,73 @@ EOF
 
 test_rounds=$(grep -c -E '^- test [0-9]+: ' "$FLOW" || true)
 review_rounds=$(grep -c -E '^- review [0-9]+: ' "$FLOW" || true)
+SECURITY_STOP=""
 
 ACTION=""
 REASON=""
 LOOP=""
+LOOP_ON=$(sh "$CLAUDE_DIR/scripts/flow-config.sh" "$PROJECT" loop-on)
+REPAIR_ROLE=$(sh "$CLAUDE_DIR/scripts/flow-config.sh" "$PROJECT" repair-role)
+
+open_findings() {
+	awk -f "$CLAUDE_DIR/scripts/html-comment.awk" -f "$CLAUDE_DIR/scripts/review-parse.awk" "$DIR/review.md" \
+		| awk -F'\t' -v sec="$1" -v domain="$2" '$1 == "OK" && $2 == sec && (domain == "" || $3 == domain) && $4 == 0 && $5 == 0' \
+		| wc -l | tr -d ' '
+}
+
+review_repair() {
+	if [ "$review_rounds" -ge "$MAX_ROUNDS" ]; then
+		ACTION=stop; REASON="$1 still open after $MAX_ROUNDS review rounds"
+	else
+		ACTION=$REPAIR_ROLE; REASON="review.md has $1"; LOOP=review
+	fi
+}
 
 decide() {
-	if [ "$last" = bao-tester ]; then
+	if [ "$last" = baozi-tester ] && ! role_skipped baozi-tester; then
 		report="$DIR/test-report.md"
 		if [ ! -f "$report" ]; then
-			ACTION=stop; REASON="bao-tester is ticked but the task has no test-report.md"; return
+			ACTION=stop; REASON="baozi-tester is ticked but the task has no test-report.md"; return
 		fi
-		if grep -Eq '^> \[!(DANGER|NOTE)\] Fail' "$report"; then
+		status=$(sh "$CLAUDE_DIR/scripts/task-step.sh" --status "$PROJECT" "$TASK" test)
+		case "$status" in
+		Fail* | '[!DANGER] Fail'* | '[!NOTE] Fail'*)
 			if [ "$test_rounds" -ge "$MAX_ROUNDS" ]; then
 				ACTION=stop; REASON="tests still fail after $MAX_ROUNDS debugger rounds"
 			else
-				ACTION=bao-debugger; REASON="test-report.md says Fail"; LOOP=test
+				ACTION=baozi-debugger; REASON="test-report.md says Fail"; LOOP=test
 			fi
 			return
-		fi
-		if ! grep -Eq '^> \[!SUCCESS\] Pass|^> \[!QUOTE\] Not applicable' "$report"; then
+			;;
+		Pass* | 'Not applicable'* | '[!SUCCESS] Pass'* | '[!QUOTE] Not applicable'*) ;;
+		*)
 			ACTION=stop; REASON="test-report.md is not Pass, Fail, or Not applicable"; return
-		fi
+			;;
+		esac
 	fi
-	if [ "$last" = bao-reviewer ]; then
+	if [ "$last" = baozi-reviewer ] && ! role_skipped baozi-reviewer; then
 		if [ ! -f "$DIR/review.md" ]; then
-			ACTION=stop; REASON="bao-reviewer is ticked but the task has no review.md"; return
+			ACTION=stop; REASON="baozi-reviewer is ticked but the task has no review.md"; return
 		fi
 		rc=0
 		sh "$CLAUDE_DIR/scripts/review-gate.sh" "$PROJECT" "$TASK" >/dev/null 2>&1 || rc=$?
 		case $rc in
-		0) ;;
+		0)
+			if [ "$LOOP_ON" = yellow ]; then
+				yellow=$(open_findings 🟡 "")
+				if [ "$yellow" -gt 0 ]; then
+					review_repair "$yellow open 🟡 finding(s), and loop-on is yellow"
+					return
+				fi
+			fi
+			;;
 		1)
-			if [ "$review_rounds" -ge "$MAX_ROUNDS" ]; then
-				ACTION=stop; REASON="🔴 findings still open after $MAX_ROUNDS coder rounds"
+			security=$(open_findings 🔴 security)
+			if [ "$security" -gt 0 ] && ! grep -q -x -- "- security $((review_rounds + 1)): approved by the user" "$FLOW"; then
+				ACTION=stop; SECURITY_STOP=1
+				REASON="review.md has $security open 🔴 security finding(s), so the user decides before a fix runs, then flow-next.sh --approve"
 			else
-				ACTION=bao-coder; REASON="review.md has open 🔴 findings"; LOOP=review
+				review_repair "open 🔴 findings"
 			fi
 			return
 			;;
@@ -124,12 +232,21 @@ decide() {
 		ACTION=$open_role; REASON="next step in flow.md"
 	else
 		ACTION=done; REASON="every step in flow.md is ticked"
+		[ "$passed_over" = 0 ] || REASON="every step in flow.md is ticked or skipped"
 	fi
 }
 decide
 
 if [ "$MODE" = next ]; then
 	printf '%s\t%s\n' "$ACTION" "$REASON"
+	exit 0
+fi
+
+
+if [ "$MODE" = approve ]; then
+	[ -n "$SECURITY_STOP" ] || { echo "✗ flow is not at a security stop; flow-next.sh says $ACTION ($REASON)" >&2; exit 1; }
+	write_flow 0 "" "$HEADING" "- security $((review_rounds + 1)): approved by the user"
+	log_line approve "security finding(s) in review round $((review_rounds + 1)), approved by the user"
 	exit 0
 fi
 
@@ -142,27 +259,15 @@ esac
 tick=0
 untick=""
 round=""
+note="$ROLE ticked"
 case "$LOOP" in
 '') tick=$open_idx ;;
-test) untick="bao-tester"; round="- test $((test_rounds + 1)): $ROLE" ;;
-review) untick="bao-tester bao-reviewer"; round="- review $((review_rounds + 1)): $ROLE" ;;
+test) untick="baozi-tester"; round="- test $((test_rounds + 1)): $ROLE"; note="$ROLE, test round $((test_rounds + 1))" ;;
+review)
+	untick="baozi-tester baozi-reviewer"
+	[ "$ROLE" != baozi-planner ] || untick="baozi-coder $untick"
+	round="- review $((review_rounds + 1)): $ROLE"; note="$ROLE, review round $((review_rounds + 1))" ;;
 esac
 
-tmp=$(mktemp "$FLOW.XXXXXX")
-awk -v tick="$tick" -v untick=" $untick " -v round="$round" -v heading="$HEADING" '
-	/^- \[[ x]\] [^ ]+$/ {
-		n++
-		role = substr($0, 7)
-		if (n == tick) $0 = "- [x] " role
-		else if (substr($0, 4, 1) == "x" && index(untick, " " role " ")) $0 = "- [ ] " role
-	}
-	$0 == heading { seen = 1 }
-	{ print; blank = ($0 == ""); if (!blank) last = $0 }
-	END {
-		if (round == "") exit
-		if (!seen) { if (!blank) print ""; print heading; last = heading; blank = 0 }
-		if (last == heading && !blank) print ""
-		print round
-	}
-' "$FLOW" > "$tmp"
-mv "$tmp" "$FLOW"
+write_flow "$tick" "$untick" "$HEADING" "$round"
+log_line record "$note"

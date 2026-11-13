@@ -41,9 +41,10 @@ quote && /^>/ { next }
 		index(line, "\342\200\234") || index(line, "\342\200\235"))
 		hit(19, "curly quote")
 
-	# A leading list marker is not a dash.
+	# A leading list marker is not a dash, also inside a blockquote or callout.
 	prose = line
-	sub(/^ *([-*]|[0-9]+\.) /, "", prose)
+	sub(/^( *>)* */, "", prose)
+	sub(/^([-*]|[0-9]+\.) /, "", prose)
 	if (prose ~ /[^ ] - [^ ]/) hit(13, "spaced hyphen used as a dash")
 
 	low = tolower(line)

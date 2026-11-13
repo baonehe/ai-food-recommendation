@@ -1,4 +1,7 @@
 #!/bin/sh
+# usage: claude-write-guard.sh <project-dir>, reading the hook input on stdin.
+# A PreToolUse hook a project wires itself in .claude/settings.local.json, as the
+# baozi-assistant guide shows. The shipped settings.json does not run it.
 # Fails open: the guard protects against a lost edit, not an attacker, and a
 # parse bug that failed closed would block every edit in the session.
 set -eu
@@ -6,9 +9,11 @@ set -eu
 # Read before any exit: Claude Code reports an unread stdin as a hook error.
 INPUT=$(cat)
 
-case ",${BAOOS_DISABLED_HOOKS:-}," in *,claude-write-guard,*) exit 0 ;; esac
+case ",$(sh "$(dirname -- "$0")/disabled-list.sh" hook "${1:-.}" 2>/dev/null)," in *,claude-write-guard,*) exit 0 ;; esac
 
 note() { echo "claude-write-guard: $1, allowing the write" >&2; }
+
+SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd) || SCRIPTS=''
 
 [ $# -eq 1 ] || { note "no project directory given"; exit 0; }
 CDPATH= cd -- "$1" 2>/dev/null || { note "cannot enter $1"; exit 0; }
@@ -65,5 +70,6 @@ done < .claude/MANIFEST
 [ -n "$owner" ] || exit 0
 
 shown=$(printf '%s' ".claude/$rel" | sed 's/\\/\\\\/g; s/"/\\"/g')
-reason="$shown is owned by baoOS: .claude/MANIFEST lists $owner, and the next upgrade replaces it, so this edit would be lost. Record a project fact in knowledge-base/ instead. A change to baoOS itself belongs upstream, in the baoOS repo."
+reason="claude-write-guard blocked this write: $shown is owned by Baozi, and .claude/MANIFEST lists $owner. An upgrade keeps an edit to it, and sh .claude/scripts/edited-diff.sh . prints that edit. Record a project fact in knowledge-base/ instead. A change to Baozi itself belongs upstream, in the Baozi repo. To turn this hook off, set BAOZI_DISABLED_HOOKS=claude-write-guard, or add claude-write-guard to disabled-hooks in .claude/switches.yml."
+sh "$SCRIPTS/hook-block-log.sh" claude-write-guard ".claude/$rel" 2>/dev/null || true
 printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$reason"

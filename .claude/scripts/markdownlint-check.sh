@@ -5,8 +5,8 @@ set -eu
 
 PIN=0.23.3
 SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-CONFIG="$(CDPATH= cd -- "$SCRIPTS/../rules" && pwd)/baoos.markdownlint.jsonc"
-HOME_DIR=${BAOOS_HOME:-${HOME:-}/.baoos}
+CONFIG="$(CDPATH= cd -- "$SCRIPTS/../rules" && pwd)/baozi.markdownlint.jsonc"
+HOME_DIR=$(sh "$SCRIPTS/growth-home.sh" --path) || exit 2
 # The pinned copy wins over one on PATH, so the rule set matches the config.
 # MD060 needs markdownlint 0.39 or later.
 PREFIX="$HOME_DIR/markdownlint"

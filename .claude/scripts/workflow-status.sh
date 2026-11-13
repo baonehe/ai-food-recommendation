@@ -9,7 +9,7 @@ PROJECT=$(CDPATH= cd -- "$1" && pwd)
 # Each command's description is read from its own frontmatter, so workflow.yml
 # keeps no second copy to drift against.
 descriptions=$(
-	for f in "$CLAUDE_DIR"/commands/*.md; do
+	for f in "$CLAUDE_DIR"/commands/*.md "$CLAUDE_DIR"/skills/baozi-*/SKILL.md; do
 		[ -f "$f" ] || continue
 		name=$(sed -n 's/^name:[[:space:]]*//p' "$f" | head -n 1)
 		desc=$(sed -n 's/^description:[[:space:]]*//p' "$f" | head -n 1)
@@ -24,7 +24,7 @@ sh "$CLAUDE_DIR/scripts/task-list.sh" "$PROJECT" | while IFS="$(printf '\t')" re
 		;;
 	/*)
 		cmd=${next#/}
-		desc=$(printf '%s\n' "$descriptions" | awk -F'\t' -v c="$cmd" '$1 == c { print $2; exit }')
+		desc=$(printf '%s\n' "$descriptions" | awk -F'\t' -v c="${cmd%% *}" '$1 == c { print $2; exit }')
 		printf '%s  state=%s  → /%s: %s\n' "$task" "$state" "$cmd" "$desc"
 		;;
 	esac

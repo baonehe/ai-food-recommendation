@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-budget=${BAOOS_CODE_MAP_CHARS:-2000}
+budget=${BAOZI_CODE_MAP_CHARS:-${BAOOS_CODE_MAP_CHARS:-2000}}
 case "$budget" in ''|*[!0-9]*) exit 0 ;; esac
 [ "$budget" -gt 0 ] 2>/dev/null || exit 0
 cd -- "${1:-.}" 2>/dev/null || exit 0

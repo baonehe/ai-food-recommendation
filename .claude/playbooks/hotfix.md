@@ -1,6 +1,6 @@
 # hotfix
 
-Created: 2026-10-18 · Updated: 2026-10-31
+Created: 2026-10-18 · Updated: 2026-11-06
 
 The playbook for an urgent bug that writes its requirement and plan in one sitting.
 
@@ -10,17 +10,17 @@ An urgent bug with a known reproduction. Not when the fix needs a design choice,
 
 ## Chain
 
-The `/b-hotfix` steps, started by `/b-task` or `/b-hotfix`, then `/b-implement`, `/b-test`, `/b-review`, `/b-ship`, and `/b-learn`. A hotfix that `task-size.sh` sizes trivial or small skips `/b-learn` unless asked.
+The `/baozi-hotfix` steps, started by `/baozi-task` or `/baozi-hotfix`, then `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`. A hotfix that `task-size.sh` sizes trivial or small skips `/baozi-learn` unless asked.
 
 ## Steps
 
-### In `/b-task`
+### In `/baozi-task`
 
-Run the steps of `/b-hotfix` with this request. Stop here.
+Run the steps of `/baozi-hotfix` with this request. Stop here.
 
-### In `/b-implement`
+### In `/baozi-implement`
 
-The first breakdown item writes the test that reproduces the bug.
+Build the breakdown in the order the **Breakdown** bullet of step 6 in `.claude/skills/baozi-hotfix/SKILL.md` sets.
 
 ## Evidence
 
@@ -40,5 +40,5 @@ The symptom, the cause, the fix, and the rollback.
 
 ## Related
 
-- [The hotfix command](../commands/b-hotfix.md)
+- [The hotfix command](../skills/baozi-hotfix/SKILL.md)
 - [The plan gate](../scripts/plan-gate.sh)

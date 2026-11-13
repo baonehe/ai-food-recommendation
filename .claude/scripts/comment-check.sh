@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-[ "${1:-}" = --list ] && shift
-[ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: comment-check.sh [--list] <project-dir> [<task-name>]" >&2; exit 2; }
+case "${1:-}" in -*) echo "usage: comment-check.sh <project-dir> [<task-name>]" >&2; exit 2 ;; esac
+[ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: comment-check.sh <project-dir> [<task-name>]" >&2; exit 2; }
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
@@ -18,7 +18,7 @@ cd "$PROJECT"
 {
 	git diff --name-only --no-renames --diff-filter=AM "$base" --
 	git ls-files --others --exclude-standard
-} | sort -u | sh "$CLAUDE_DIR/scripts/baoos-paths.sh" "$PROJECT" > "$TMP/files"
+} | sort -u | sh "$CLAUDE_DIR/scripts/baozi-paths.sh" "$PROJECT" > "$TMP/files"
 
 while IFS= read -r file; do
 	[ -f "$file" ] || continue

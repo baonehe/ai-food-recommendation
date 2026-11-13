@@ -4,7 +4,7 @@ set -eu
 [ $# -ge 2 ] || { echo "usage: review-refs.sh <project-dir> <domain> [domain...]" >&2; exit 2; }
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SKILLS="$CLAUDE_DIR/skills/requesting-code-review/review-domains"
+SKILLS="$CLAUDE_DIR/references/review-domains"
 REGISTRY="$SKILLS/registry.md"
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
 KB="$PROJECT/knowledge-base"

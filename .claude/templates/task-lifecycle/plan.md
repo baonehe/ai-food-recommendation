@@ -1,21 +1,29 @@
 # Plan for {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `{{KIND}}` · Requirement `{{REQUIREMENT}}`
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `{{KIND}}` · Risk `{{RISK}}` · Requirement `{{REQUIREMENT}}`
 
 <!-- Status: Draft until the user approves it · Approved once they do ·
-     Superseded when /b-plan renames this file to plan.vN.md and writes a new one.
+     Superseded when /baozi-plan renames this file to plan.vN.md and writes a new one.
      Set Updated whenever this file changes.
      Kind: feature · fix · refactor · hotfix · perf · visual-parity.
      Requirement: what `plan-gate.sh --requirement-sum` printed for the
      requirement this plan answers. Once requirement.md changes, plan-gate.sh
-     refuses the plan until /b-plan plans it again.
-     Approved by: absent unless /b-task or /b-plan approved the plan without
+     refuses the plan until /baozi-plan plans it again.
+     Approved by: absent unless /baozi-task or /baozi-plan approved the plan without
      asking. It is `trusted` for a trivial or small plan at the trusted level,
-     and `continuous` for a plan of a task a map approved for a continuous
-     run links. plan-gate.sh refuses `trusted` unless autonomy-level.sh and
-     task-size.sh agree, and `continuous` unless autonomy-level.sh and
-     continuous-approval.sh agree. -->
+     `continuous` for a plan of a task a map approved for a continuous
+     run links, and `flow` for a repair plan the planner approved after a
+     review round. plan-gate.sh refuses `trusted` unless autonomy-level.sh and
+     task-size.sh agree, `continuous` unless autonomy-level.sh and
+     continuous-approval.sh agree, and `flow` unless .claude/flow.yml sets
+     planner-decides: yes and the user approved plan.v1.md. -->
+
+## Agreed scope
+<!-- What the user agreed to in /baozi-plan step 5, before any plan text:
+     the files, the behavior in scope, and the behavior out of scope. It
+     changes only with the user's new yes. Empty for a plan approved at the
+     trusted or continuous level. -->
 
 ## Options considered
 
@@ -39,58 +47,54 @@
 <!-- scope:end -->
 
 ## Patterns to mirror
-<!-- Code this change should look like, one line each, as
-     `path:start-end`, then what to copy from it: naming, error handling, a
-     test's setup. /b-implement re-reads each before writing. For work with
-     nothing comparable in the codebase, write `None:` and the reason.
-     plan-gate.sh refuses the plan while this is empty. -->
+<!-- One line each: `path:start-end`, then what to copy from it. Or
+     `None:` and the reason. plan-gate.sh refuses the plan while this is
+     empty. /baozi-plan step 8 says what to list. -->
 
 ## Blast radius
-<!-- What outside the file list depends on what this plan changes, and how
-     each dependent was checked: callers of a changed function, readers of a
-     changed format, type, or config default. When the scope touches code
-     others depend on, this is the blast-radius skill's result. When nothing
-     outside the scope depends on it, write `None:` and the reason.
-     plan-gate.sh refuses the plan while this is empty. -->
+<!-- One line per dependent outside the file list, and how it was checked.
+     Or `None:` and the reason. plan-gate.sh refuses the plan while this is
+     empty. /baozi-plan step 8 says how to find them. -->
 
 ## Answered up front
 
-- Unused code:
 - Tests:
-- Base:
-- Questions the build may raise:
+<!-- Use `Waived` with the user's reason when there is no full-suite command.
+     Add optional fields only when the task needs them, and fill each field you add.
+     `Unused code` is `delete` or `keep`.
+     `Base` is the ref `base-ref.sh` prints.
+     `Questions the build may raise` has each question with its answer, or `None:` with a reason. -->
 
 ## Test seams
-<!-- Each line names a test seam, what it catches, and what it misses.
-     Prefer the highest seam the code already has. -->
+<!-- One line per seam: the seam, what it catches, and what it misses.
+     /baozi-plan step 8 says which seam to prefer. -->
 
 ## Replaced tests
-<!-- Refactor only when the planned run count may fall below Baseline. The user
-     approves each deletion and its existing interface test here, one per line:
+<!-- Refactor only. One line per deleted test, as
      - Waived: path/old.test.ts::case -> path/interface.test.ts::case
-     test-gate.sh checks the replacement test file exists. Empty otherwise. -->
+     test-gate.sh refuses a run below Baseline unless every deletion is
+     here, and checks each replacement test file exists. The In /baozi-plan
+     section of .claude/playbooks/refactor.md says when to list one. Empty
+     otherwise. -->
 
 ## Measurement
 <!-- Only when Kind is perf: the command that measures the slowness, what
-     number it prints, and the number it must reach. /b-test runs it on the
+     number it prints, and the number it must reach. /baozi-test runs it on the
      base commit and on the branch. plan-gate.sh refuses a perf plan while
      this is empty. Leave it empty otherwise. -->
 
 ## Screens
 <!-- Only when Kind is visual-parity: one line per screen that must look the
      same after the change, with its viewport size, such as
-     `- /checkout at 1280x800`. /b-test captures each on the base commit and
+     `- /checkout at 1280x800`. /baozi-test captures each on the base commit and
      on the branch. plan-gate.sh refuses a visual-parity plan while this is
      empty. Leave it empty otherwise. -->
 
 ## Features to verify
-<!-- Only when the project has a verification skill and a feature entry in
-     knowledge-base/features/ covers something this change touches: one line
-     per feature, as `- `<name>``, the entry's file name without .md.
-     /b-test drives each one on the running app, with at least one success
-     case and one failure case, and test-gate.sh refuses a feature that lacks
-     a passing row for either. Leave it empty when the project has no
-     verification skill. -->
+<!-- One line per feature, as `- `<name>``, the file name of its
+     knowledge-base/features/ entry without .md. test-gate.sh refuses a
+     listed feature that lacks a passing success row or a passing failure
+     row. /baozi-plan step 8 says which features to list. Empty otherwise. -->
 
 ## Risks
 <!-- What could break that is not in the file list above. -->

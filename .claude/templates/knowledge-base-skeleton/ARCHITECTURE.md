@@ -43,7 +43,7 @@ Created: {{DATE}} · Updated: {{DATE}}
 ## The layer nothing may bypass
 <!-- The one layer every path must pass through, such as the ORM, the gateway, or the
      auth middleware. If there is none, say so plainly. A shortcut past it
-     quietly drops whatever guarantee it gave. -->
+     drops whatever guarantee it gave, with no error to show it. -->
 
 ## What has already been verified by the time your code runs
 <!-- Every guarantee downstream code may assume without re-checking. Miss one

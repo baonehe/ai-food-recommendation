@@ -8,8 +8,8 @@ PROJECT=$(CDPATH= cd -P -- "$1" && pwd) || exit 2
 TASK=$2
 command -v jq >/dev/null 2>&1 || { echo 'transcript-signals.sh: jq is required' >&2; exit 2; }
 
-if [ -n "${BAOOS_TRANSCRIPTS_DIR:-}" ]; then
-	TRANSCRIPTS=$BAOOS_TRANSCRIPTS_DIR
+if [ -n "${BAOZI_TRANSCRIPTS_DIR:-}${BAOOS_TRANSCRIPTS_DIR:-}" ]; then
+	TRANSCRIPTS=${BAOZI_TRANSCRIPTS_DIR:-${BAOOS_TRANSCRIPTS_DIR:-}}
 elif [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
 	TRANSCRIPTS=$CLAUDE_CONFIG_DIR/projects
 elif [ -n "${HOME:-}" ]; then

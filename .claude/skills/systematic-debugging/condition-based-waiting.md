@@ -8,19 +8,6 @@ Flaky tests often guess at timing with arbitrary delays. This creates race condi
 
 ## When to use
 
-```dot
-digraph when_to_use {
-    "Test uses setTimeout/sleep?" [shape=diamond];
-    "Testing timing behavior?" [shape=diamond];
-    "Document WHY timeout needed" [shape=box];
-    "Use condition-based waiting" [shape=box];
-
-    "Test uses setTimeout/sleep?" -> "Testing timing behavior?" [label="yes"];
-    "Testing timing behavior?" -> "Document WHY timeout needed" [label="yes"];
-    "Testing timing behavior?" -> "Use condition-based waiting" [label="no"];
-}
-```
-
 **Use when:**
 
 - Tests have arbitrary delays (`setTimeout`, `sleep`, `time.sleep()`)
@@ -86,11 +73,9 @@ See `condition-based-waiting-example.ts` in this directory for complete implemen
 
 ## Common mistakes
 
-**❌ Polling too fast:** `setTimeout(check, 1)` wastes CPU **✅ Fix:** Poll every 10ms
-
-**❌ No timeout:** Loop forever if condition never met **✅ Fix:** Always include timeout with clear error
-
-**❌ Stale data:** Cache state before loop **✅ Fix:** Call getter inside loop for fresh data
+- **Polling too fast.** `setTimeout(check, 1)` wastes CPU. Poll every 10ms
+- **No timeout.** The loop runs forever if the condition never holds. Always include a timeout with a clear error
+- **Stale data.** State cached before the loop never changes. Call the getter inside the loop
 
 ## When arbitrary timeout IS correct
 
@@ -106,12 +91,3 @@ await new Promise(r => setTimeout(r, 200));   // Then: wait for timed behavior
 1. First wait for triggering condition
 2. Based on known timing (not guessing)
 3. Comment explaining WHY
-
-## Real-world impact
-
-From debugging session (2025-10-03):
-
-- Fixed 15 flaky tests across 3 files
-- Pass rate: 60% → 100%
-- Execution time: 40% faster
-- No more race conditions

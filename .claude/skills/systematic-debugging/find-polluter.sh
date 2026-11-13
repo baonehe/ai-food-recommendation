@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 # Bisection script to find which test creates unwanted files/state
-# Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
-# Example: ./find-polluter.sh '.git' 'src/**/*.test.ts'
+# Usage: bash .claude/skills/systematic-debugging/find-polluter.sh <file_or_dir_to_check> <test_pattern>
+# Example: bash .claude/skills/systematic-debugging/find-polluter.sh '.git' 'src/**/*.test.ts'
+# Run it from the project root. Exit: 0 no polluter, 1 polluter found, 2 bad arguments.
 
 set -e
 
-if [ $# -ne 2 ]; then
-  echo "Usage: $0 <file_to_check> <test_pattern>"
+usage() {
+  echo "Usage: $0 <file_or_dir_to_check> <test_pattern>"
   echo "Example: $0 '.git' 'src/**/*.test.ts'"
-  exit 1
+  echo "Run it from the project root. Exit: 0 no polluter, 1 polluter found, 2 bad arguments."
+}
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  usage
+  exit 0
+fi
+
+if [ $# -ne 2 ]; then
+  usage >&2
+  exit 2
 fi
 
 POLLUTION_CHECK="$1"

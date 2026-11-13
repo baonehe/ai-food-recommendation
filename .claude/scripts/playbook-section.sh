@@ -15,8 +15,8 @@ case "$KIND" in
 ''|*/*|*..*) echo "✗ kind must be a playbook name without '/' or '..': $KIND" >&2; exit 2 ;;
 esac
 case "$CMD" in
-b-[a-z]*) ;;
-*) echo "✗ command must look like b-plan: $2" >&2; exit 2 ;;
+baozi-[a-z]*) ;;
+*) echo "✗ command must look like baozi-plan: $2" >&2; exit 2 ;;
 esac
 
 BOOKS=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)/playbooks

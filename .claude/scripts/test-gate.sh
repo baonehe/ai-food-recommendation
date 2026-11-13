@@ -5,7 +5,7 @@ set -eu
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /b-ship cannot run." >&2
+		echo "✗ /baozi-ship cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -19,13 +19,17 @@ PLAN="$PROJECT/knowledge-base/tasks/$2/plan.md"
 PARSE="$CLAUDE_DIR/scripts/doc-parse.awk"
 
 if [ ! -f "$REPORT" ]; then
-	echo "✗ /b-ship cannot run." >&2
+	if reason=$(sh "$CLAUDE_DIR/scripts/task-step.sh" "$PROJECT" "$2" test 2>/dev/null); then
+		echo "✓ The test step is skipped by the user: $reason"
+		exit 0
+	fi
+	echo "✗ /baozi-ship cannot run." >&2
 	echo >&2
 	echo "This task has no test-report.md." >&2
 	echo >&2
 	echo "Why this is blocked: work nobody tested reaches the client as a guess." >&2
 	echo >&2
-	echo "  → /b-test" >&2
+	echo "  → /baozi-test" >&2
 	exit 1
 fi
 
@@ -44,13 +48,13 @@ ungroup() {
 		-e 'ta'
 }
 
-status=$(awk -v part=status -f "$PARSE" "$REPORT")
+status=$(sh "$CLAUDE_DIR/scripts/task-step.sh" --status "$PROJECT" "$2" test)
 run=$(awk -v part=field -v name="Tests run" -f "$PARSE" "$REPORT" | ungroup)
 waived=$(grep -E '^Waived:[[:space:]]*[^[:space:]]' "$REPORT" | head -n 1 || true)
 
 case "$status" in
-"[!SUCCESS] Pass") ;;
-"[!QUOTE] Not applicable")
+Pass) ;;
+"Not applicable")
 	[ -n "$waived" ] || { waivable=1; add "status is Not applicable, and no Waived: line gives the user's reason to ship without tests"; } ;;
 *)	add "status is ${status:-(none)}, not Pass" ;;
 esac
@@ -165,10 +169,15 @@ scope_rc=0
 paths=$(sh "$CLAUDE_DIR/scripts/diff-scope.sh" "$PROJECT" "$2" 2>"$ERR") || scope_rc=$?
 case $scope_rc in
 0|3)
+	PAGES=$(sh "$CLAUDE_DIR/scripts/pages-config.sh" "$PROJECT" dir)
+	PAGES=${PAGES%/}
 	# A deleted path has no mtime of its own, so the nearest directory still there
 	# stands in for it.
 	stale=$(cd "$PROJECT" && printf '%s\n' "$paths" | while IFS= read -r p; do
 		[ -n "$p" ] || continue
+		case "$p" in
+		"$PAGES"/*) continue ;;
+		esac
 		at=$p
 		while [ ! -e "$at" ] && [ "$at" != . ]; do at=$(dirname -- "$at"); done
 		[ -n "$(find "./$at" -prune -newer "$REPORT")" ] && printf '%s\n' "$p"
@@ -182,10 +191,11 @@ EOF
 esac
 
 if [ -n "$problems" ]; then
-	echo "✗ /b-ship cannot run."
+	echo "✗ /baozi-ship cannot run."
 	echo
 	echo "test-report.md does not show a passing run of the code as it stands:"
 	printf '%s' "$problems"
+	sh "$CLAUDE_DIR/scripts/task-step.sh" --note "$PROJECT" "$2" test
 	echo
 	if [ "$waivable" = 1 ]; then
 		echo "A project with no tests ships only when the user says so, recorded as"
@@ -193,19 +203,19 @@ if [ -n "$problems" ]; then
 		echo
 	fi
 	if [ "$stale_seen" = 1 ]; then
-		echo "The code changed after the report, so run /b-test again to test it"
+		echo "The code changed after the report, so run /baozi-test again to test it"
 		echo "as it stands."
 		echo
 	fi
 	echo "Why this is blocked: a report that failed, ran nothing, or predates the"
 	echo "last change says nothing about the code the client receives."
 	echo
-	echo "  → /b-test"
+	echo "  → /baozi-test"
 	exit 1
 fi
 
 if [ "$scope_rc" != 0 ]; then
-	echo "✗ /b-ship cannot run."
+	echo "✗ /baozi-ship cannot run."
 	echo
 	cat "$ERR"
 	exit 3

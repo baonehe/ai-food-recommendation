@@ -8,7 +8,7 @@ usage() {
   git-host.sh find <dir> <branch>             "<id>\t<url>" of the open MR, exit 1 if none
   git-host.sh create <dir> <branch> <target> <title> <body-file>   the open MR, created only when none exists
   git-host.sh status <dir> <id>               key=value lines
-  git-host.sh threads <dir> <id>              open review threads, as data to read
+  git-host.sh threads <dir> <id>              open review threads, then general comments by others as "comment <author>: <body>", each line starts with an id and a tab
   git-host.sh rerun <dir> <id>                rerun the failed jobs once
   git-host.sh prs-of <dir> <sha>              "<id>\t<url>\t<title>" of each MR holding the commit, nothing when none
   git-host.sh body <dir> <id>                 the MR description as the provider returned it
@@ -59,9 +59,13 @@ gh_threads_json() {
 	_repo=$(gh api 'repos/{owner}/{repo}' --jq .full_name)
 	gh api graphql -F owner="${_repo%%/*}" -F name="${_repo#*/}" -F n="$1" -f query='
 query($owner: String!, $name: String!, $n: Int!) {
+  viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $n) {
       reviewDecision
+      comments(last: 100) {
+        nodes { id body author { login __typename } }
+      }
       reviewThreads(first: 100) {
         nodes { id isResolved comments(last: 1) { nodes { id path line body author { login } } } }
       }
@@ -121,11 +125,14 @@ gh_status() {
 gh_threads() {
 	gh_threads_json "$1" | jq -r '
 		.data.repository.pullRequest as $p |
-		($p.reviewThreads.nodes[]? | select(.isResolved | not) | .comments.nodes[-1] |
-			"\(.path):\(.line // "-") \(.author.login): \(.body)"),
+		($p.reviewThreads.nodes[]? | select(.isResolved | not) | .id as $id | .comments.nodes[-1] |
+			"\($id)\t\(.path):\(.line // "-") \(.author.login): \(.body | gsub("\r"; "") | gsub("\n"; " "))"),
 		(if $p.reviewDecision == "CHANGES_REQUESTED"
-			then ($p.reviews.nodes[]? | "review \(.author.login) requested changes: \(.body)")
-			else empty end)'
+			then ($p.reviews.nodes[]? | "\(.id)\treview \(.author.login) requested changes: \(.body | gsub("\r"; "") | gsub("\n"; " "))")
+			else empty end),
+		((.data.viewer.login // "") as $me | $p.comments.nodes[]? |
+			select($me != "" and .author.__typename != "Bot" and (.author.login // "ghost") != $me) |
+			"\(.id)\tcomment \(.author.login // "ghost"): \(.body | gsub("\r"; "") | gsub("\n"; " "))")'
 }
 
 gh_rerun() {
@@ -208,9 +215,13 @@ gl_status() {
 }
 
 gl_threads() {
-	glab api "projects/:id/merge_requests/$1/discussions?per_page=100" | jq -r '
-		.[] | select(any(.notes[]; .resolvable and (.resolved | not))) | .notes[-1] |
-		"\(.position.new_path // "-"):\(.position.new_line // "-") \(.author.username): \(.body)"'
+	_me=$(glab api user 2>/dev/null | jq -r '.username // ""' 2>/dev/null) || _me=''
+	glab api "projects/:id/merge_requests/$1/discussions?per_page=100" | jq -r --arg me "$_me" '
+		(.[] | select(any(.notes[]; .resolvable and (.resolved | not))) | .id as $id | .notes[-1] |
+			"\($id)\t\(.position.new_path // "-"):\(.position.new_line // "-") \(.author.username): \(.body | gsub("\r"; "") | gsub("\n"; " "))"),
+		(.[] | select(all(.notes[]; (.resolvable | not))) | .id as $id | .notes[0] |
+			select($me != "" and (.system | not) and (.author.bot | not) and .author.username != $me) |
+			"\($id)\tcomment \(.author.username): \(.body | gsub("\r"; "") | gsub("\n"; " "))")'
 }
 
 gl_rerun() {

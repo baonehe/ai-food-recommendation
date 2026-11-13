@@ -3,12 +3,13 @@ set -eu
 
 INPUT=$(cat)
 
-case ",${BAOOS_DISABLED_HOOKS:-}," in *,workflow-status,*) exit 0 ;; esac
+hooks_off=$(sh "$(dirname -- "$0")/disabled-list.sh" hook . 2>/dev/null)
+case ",$hooks_off," in *,workflow-status,*) exit 0 ;; esac
 
 event=$(printf '%s' "$INPUT" | sed -n 's/.*"hook_event_name" *: *"\([^"]*\)".*/\1/p' | head -n 1)
 [ -n "$event" ] || event=SessionStart
 if [ "$event" = UserPromptSubmit ]; then
-	printf '%s' "$INPUT" | grep -q '"prompt" *: *" *\(\\n\)* */b-' || exit 0
+	printf '%s' "$INPUT" | grep -q '"prompt" *: *" *\(\\n\)* */baozi-' || exit 0
 fi
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -21,7 +22,7 @@ if [ "$src" = compact ]; then
 }Context was compacted. Do not run a slash command from before the compaction again unless the user asks for it now. Its arguments are history, not a request."
 fi
 if [ "$event" = SessionStart ]; then
-	case ",${BAOOS_DISABLED_HOOKS:-}," in
+	case ",$hooks_off," in
 	*,code-map,*) ;;
 	*)
 		map=$(sh "$CLAUDE_DIR/scripts/code-map.sh" . 2>/dev/null) || map=""

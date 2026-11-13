@@ -1,6 +1,6 @@
 # Task interview
 
-Use these rules for the questions in `/b-task` step 4.
+Use these rules for the questions in `/baozi-task` step 4.
 
 ## Start
 
@@ -12,7 +12,7 @@ Use these rules for the questions in `/b-task` step 4.
 
 - Ask as many rounds as the interview needs. Number every open question whose prerequisites are answered.
 - Attach a recommended answer to each question. Word it so `yes` accepts it.
-- Put every currently answerable question in one message. This rule overrides the one-question rule of the `brainstorming` skill.
+- Put every currently answerable question in one message. This rule overrides the one-question rule of `.claude/references/brainstorming/brainstorming.md`.
 - A reply of `yes` accepts every recommended answer in that round. Otherwise record each correction before the next round.
 - Hold a dependent question until a later round after its prerequisite is answered.
 - When a question needs a fact, send a sub-agent to look it up. Keep asking every question that does not depend on that fact, and wait only on the dependent questions.
@@ -35,7 +35,7 @@ Write each round in the shape that `.claude/rules/autonomy.md` defines under Que
 - For a vague or overloaded word, propose one canonical term as a recommended answer that `yes` accepts.
 - When the boundary between two concepts is unclear, invent one edge case and ask which concept it belongs to.
 - When the user states how the code works, send a sub-agent to check the claim. A contradiction becomes a question. Keep asking questions that do not depend on the check.
-- Record each settled term in the answer to its question so `/b-task` step 7 preserves it under Questions asked.
+- Record each settled term in the answer to its question so `/baozi-task` step 7 preserves it under Questions asked.
 
 ## Finish
 
@@ -48,5 +48,5 @@ If an answer relies on a buzzword such as "scalable", "modern", or "the standard
 
 ## Related
 
-- [The task command](../commands/b-task.md)
-- [The brainstorming skill](../skills/brainstorming/SKILL.md)
+- [The task command](../commands/baozi-task.md)
+- [Brainstorming](brainstorming/brainstorming.md)

@@ -64,7 +64,7 @@ Signal is reserved for semantics that demand action. A neutral callout is a grey
 
 Rule 1 is the most often broken and the hardest to see: the source looks tidy, the output is broken.
 
-`baoos.markdownlint.jsonc` beside this file is the markdownlint config for these rules. It turns MD013 off because of rule 1 and sets MD060 to the `compact` style of rule 3. `.claude/scripts/markdownlint-check.sh` lints a file with it when `markdownlint-cli2` is installed.
+`baozi.markdownlint.jsonc` beside this file is the markdownlint config for these rules. It turns MD013 off because of rule 1 and sets MD060 to the `compact` style of rule 3. `.claude/scripts/markdownlint-check.sh` lints a file with it when `markdownlint-cli2` is installed.
 
 ## Document Status mapping
 
@@ -122,6 +122,6 @@ CSS may only touch `color`, `fill`, `stroke`, `rx`/`ry`, and `border-radius`. Ne
 
 The Mermaid rule above governs the live ` ```mermaid ` preview MPE renders inside VS Code. A second, optional path exists for two things that preview can't do. One is composable "look" styles that are outside Mermaid.js's own renderer, including icons in `architecture-beta` and `mindmap` diagrams. The other is a portable static file for contexts where MPE isn't rendering at all (GitHub, an exported doc, a shared screenshot).
 
-This path renders through the `agentic-mermaid` CLI, a different rendering engine than MPE's bundled Mermaid.js, invoked only on request, never live. It is not installed by `install.sh` and never gates any command. See the `bao-diagram` skill for when to reach for it. The look it renders with is the `architectural-plan` geometry stack plus this theme's own palette. It is committed at `.claude/templates/theme/agentic-mermaid-style.json`, the static-render counterpart to `mermaid.js` above.
+This path renders through the `agentic-mermaid` CLI, a different rendering engine than MPE's bundled Mermaid.js, invoked only on request, never live. It is not installed by `install.sh` and never gates any command. `sh .claude/scripts/agentic-mermaid-render.sh <input.mmd> <output.svg>` runs it. The look it renders with is the `architectural-plan` geometry stack plus this theme's own palette. It is committed at `.claude/scripts/agentic-mermaid-style.json`, the static-render counterpart to `mermaid.js` above.
 
 The ` ```mermaid ` fence stays the one thing anyone hand-edits; a rendered SVG is always derived from it, placed as a sibling file, never the other way around.

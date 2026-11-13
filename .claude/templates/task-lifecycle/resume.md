@@ -3,7 +3,7 @@
 > [!NOTE] Paused
 > Created `{{DATE}}` · Updated `{{DATE}}`
 
-<!-- Status: Paused while the note exists. /b-resume deletes it after it has
+<!-- Status: Paused while the note exists. /baozi-pause resume deletes it after it has
      checked every claim below against the working tree. Facts a later session
      still needs belong in progress.md, because this note does not outlive the
      pickup. -->
@@ -18,15 +18,15 @@
 
 ## Verified
 <!-- Each check that passed before the pause, with the command that ran it.
-     /b-resume reruns only the cheapest one. -->
+     /baozi-pause resume reruns only the cheapest one. -->
 
 ## State
 <!-- Branch · last commit (short hash and subject) · uncommitted paths, one
-     per line · whether the tree builds and the tests pass. /b-resume compares
+     per line · whether the tree builds and the tests pass. /baozi-pause resume compares
      every line here with the tree. -->
 
 ## Next action
-<!-- Exactly one command, such as /b-implement. Never a list. -->
+<!-- Exactly one command, such as /baozi-implement. Never a list. -->
 
 ## Key files
 <!-- The few paths a new session reads first, each with the reason. -->

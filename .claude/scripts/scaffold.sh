@@ -140,7 +140,7 @@ if [ "$RETIRE" -eq 1 ]; then
 				echo "> knowledge-base/$rel  $old renamed to $new"
 			else
 				rm -f "$tmp"
-				echo "! knowledge-base/$rel  $old holds answers no current heading takes. Kept for /b-knowledge to move or delete with the user"
+				echo "! knowledge-base/$rel  $old holds answers no current heading takes. Kept for /baozi-knowledge to move or delete with the user"
 				continue
 			fi
 			cat "$tmp" > "$dest"

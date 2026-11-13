@@ -43,9 +43,12 @@ quick|investigation|prototype)
 esac
 sed -e "s|{{SLUG}}|$SLUG|g" -e "s|{{DATE}}|$DATE|g" -e "s|Kind \`\`|Kind \`$KIND\`|" \
 	"$CLAUDE_DIR/templates/task-lifecycle/requirement.md" > "$DIR/requirement.md"
+cp "$CLAUDE_DIR/templates/task-lifecycle/steps.yml" "$DIR/steps.yml"
+sh "$CLAUDE_DIR/scripts/task-step.sh" --set "$PROJECT" "$(basename "$DIR")" requirement Draft
 if [ -n "$KIND" ]; then
 	sed -e "s|{{SLUG}}|$SLUG|g" -e "s|{{DATE}}|$DATE|g" -e "s|{{KIND}}|$KIND|g" \
 		"$CLAUDE_DIR/templates/task-lifecycle/plan.md" > "$DIR/plan.md"
+	sh "$CLAUDE_DIR/scripts/task-step.sh" --set "$PROJECT" "$(basename "$DIR")" plan Draft
 fi
 
 # This write goes through the shell, so the PostToolUse hook never sees it.

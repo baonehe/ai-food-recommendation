@@ -10,15 +10,15 @@ New or changed behavior. Not when the request changes no behavior, which is `ref
 
 ## Chain
 
-The full chain: `/b-task`, `/b-plan`, `/b-implement`, `/b-test`, `/b-review`, `/b-ship`, and `/b-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
 
 ## Steps
 
-### In `/b-task`
+### In `/baozi-task`
 
 Go on with step 4, and draft the plan in this sitting too, as [the one-sitting plan](../references/one-sitting-plan.md) says.
 
-### In `/b-plan`
+### In `/baozi-plan`
 
 Name the data shape before any logic, such as a state machine in place of loose flags.
 
@@ -40,5 +40,5 @@ What was built, the data shape and why, and the open decisions.
 
 ## Related
 
-- [The plan command](../commands/b-plan.md)
+- [The plan command](../skills/baozi-plan/SKILL.md)
 - [The refactor playbook](refactor.md)

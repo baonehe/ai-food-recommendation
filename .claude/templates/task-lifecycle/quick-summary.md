@@ -1,11 +1,11 @@
 # Summary of {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `quick`
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `quick` · Risk `low`
 
-<!-- Status: Draft while /b-quick writes it · Complete once the review has
-     no open 🔴 finding, before the commit. Set Updated whenever this file
-     changes. Kind stays quick: task-list.sh reads it to list this task as
+<!-- Status: Complete. /baozi-quick writes this file once the review has no
+     open 🔴 finding, sets Complete then, and commits it with the change. Set Updated whenever
+     this file changes. Kind stays quick: task-list.sh reads it to list this task as
      shipped with no next step. -->
 
 ## What changed
@@ -18,8 +18,9 @@
      screenshot pair instead. -->
 
 ## Review
-<!-- What bao-reviewer found in the diff, and how each 🔴 finding was
+<!-- What baozi-reviewer found in the diff, and how each 🔴 finding was
      resolved. "No findings" when it found none. -->
 
 ## Commit
-<!-- The commit sha and the branch it was pushed to. -->
+<!-- The commit message and the branch it goes to. This file is part of
+     that commit, so it cannot hold the sha. -->

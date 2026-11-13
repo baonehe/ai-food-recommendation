@@ -50,7 +50,7 @@ Created: {{DATE}} · Updated: {{DATE}}
      such as a different soft-delete rule, a timestamp in a different timezone, or a
      naming exception. Leave it blank if it follows the defaults; a filled
      row here is what stops someone applying the general rule to a table
-     that quietly does not follow it. -->
+     that does not follow it. -->
 
 | Convention | How this table differs | Why |
 | --- | --- | --- |
