@@ -35,6 +35,9 @@ With no argument, lists every task and where it stands. With an argument, turns 
    - **Questions asked**. Each question from step 4 and its answer, one per line, including answers shown before the rounds with their source. A filled questionnaire answer names `questionnaire.md`.
    - **Recorded rules checked**. Each `domain/` page from step 2, the rule that applies, and whether the request conflicts with it. Name every conflict to the user before step 8. If no page applies, write `None:` and the reason.
 8. Show the finished requirement and the slug, and get an explicit yes. Ask "yes, or what would you change?" and fold in corrections until the answer is unambiguous.
+   - A bare `yes` to the last interview round, which shows the drafted requirement and the slug, is the yes of this step. Write `requirement.md` from that draft in step 7, with the slug the round showed, and do not ask again.
+   - This yes covers the requirement alone. Where a tier below takes one yes for the requirement and the plan, show both files and take that yes.
+   - Any other reply keeps this step as written: fold in the corrections, show the requirement, and ask.
    - A different slug renames the task, only while the requirement is not Agreed. Run `sh .claude/scripts/task-rename.sh . <task-name> <new-slug>`. The script refuses unless the requirement is Draft.
    - On the yes, run `sh .claude/scripts/task-approve.sh requirement . <task-name>`, which must pass. Then end with `→ Next: /baozi-plan`.
 

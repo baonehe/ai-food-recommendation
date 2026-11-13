@@ -10,7 +10,7 @@ disable-model-invocation: true
 ## Steps
 
 1. Resolve the task: the argument (`$ARGUMENTS`) if given, otherwise the name `sh .claude/scripts/task-list.sh . --newest shipped` prints. A task with no `summary.md` is not shipped yet. Say so and point at `/baozi-ship`. When `summary.md` says Kind `prototype`, report its local `prototype/<slug>` branch and option commits, then stop. Never push that branch or open an MR for it.
-2. The branch is the current one. Show it, the origin remote, the target branch, and the MR title from step 4, and ask the user before anything else.
+2. The branch is the current one. Show it, the origin remote, the target branch, and the MR title from step 4, and ask the user before anything else. Also run `sh .claude/scripts/upgrade-commits.sh .`.
 3. Run `sh .claude/scripts/review-gate.sh . <task>`, `sh .claude/scripts/scope-check.sh . <task>`, and `sh .claude/scripts/test-gate.sh . <task>`. If one fails, print its output verbatim and **stop**.
 4. Run `sh .claude/scripts/checkpoint.sh squash . <task>` first. The conductor commits a checkpoint after each role's step, and the script undoes them with a soft reset to the commit before the first one, which leaves their work staged for the one commit below. It rewrites nothing older than the first checkpoint, and it prints `no checkpoints` and exits 0 for a task that has none. On exit 1, print its message, keep the checkpoints, and name that in the report. Then commit what is uncommitted. Stage only the paths `sh .claude/scripts/plan-files.sh . <task>` prints and the task folder, each with `git add -A -- <path>`. Leave every other path unstaged and name it in the report, because a worktree can hold copies of uncommitted project files. Write the commit message, and the MR title in step 6, as one line that describes the change, never the task slug and never the requirement's H1. Follow the commit convention in `knowledge-base/CONVENTIONS.md` when it has one. Without one, write `<type>: <one line>`, where `<type>` is what `sh .claude/scripts/pr-shape.sh type <Kind>` prints for the Kind in `plan.md`. Feature is `feat`, fix is `fix`, refactor is `refactor`. A later commit says what it fixed.
 5. Push with `git push -u origin <branch>`, and the user answers the permission prompt. The `Bash(git push *)` ask rule raises that prompt in every permission mode, `auto` included, so ask no chat question first. A project whose `settings.local.json` lists `Bash(git push *)` under `allow` gets no prompt, so the push runs on the yes of step 2. Never force, and never pass `--no-verify`. When the prompt is denied, as in a session nobody can answer, or git refuses the push, show what was returned, report `Pushed: no`, tell the user the commit is local, give them `! git push -u origin <branch>` to run, and stop before step 6. Never retry the push or change a permission rule. Once the user has pushed, `/baozi-publish` run again continues at step 6.
@@ -33,14 +33,17 @@ disable-model-invocation: true
 
 Under a project template, fill each heading from the `summary.md` section closest in meaning, and file each open item under the heading closest to Danger or Test Result by its prefix. A heading `summary.md` has nothing for reads `Not recorded.`. No open item is dropped.
 
+When `upgrade-commits.sh` printed lines, the Solution section ends with one more line, `This PR also carries the Baozi upgrade to <commit>.`, where `<commit>` is the installed commit on the last line printed. Under a project template, the line goes under the heading closest to Solution. A reused MR keeps its body.
+
 The **Acceptance criteria** list stays out of the body. Step 8 posts it.
 
 ## Rules
 
 - **This command owns every commit of task work.** No other command or skill commits a task's changes, with four exceptions. The prototype playbook commits each option on a local `prototype/<slug>` branch and never pushes it. `/baozi-quick` commits and pushes its own quick task. `.claude/references/baozi-fix-ci.md` commits each CI fix, including on an active task, and asks before every push. `/baozi-implement-review-fix feedback` commits each feedback round and asks before every push. The conductor's checkpoint commits are not task commits. They are restore points between role steps, and step 4 squashes them before this command commits.
+- **A Baozi upgrade commit is expected.** One below the task's checkpoints goes into the push with the task, and the user is asked nothing about it. Any other commit on the branch that is neither the task's own nor a checkpoint is the user's to decide, so ask whether the push carries it.
 - **One MR per branch.** A rerun reuses it.
 - Never merge, approve, mark an MR ready, or close one.
-- `summary.md` is the only source of the MR body. Do not describe a change it does not record.
+- `summary.md` is the only source of the MR body, apart from the upgrade line above. Do not describe a change it does not record.
 
 ## Output shape
 

@@ -7,6 +7,16 @@ from strawberry.extensions import MaskErrors
 
 from app.services import app_info
 
+WEEKDAY_NAMES = (
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+)
+
 
 def lacks_code(error: GraphQLError) -> bool:
     return "code" not in (error.extensions or {})
@@ -58,6 +68,10 @@ class Query:
     @strawberry.field
     def server_date(self) -> str:
         return datetime.now(UTC).date().isoformat()
+
+    @strawberry.field
+    def server_weekday(self) -> str:
+        return WEEKDAY_NAMES[datetime.now(UTC).weekday()]
 
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])

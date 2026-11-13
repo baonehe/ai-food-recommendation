@@ -195,6 +195,7 @@ scripts/test-command.sh
 scripts/test-gate.sh
 scripts/test-path.sh
 scripts/transcript-signals.sh
+scripts/upgrade-commits.sh
 scripts/upgrade.sh
 scripts/why-trail.sh
 scripts/workflow-status-hook.sh

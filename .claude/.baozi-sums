@@ -1,5 +1,5 @@
 4189333313 2778 CLAUDE.md
-3009218952 12578 GUIDE.md
+1305446576 12588 GUIDE.md
 764834892 2266 MANIFEST
 2903609274 3738 agents/baozi-archify.md
 670375253 1697 agents/baozi-auditor.md
@@ -12,10 +12,10 @@
 2028204207 1161 agents/baozi-reviewer.md
 3551922186 636 agents/baozi-shipper.md
 3133701506 503 agents/baozi-tester.md
-1613810695 3178 commands/baozi-help.md
+4129081796 3280 commands/baozi-help.md
 168905673 6605 commands/baozi-onboard.md
-226760473 6762 commands/baozi-publish.md
-586879871 7775 commands/baozi-task.md
+4210844721 7455 commands/baozi-publish.md
+2284516805 8252 commands/baozi-task.md
 1601669714 5766 commands/baozi-upgrade.md
 3611419441 616 guards/autonomy-level-shell.md
 3359521254 425 guards/autonomy-level.md
@@ -71,9 +71,9 @@
 954807329 6402 references/role-tab.md
 3421315003 846 references/scope-check.md
 3796133449 2568 references/summary-sections.md
-1609444951 2955 references/task-interview.md
+2639403754 3505 references/task-interview.md
 4276968292 1463 rules/agent-docs.md
-2174796810 2349 rules/autonomy.md
+33681714 2478 rules/autonomy.md
 278530380 567 rules/baozi.markdownlint.jsonc
 3747929654 7261 rules/components.md
 4020438819 3884 rules/markdown.md
@@ -191,6 +191,7 @@
 2470630654 7179 scripts/test-gate.sh
 2736242014 314 scripts/test-path.sh
 1698246416 5214 scripts/transcript-signals.sh
+3751167144 1871 scripts/upgrade-commits.sh
 4103837457 13079 scripts/upgrade.sh
 1590571727 2884 scripts/why-trail.sh
 2708883884 1281 scripts/workflow-status-hook.sh
@@ -206,7 +207,7 @@
 3254254744 900 skills/baozi-ask/steps/wait-what.md
 1736380716 2675 skills/baozi-ask/steps/why.md
 127528962 7302 skills/baozi-assistant/SKILL.md
-3201125961 25288 skills/baozi-assistant/conduct.md
+767029801 25527 skills/baozi-assistant/conduct.md
 2264329413 2545 skills/baozi-assistant/feedback-template.md
 1655978940 22776 skills/baozi-assistant/guide.md
 701847686 1979 skills/baozi-audit/SKILL.md

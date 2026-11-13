@@ -32,6 +32,7 @@ Every question to the user, from a command, a skill, or free chat, uses this sha
 - Ask every question you can already ask in one message. Number them `Q1`, `Q2` and keep counting across rounds, so a reply such as `Q3: no, use X` names one question.
 - Put the recommended answer on its own `➡️` line, worded so `yes` accepts it. A command's "guess" or "best guess" is this line. Add no label such as `Đoán:` or `Guess:`.
 - A bare `yes` accepts the ➡️ line of every question in that message. A reply that names a question, such as `Q7: no`, changes only that question, and the others keep their ➡️ line. Never answer one question of a message and leave the rest open after a bare `yes`.
+- When the message also shows a drafted requirement, a bare `yes` approves it too, and a reply that changes any answer does not.
 - Separate two questions with a `---` line.
 - A command that fixes its own question wording or count keeps it. This section sets only the shape.
 
