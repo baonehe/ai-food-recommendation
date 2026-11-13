@@ -1,9 +1,9 @@
 # Summary of {{SLUG}}
 
 > [!NOTE] Draft
-> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `prototype`
+> Created `{{DATE}}` · Updated `{{DATE}}` · Kind `prototype` · Risk `low`
 
-<!-- Status: Draft while /b-task builds the sketch · Complete once the
+<!-- Status: Draft while /baozi-task builds the sketch · Complete once the
      decision is written, the worktree is removed, and no-change-check.sh
      passes. Set Updated whenever this file changes. Kind stays prototype:
      task-list.sh reads it to list this task as shipped with no next step. -->

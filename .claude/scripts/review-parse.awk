@@ -1,7 +1,8 @@
 # Parse a task's review.md into tab-separated records, for review-gate.sh,
-# review-counts.sh, and review-html.sh. Load it next to the script that needs it:
+# review-counts.sh, review-html.sh, and review-delta.sh. Load it after
+# html-comment.awk:
 #
-#   awk -f review-parse.awk review.md
+#   awk -f html-comment.awk -f review-parse.awk review.md
 #
 # HTML comments are removed first, so an example finding inside the
 # template's own comments is never read as a finding.
@@ -11,8 +12,9 @@
 #   REVIEWER<TAB>name          the header's Reviewer field, maybe empty
 #   ROUND<TAB>n                the header's Round field, maybe empty
 #   COMMIT<TAB>sha             the header's Commit field, maybe empty
+#   TREE<TAB>sha               the header's Tree field, maybe empty or absent
 #   UPDATED<TAB>date           the header's Updated field, maybe empty
-#   OK<TAB>sec<TAB>domain<TAB>ticked<TAB>fp<TAB>text
+#   OK<TAB>sec<TAB>domain<TAB>ticked<TAB>fp<TAB>text<TAB>raised
 #   BAD<TAB>sec<TAB>line       a finding in any other form, or a non-list line
 #   STD<TAB>line               a non-blank line under Standards not recorded
 #
@@ -35,8 +37,11 @@
 #
 # with any list marker. Anything else, a plain bullet or an empty checkbox
 # included, is BAD. ticked is 1 for [x] or [X]. fp is 1 when the finding
-# ends in `· false positive: <reason>`, the mark /b-implement-review-fix
+# ends in `· false positive: <reason>`, the mark /baozi-implement-review-fix
 # puts on a finding the user rejected. The marker with no reason is BAD.
+#
+# With -v source=1, each OK also emits SOURCE, the physical line number,
+# grade, ticked flag, raised round, and original line, separated by tabs.
 #
 # The file is read whole first, because a setext heading is only known
 # from the line after it.
@@ -45,22 +50,10 @@
 # mawk silently ignores interval bounds, which would make this look correct
 # while failing open.
 {
-	line = $0
-	if (incomment) {
-		if ((i = index(line, "-->")) == 0) next
-		line = substr(line, i + 3)
-		incomment = 0
-	}
-	while ((i = index(line, "<!--")) > 0) {
-		rest = substr(line, i + 4)
-		if ((j = index(rest, "-->")) > 0) {
-			line = substr(line, 1, i - 1) substr(rest, j + 3)
-		} else {
-			line = substr(line, 1, i - 1)
-			incomment = 1
-		}
-	}
+	line = strip_html_comments($0)
+	if (html_comment_skip) next
 	L[++n] = line
+	if (source) { source_line[n] = NR; source_text[n] = $0 }
 }
 
 function heading(text, level,    name, sec) {
@@ -113,6 +106,7 @@ END {
 			sub(/`.*/, "", value)
 			gsub(/^[ \t]+|[ \t]+$/, "", value)
 			print "ROUND\t" value
+			if (value ~ /^[0-9]+$/) hdrround = value
 		}
 		if (!commit && line ~ /Commit `[^`]*`/) {
 			commit = 1
@@ -121,6 +115,14 @@ END {
 			sub(/`.*/, "", value)
 			gsub(/^[ \t]+|[ \t]+$/, "", value)
 			print "COMMIT\t" value
+		}
+		if (!tree && line ~ /Tree `[^`]*`/) {
+			tree = 1
+			value = line
+			sub(/.*Tree `/, "", value)
+			sub(/`.*/, "", value)
+			gsub(/^[ \t]+|[ \t]+$/, "", value)
+			print "TREE\t" value
 		}
 		if (!updated && line ~ /Updated `[^`]*`/) {
 			updated = 1
@@ -164,7 +166,14 @@ END {
 		domain = item
 		sub(/^\(/, "", domain)
 		sub(/\).*/, "", domain)
-		print "OK\t" section "\t" domain "\t" ticked "\t" fp "\t" item
+		raised = hdrround == "" ? 1 : hdrround
+		if (match(item, /·[ \t]*raised in round[ \t]+[0-9]+/)) {
+			marker = substr(item, RSTART, RLENGTH)
+			sub(/.*[ \t]/, "", marker)
+			raised = marker
+		}
+		print "OK\t" section "\t" domain "\t" ticked "\t" fp "\t" item "\t" raised
+		if (source) print "SOURCE\t" source_line[r] "\t" section "\t" ticked "\t" raised "\t" source_text[r]
 	}
-	if (incomment) print "BAD\t" (section == "" ? "-" : section) "\t<!-- never closed"
+	if (html_comment_open) print "BAD\t" (section == "" ? "-" : section) "\t<!-- never closed"
 }

@@ -1,14 +1,16 @@
-# Top-level entries inside .claude/ owned by baoOS.
+# Top-level entries inside .claude/ owned by Baozi.
 # install.sh removes exactly these on upgrade and leaves everything else
 # alone, so a project's own settings.local.json or custom agents survive.
 CLAUDE.md
+GUIDE.md
 MANIFEST
 VERSION
-# The install record: every file the last install shipped, and the checksum
-# of each as installed. install.sh writes both into the project; the source
-# tree has neither.
-.baoos-files
-.baoos-sums
+# The install record: every file the last install shipped, the checksum
+# of each as installed, and the checkout commit it came from. install.sh
+# writes them into the project; the source tree has none of them.
+.baozi-files
+.baozi-sums
+.baozi-commit
 settings.json
 workflow.yml
 commands
@@ -25,9 +27,34 @@ workflows
 README.md
 docs
 
+# Retired when the install record took the baozi- name. A project installed
+# before it has these, and they are Baozi's to remove.
+.baoos-files
+.baoos-sums
+
 # Individual files, not whole directories. agents/ is otherwise the
-# project's own (its own custom subagents live there too), so baoOS
+# project's own (its own custom subagents live there too), so Baozi
 # owns exactly these named files inside it, never the directory itself.
+agents/baozi-librarian.md
+agents/baozi-planner.md
+agents/baozi-coder.md
+agents/baozi-tester.md
+agents/baozi-debugger.md
+agents/baozi-reviewer.md
+agents/baozi-shipper.md
+# Tool agents for graphify, archify, /baozi-audit, and /baozi-help, not role specialists.
+agents/baozi-graphify.md
+agents/baozi-archify.md
+agents/baozi-auditor.md
+agents/baozi-conductor.md
+
+# Retired when the two agents that shared a skill's name were renamed. A
+# project installed before it still has these, and they are Baozi's to remove.
+agents/baozi-knowledge.md
+agents/baozi-assistant.md
+
+# Retired with the baozi- prefix. A project installed before it still has
+# these, and they are Baozi's to remove, not the project's own.
 agents/bao-knowledge.md
 agents/bao-planner.md
 agents/bao-coder.md
@@ -35,14 +62,13 @@ agents/bao-tester.md
 agents/bao-debugger.md
 agents/bao-reviewer.md
 agents/bao-shipper.md
-# Tool agents for /b-graphify, /b-archify, /b-audit, and /b-help, not role specialists.
 agents/bao-graphify.md
 agents/bao-archify.md
 agents/bao-auditor.md
 agents/bao-assistant.md
 
 # Retired with the bao- prefix in 3.0.0. A project installed before it still
-# has these, and they are baoOS's to remove, not the project's own.
+# has these, and they are Baozi's to remove, not the project's own.
 agents/knowledge.md
 agents/planner.md
 agents/coder.md

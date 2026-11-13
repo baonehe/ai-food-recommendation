@@ -2,7 +2,7 @@
 set -eu
 
 usage() {
-	echo "usage: upgrade.sh --source <baoos-checkout> | upgrade.sh <project-dir> [--check|--unverified]" >&2
+	echo "usage: upgrade.sh --source <baozi-checkout> | upgrade.sh <project-dir> [--check|--diff|--impact|--unverified]" >&2
 	exit 2
 }
 
@@ -16,22 +16,23 @@ is_checkout() {
 	[ -f "$1/install.sh" ] && [ -f "$1/VERSION" ] && [ -f "$1/.claude/MANIFEST" ]
 }
 
-[ -n "${BAOOS_HOME:-}" ] || [ -n "${HOME:-}" ] \
-	|| refuse "neither \$BAOOS_HOME nor \$HOME is set, so there is no developer layer to read"
-DEV_HOME=${BAOOS_HOME:-$HOME/.baoos}
+[ -n "${BAOZI_HOME:-}${BAOOS_HOME:-}" ] || [ -n "${HOME:-}" ] \
+	|| refuse "neither \$BAOZI_HOME nor \$HOME is set, so there is no developer layer to read"
 
 [ $# -ge 1 ] || usage
+
+DEV_HOME=$(sh "$(dirname -- "$0")/growth-home.sh" --path) || refuse "the developer layer cannot be resolved"
 
 if [ "$1" = --source ]; then
 	[ $# -eq 2 ] || usage
 	[ -d "$2" ] || refuse "not a directory: $2"
 	SRC=$(CDPATH= cd -- "$2" && pwd)
-	is_checkout "$SRC" || refuse "$SRC is not a baoOS checkout. It has no install.sh, VERSION, or .claude/MANIFEST"
+	is_checkout "$SRC" || refuse "$SRC is not a Baozi checkout. It has no install.sh, VERSION, or .claude/MANIFEST"
 	mkdir -p "$DEV_HOME"
 	# The path is one machine's, and a project may commit .claude/, so it lives in the
 	# developer layer.
 	printf '%s\n' "$SRC" > "$DEV_HOME/source"
-	echo "✓ baoOS checkout recorded: $SRC"
+	echo "✓ Baozi checkout recorded: $SRC"
 	exit 0
 fi
 
@@ -43,6 +44,8 @@ UNVERIFIED=0
 if [ $# -eq 2 ]; then
 	case "$2" in
 	--check) MODE=check ;;
+	--diff) MODE=diff ;;
+	--impact) MODE=impact ;;
 	--unverified) UNVERIFIED=1 ;;
 	*) usage ;;
 	esac
@@ -51,28 +54,30 @@ elif [ $# -gt 2 ]; then
 fi
 
 DEST="$PROJECT/.claude"
-RECORD="$DEST/.baoos-files"
-SUMS="$DEST/.baoos-sums"
-[ -f "$DEST/VERSION" ] || refuse "baoOS is not installed in $PROJECT. Run install.sh from the checkout first"
+REC=.baozi
+[ -f "$DEST/.baozi-files" ] || [ ! -f "$DEST/.baoos-files" ] || REC=.baoos
+RECORD="$DEST/$REC-files"
+SUMS="$DEST/$REC-sums"
+[ -f "$DEST/VERSION" ] || refuse "Baozi is not installed in $PROJECT. Run install.sh from the checkout first"
 
-if [ -n "${BAOOS_SOURCE:-}" ]; then
-	SRC=$BAOOS_SOURCE
-	from="\$BAOOS_SOURCE"
+if [ -n "${BAOZI_SOURCE:-}${BAOOS_SOURCE:-}" ]; then
+	SRC=${BAOZI_SOURCE:-${BAOOS_SOURCE:-}}
+	from="\$BAOZI_SOURCE or \$BAOOS_SOURCE"
 elif [ -f "$DEV_HOME/source" ]; then
 	SRC=$(cat "$DEV_HOME/source")
 	from="$DEV_HOME/source"
 else
-	echo "✗ Refused: no baoOS checkout is recorded." >&2
+	echo "✗ Refused: no Baozi checkout is recorded." >&2
 	echo >&2
 	echo "Record it once, then retry:" >&2
-	echo "  sh .claude/scripts/upgrade.sh --source <path to the baoOS checkout>" >&2
+	echo "  sh .claude/scripts/upgrade.sh --source <path to the Baozi checkout>" >&2
 	echo >&2
 	echo "Nothing was changed." >&2
 	exit 1
 fi
-is_checkout "$SRC" || refuse "$SRC, from $from, is not a baoOS checkout"
+is_checkout "$SRC" || refuse "$SRC, from $from, is not a Baozi checkout"
 
-# Paths in baoOS's own tree hold no space or glob character, so loops over
+# Paths in Baozi's own tree hold no space or glob character, so loops over
 # $SHIPPED split on words. The project's own files may, so loops over them read lines.
 set -f
 WORK=$(mktemp -d)
@@ -82,15 +87,17 @@ trap 'rm -rf "$WORK"' EXIT
 # the developer's machine, such as a skip-worktree file, stays there.
 TREE=$SRC
 git_info=''
+SRC_COMMIT=''
 top=$(git -C "$SRC" rev-parse --show-toplevel 2>/dev/null || true)
 if [ -n "$top" ] && [ "$(CDPATH= cd -P -- "$top" && pwd)" = "$(CDPATH= cd -P -- "$SRC" && pwd)" ]; then
 	TREE="$WORK/tree"
 	mkdir -p "$TREE"
 	git -C "$SRC" archive HEAD | tar -x -C "$TREE"
-	is_checkout "$TREE" || refuse "the last commit in $SRC is not a baoOS checkout"
+	is_checkout "$TREE" || refuse "the last commit in $SRC is not a Baozi checkout"
+	SRC_COMMIT=$(git -C "$SRC" rev-parse HEAD)
 	git_info=" ($(git -C "$SRC" rev-parse --abbrev-ref HEAD) @ $(git -C "$SRC" rev-parse --short HEAD)"
-	if [ -n "$(git -C "$SRC" status --porcelain -- .claude install.sh VERSION)" ] \
-		|| git -C "$SRC" ls-files -v -- .claude install.sh VERSION | grep -q '^S'; then
+	if [ -n "$(git -C "$SRC" status --porcelain -- .claude install install.sh VERSION)" ] \
+		|| git -C "$SRC" ls-files -v -- .claude install install.sh VERSION | grep -q '^S'; then
 		git_info="$git_info, uncommitted changes not installed"
 	fi
 	git_info="$git_info)"
@@ -114,8 +121,8 @@ own() {
 	done < "$TREE/.claude/MANIFEST" | LC_ALL=C sort -u
 }
 
-# .baoos-sums holds each file's checksum as installed, which tells an edit in the
-# project from a change in baoOS.
+# .baozi-sums, or .baoos-sums before 5.0.0, holds each file's checksum as
+# installed, which tells an edit in the project from a change in Baozi.
 edited() {
 	[ -f "$SUMS" ] && [ -f "$RECORD" ] || return 0
 	while IFS= read -r line; do
@@ -123,8 +130,33 @@ edited() {
 		f=${f#* }
 		grep -qxF -- "$f" "$RECORD" || continue
 		[ -f "$DEST/$f" ] || continue
-		[ "$(cd "$DEST" && cksum -- "$f")" = "$line" ] || printf '%s\n' "$f"
+		[ "$(cd "$DEST" && cksum -- "$f")" = "$line" ] && continue
+		[ ! -f "$TREE/.claude/$f" ] || ! cmp -s "$TREE/.claude/$f" "$DEST/$f" || continue
+		printf '%s\n' "$f"
 	done < "$SUMS"
+}
+
+sum_of() {
+	awk -v f="$1" '{ n = $0; sub(/^[0-9]+ [0-9]+ /, "", n); if (n == f) { print $1 " " $2; exit } }' "$SUMS"
+}
+
+# For an edited file: gone when Baozi no longer ships it, changed when Baozi's
+# copy differs from the one the project installed, same otherwise.
+upstream_state() {
+	if [ ! -f "$TREE/.claude/$1" ] || ! grep -qxF -- "$1" "$WORK/shipped"; then
+		echo gone
+	elif [ "$(cksum < "$TREE/.claude/$1" | awk '{ print $1 " " $2 }')" != "$(sum_of "$1")" ]; then
+		echo changed
+	else
+		echo same
+	fi
+}
+
+note_for() {
+	case "$(upstream_state "$1")" in
+	gone) printf '  (Baozi no longer ships it, so it becomes the project'"'"'s own)' ;;
+	changed) printf '  (Baozi changed it too, so the kept copy lacks that change)' ;;
+	esac
 }
 
 in_record() {
@@ -136,7 +168,7 @@ printf '%s\n' "$SHIPPED" > "$WORK/shipped"
 EDITED=$(edited)
 printf '%s\n' "$EDITED" > "$WORK/edited"
 
-if [ "$MODE" = check ]; then
+classify() {
 	new='' changed='' removed=''
 	for f in $SHIPPED; do
 		if [ ! -e "$DEST/$f" ] && [ ! -L "$DEST/$f" ]; then
@@ -150,23 +182,127 @@ if [ "$MODE" = check ]; then
 	done
 	if [ -f "$RECORD" ]; then
 		while IFS= read -r f; do
-			case "$f" in VERSION|.baoos-files|.baoos-sums) continue ;; esac
+			case "$f" in VERSION|.baozi-files|.baozi-sums|.baozi-commit|.baoos-files|.baoos-sums) continue ;; esac
 			grep -qxF -- "$f" "$WORK/shipped" && continue
+			grep -qxF -- "$f" "$WORK/edited" && continue
 			[ -e "$DEST/$f" ] && removed="$removed$f
 "
 		done < "$RECORD"
 	fi
+	return 0
+}
+
+INSTALLED_COMMIT=''
+[ ! -f "$DEST/.baozi-commit" ] || INSTALLED_COMMIT=$(cat "$DEST/.baozi-commit")
+
+if [ "$MODE" = diff ]; then
+	classify
+	echo "Commits since the installed one:"
+	if [ -z "$INSTALLED_COMMIT" ]; then
+		echo "  No installed commit is recorded, so the commits are unknown. Judge from the diff below."
+	elif [ -z "$SRC_COMMIT" ]; then
+		echo "  $SRC is not a git checkout, so the commits are unknown. Judge from the diff below."
+	elif ! git -C "$SRC" cat-file -e "$INSTALLED_COMMIT^{commit}" 2>/dev/null; then
+		echo "  The installed commit $INSTALLED_COMMIT is not in $SRC. Judge from the diff below."
+	else
+		log=$(git -C "$SRC" log --format='%h %s' "$INSTALLED_COMMIT..$SRC_COMMIT" -- .claude install install.sh VERSION)
+		if [ -n "$log" ]; then
+			printf '%s\n' "$log" | sed 's/^/  /'
+		else
+			echo "  None."
+		fi
+	fi
+	for f in $changed; do
+		echo
+		diff -u -L "installed/$f" -L "source/$f" "$DEST/$f" "$TREE/.claude/$f" || true
+	done
+	for f in $new; do
+		echo
+		diff -u -L /dev/null -L "source/$f" /dev/null "$TREE/.claude/$f" || true
+	done
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		case "$(upstream_state "$f")" in
+		changed)
+			echo
+			echo "Kept, and Baozi changed it too: $f"
+			diff -u -L "kept/$f" -L "source/$f" "$DEST/$f" "$TREE/.claude/$f" || true
+			;;
+		gone)
+			echo
+			echo "Kept, and Baozi no longer ships it: $f"
+			;;
+		esac
+	done < "$WORK/edited"
+	for f in $removed; do
+		echo
+		echo "Removed: $f"
+	done
+	exit 0
+fi
+
+if [ "$MODE" = impact ]; then
+	classify
+	cd "$PROJECT"
+	set --
+	[ ! -f CLAUDE.md ] || set -- CLAUDE.md
+	if [ -d knowledge-base ]; then
+		while IFS= read -r f; do
+			set -- "$@" "$f"
+		done <<EOF
+$(find knowledge-base -path knowledge-base/tasks -prune -o -type f -print)
+EOF
+	fi
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		rel=${f#.claude/}
+		grep -qxF -- "$rel" "$WORK/shipped" && continue
+		{ [ -f "$RECORD" ] && grep -qxF -- "$rel" "$RECORD"; } && continue
+		case "$rel" in VERSION|.baozi-*|.baoos-*) continue ;; esac
+		set -- "$@" "$f"
+	done <<EOF
+$(find .claude -type f)
+EOF
+	found=0
+	for f in $changed $removed; do
+		terms=.claude/$f
+		case "$f" in
+		commands/*.md) n=${f#commands/}; terms="$terms /${n%.md}" ;;
+		skills/*/SKILL.md) n=${f#skills/}; terms="$terms /${n%/SKILL.md}" ;;
+		agents/*.md) n=${f#agents/}; terms="$terms ${n%.md}" ;;
+		esac
+		hits=''
+		if [ $# -gt 0 ]; then
+			for t in $terms; do
+				hits="$hits$(grep -nHF -e "$t" -- "$@" 2>/dev/null || true)
+"
+			done
+		fi
+		hits=$(printf '%s' "$hits" | grep . | LC_ALL=C sort -u || true)
+		[ -n "$hits" ] || continue
+		found=1
+		if grep -qxF -- "$f" "$WORK/shipped"; then echo "~ $f"; else echo "- $f"; fi
+		printf '%s\n' "$hits" | sed 's/^/    /'
+	done
+	[ "$found" -eq 1 ] || echo "No file of the project's own names a changed or removed file."
+	exit 0
+fi
+
+if [ "$MODE" = check ]; then
+	classify
 	count() { printf '%s' "$1" | grep -c . || true; }
 
 	echo "Installed: $(cat "$DEST/VERSION")"
 	echo "Source:    $(cat "$TREE/VERSION") · $SRC$git_info"
 	if [ -f "$RECORD" ] && [ ! -f "$SUMS" ]; then
 		echo "No checksums: the last install recorded none, so a file edited here"
-		echo "           cannot be told from one baoOS changed. Any ~ line may be either."
+		echo "           cannot be told from one Baozi changed. Any ~ line may be either."
 	fi
 	if [ -n "$EDITED" ]; then
-		echo "Edited here: $(count "$EDITED") file(s) baoOS ships. An upgrade stops until each edit moves out."
-		printf '%s\n' "$EDITED" | sed 's/^/  ! /'
+		echo "Edited here: $(count "$EDITED") file(s) Baozi ships. An upgrade keeps each edit."
+		while IFS= read -r f; do
+			printf '  ! %s%s\n' "$f" "$(note_for "$f")"
+		done < "$WORK/edited"
 	fi
 
 	if [ "$(cat "$DEST/VERSION")" = "$(cat "$TREE/VERSION")" ] \
@@ -184,15 +320,15 @@ fi
 # Before the install record existed, only install.sh can tell the project's
 # own files apart, so it decides, and refuses where it must.
 if [ ! -f "$RECORD" ]; then
-	BAOOS_UPGRADE=1
-	export BAOOS_UPGRADE
+	BAOZI_UPGRADE=1 BAOZI_COMMIT=$SRC_COMMIT
+	export BAOZI_UPGRADE BAOZI_COMMIT
 	exec sh "$TREE/install.sh" "$PROJECT"
 fi
 
 if [ ! -f "$SUMS" ] && [ "$UNVERIFIED" -eq 0 ]; then
 	echo "✗ Refused: the last install recorded no checksums." >&2
 	echo >&2
-	echo "Without them, a file edited here cannot be told from one baoOS changed," >&2
+	echo "Without them, a file edited here cannot be told from one Baozi changed," >&2
 	echo "and the upgrade would overwrite the edit. Run --check, make sure no ~ line" >&2
 	echo "is an edit of your own, then retry with:" >&2
 	echo "  sh .claude/scripts/upgrade.sh . --unverified" >&2
@@ -202,24 +338,10 @@ if [ ! -f "$SUMS" ] && [ "$UNVERIFIED" -eq 0 ]; then
 	exit 1
 fi
 
-if [ -n "$EDITED" ]; then
-	echo "✗ Refused: the project edited files baoOS ships, and an upgrade replaces them." >&2
-	echo >&2
-	printf '%s\n' "$EDITED" | sed 's|^|  .claude/|' >&2
-	echo >&2
-	echo "Move each edit where an upgrade keeps it, then undo it in the file:" >&2
-	echo "  a project fact or rule      knowledge-base/" >&2
-	echo "  a permission or hook        .claude/settings.local.json" >&2
-	echo "  a command, skill, or agent  a new file of the project's own beside it" >&2
-	echo "A change baoOS itself needs is feedback for its maintainer, through /b-help." >&2
-	echo "Nothing was changed." >&2
-	exit 1
-fi
-
 OWN=$(own)
 clash=$(printf '%s\n' "$OWN" | grep -xF -f "$WORK/shipped" || true)
 if [ -n "$clash" ]; then
-	echo "✗ Refused: baoOS now ships a file where the project keeps its own." >&2
+	echo "✗ Refused: Baozi now ships a file where the project keeps its own." >&2
 	echo >&2
 	printf '%s\n' "$clash" | sed 's|^|  .claude/|' >&2
 	echo >&2
@@ -235,18 +357,54 @@ printf '%s\n' "$OWN" | while IFS= read -r f; do
 	cp -P "$DEST/$f" "$KEEP/$f"
 done
 
+EDITKEEP="$WORK/editkeep"
+: > "$WORK/kept-note"
+: > "$WORK/kept-base"
+while IFS= read -r f; do
+	[ -n "$f" ] || continue
+	mkdir -p "$EDITKEEP/$(dirname -- "$f")"
+	cp -Pp "$DEST/$f" "$EDITKEEP/$f"
+	state=$(upstream_state "$f")
+	printf '%s\t%s\n' "$f" "$state" >> "$WORK/kept-note"
+	[ "$state" = gone ] || printf '%s %s\n' "$(sum_of "$f")" "$f" >> "$WORK/kept-base"
+done < "$WORK/edited"
+
 # install.sh replaces this script while it runs. The shell keeps reading the
 # file it opened, which the replacement only unlinks.
 rc=0
-BAOOS_UPGRADE=1 sh "$TREE/install.sh" "$PROJECT" --yes || rc=$?
+BAOZI_UPGRADE=1 BAOZI_COMMIT=$SRC_COMMIT sh "$TREE/install.sh" "$PROJECT" --yes || rc=$?
 
 printf '%s\n' "$OWN" | while IFS= read -r f; do
 	[ -n "$f" ] || continue
 	mkdir -p "$DEST/$(dirname -- "$f")"
 	cp -P "$KEEP/$f" "$DEST/$f"
 done
+while IFS= read -r f; do
+	[ -n "$f" ] || continue
+	mkdir -p "$DEST/$(dirname -- "$f")"
+	cp -Pp "$EDITKEEP/$f" "$DEST/$f"
+done < "$WORK/edited"
+if [ -s "$WORK/kept-base" ] && [ -f "$SUMS" ]; then
+	awk -v keep="$WORK/kept-base" '
+		function name(l,   n) { n = l; sub(/^[0-9]+ [0-9]+ /, "", n); return n }
+		BEGIN { while ((getline l < keep) > 0) base[name(l)] = l }
+		{ n = name($0); print (n in base) ? base[n] : $0 }
+	' "$SUMS" > "$SUMS.tmp" && mv "$SUMS.tmp" "$SUMS"
+fi
 if [ -n "$OWN" ]; then
 	echo "✓ kept the project's own files:"
 	printf '%s\n' "$OWN" | sed 's|^|  .claude/|'
+fi
+if [ -s "$WORK/kept-note" ]; then
+	echo "✓ kept the project's edits to files Baozi ships:"
+	while IFS="$(printf '\t')" read -r f state; do
+		case "$state" in
+		changed) echo "  .claude/$f  (Baozi changed this file too, so the kept copy lacks that change)" ;;
+		gone) echo "  .claude/$f  (Baozi no longer ships this file, so it is now the project's own)" ;;
+		*) echo "  .claude/$f" ;;
+		esac
+	done < "$WORK/kept-note"
+	echo "  Carry an edit back to Baozi with the diff against the copy it started from:"
+	echo "    sh .claude/scripts/edited-diff.sh ."
 fi
 exit "$rc"

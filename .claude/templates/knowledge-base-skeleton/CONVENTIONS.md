@@ -76,7 +76,7 @@ Source: ____
 ## Which WCAG level the UI must meet, and what checks it
 <!-- Only if the project has a user interface. Otherwise write `None.` here.
      Name a version and a level, such as 2.2 AA. A word like "accessible"
-     gives /b-review nothing to block on. Then name the check that runs it,
+     gives /baozi-review nothing to block on. Then name the check that runs it,
      whether a linter rule, an axe run in CI, or a manual pass before a
      release. A level that nothing checks lets a failing change land.
      Example: WCAG 2.2 AA; `eslint-plugin-jsx-a11y` in CI, a manual
@@ -92,12 +92,19 @@ Module boundary check: ____
 
 ## Review triggers
 <!-- kb:optional -->
-<!-- Optional. /b-review picks its review domains from the changed paths and
+<!-- Optional. /baozi-review picks its review domains from the changed paths and
      lines. Each domain has built-in triggers, listed in the registry of review
      domains, and they know common folder names, not every stack. Add a row
      when this project keeps a kind of code where no built-in trigger looks.
      A row adds to the built-ins and never removes one. An empty table means
      the built-ins alone, and this section may stay empty.
+     /baozi-knowledge looks in the code for these facts and proposes one row for
+     each that no built-in trigger already matches:
+       the folder migrations live in                          -> data
+       UI template extensions, UI code outside /components/   -> accessibility
+       how the code calls an HTTP client and the ORM          -> performance
+       how a route or handler is declared                     -> security, api
+       where scripts live when they have no .sh extension     -> scripts
      Domain: data, api, security, performance, scripts, accessibility, or
      agent-config. A row naming anything else is ignored.
      Paths: parts of a path, separated by spaces. A changed path that contains

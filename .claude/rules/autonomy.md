@@ -1,28 +1,21 @@
 # Autonomy rule
 
-Created: 2026-10-19 · Updated: 2026-11-05
+Created: 2026-10-19 · Updated: 2026-11-06
 
-Every question a command asks has a class. The class decides whether to ask.
+Before asking the user anything, name the question's class. The class decides whether to ask.
 
 | Class | Examples | Behavior |
 | --- | --- | --- |
-| Observable fact | Base branch when git can name it, whether a test fails on the base commit | Run the command that answers it. Do not ask |
-| Reversible execution | Slug, which pattern to mirror, one more fix attempt inside the round limit | Decide, log it, report it |
-| Human decision | Requirement, plan, a fact for `knowledge-base/` | Stop and ask, as the command says |
+| Observable fact | Base branch when git can name it, whether a test fails on the base commit | Run the command that answers it and report the answer. Do not ask |
+| Reversible execution | Slug, which pattern to mirror, one more fix attempt inside the round limit | Decide alone, log it, and name it in the report |
+| Human decision | Requirement, plan, a fact for `knowledge-base/` | Stop and ask, as the command says, in the format below |
 | Irreversible or outward | Push, merge, opening an MR, writing to Plane | The `permissions` rules in `settings.local.json` decide. This rule adds no stop |
 
-At the trusted level, a trivial or small plan is reversible execution, and `/b-task` says how. At the continuous level, a requirement and a plan of a task that an approved map links are reversible execution too, and `bao-assistant` says how.
-
-## Steps
-
-1. Before a question, name its class.
-2. Answer an observable fact by running the command, and report the answer.
-3. Take a reversible execution decision alone. Log it in `progress.md` under **Decisions made without asking** when the task has one, and name it in the report.
-4. Ask a human decision the way the command says, in the format below.
+Log a reversible decision under **Decisions made without asking** in `progress.md` when the task has one, adding the section to an older `progress.md` that lacks it. The autonomy level can turn a plan into reversible execution. `/baozi-task` and `baozi-assistant` say when.
 
 ## Question format
 
-Every question to the user, from any command, skill, or free chat, uses this shape. Write the title, the body, and the recommended answer in the language of the chat.
+Every question to the user, from a command, a skill, or free chat, uses this shape. Write it in the language of the chat.
 
 ```markdown
 ❓ **Q1** - **<question title>**: <question body, which may run to several paragraphs and list choices>
@@ -36,12 +29,13 @@ Every question to the user, from any command, skill, or free chat, uses this sha
 ➡️ <recommended answer>
 ```
 
-- Ask every currently answerable question in one message. Number them `Q1`, `Q2` and keep counting across rounds, so a reply such as `Q3: no, use X` names one question.
-- Put the recommended answer on its own `➡️` line, worded so `yes` accepts it. A command that asks for a "guess" or a "best guess" means this line. Add no label such as `Đoán:` or `Guess:`.
-- Separate two questions with a `---` line. A single question has no separator.
-- A command that fixes its own question wording or count keeps that wording and count. This section sets only the shape.
+- Ask every question you can already ask in one message. Number them `Q1`, `Q2` and keep counting across rounds, so a reply such as `Q3: no, use X` names one question.
+- Put the recommended answer on its own `➡️` line, worded so `yes` accepts it. A command's "guess" or "best guess" is this line. Add no label such as `Đoán:` or `Guess:`.
+- A bare `yes` accepts the ➡️ line of every question in that message. A reply that names a question, such as `Q7: no`, changes only that question, and the others keep their ➡️ line. Never answer one question of a message and leave the rest open after a bare `yes`.
+- Separate two questions with a `---` line.
+- A command that fixes its own question wording or count keeps it. This section sets only the shape.
 
 ## Related
 
 - [The task interview rules](../references/task-interview.md)
-- [The task command](../commands/b-task.md)
+- [The task command](../commands/baozi-task.md)

@@ -6,7 +6,7 @@ set -eu
 # Read before any exit: Claude Code reports an unread stdin as a hook error.
 INPUT=$(cat)
 
-case ",${BAOOS_DISABLED_HOOKS:-}," in *,kb-freshness,*) exit 0 ;; esac
+case ",$(sh "$(dirname -- "$0")/disabled-list.sh" hook "${1:-.}" 2>/dev/null)," in *,kb-freshness,*) exit 0 ;; esac
 
 [ $# -eq 1 ] || exit 0
 PROJECT=$(CDPATH= cd -- "$1" 2>/dev/null && pwd) || exit 0
@@ -36,6 +36,7 @@ trap 'rm -f "$STALE"' EXIT INT TERM
 
 find "$KB" -type f -name '*.md' | while IFS= read -r ref; do
 	[ "$ref" = "$EDITED" ] && continue
+	[ "$ref" = "$KB/README.md" ] && continue
 	# Anchored at the root: an API group or module may itself be named "tasks".
 	case "$ref" in "$KB"/tasks/*) continue ;; esac
 	grep -q -F "$REL" "$ref" 2>/dev/null || continue

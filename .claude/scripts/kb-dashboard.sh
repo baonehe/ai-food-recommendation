@@ -20,8 +20,8 @@ section() {
 
 {
 	printf '# Knowledge Base\n\n'
-	printf 'Built with baoOS %s.\n\n' "$VERSION"
-	printf 'Fill top to bottom. `/b-task`, `/b-plan` and `/b-implement` stay blocked\n'
+	printf 'Built with Baozi %s.\n\n' "$VERSION"
+	printf 'Fill top to bottom. `/baozi-task`, `/baozi-plan` and `/baozi-implement` stay blocked\n'
 	printf 'until every item under **Required** is ticked.\n\n'
 	printf '`[-]` marks a section this project does not have.\n'
 
@@ -35,9 +35,9 @@ section() {
 	printf -- '- Client documentation is linked, never copied.\n'
 	printf -- '- `tasks/` is a work log. Never cite it as knowledge.\n'
 	printf -- '- Pages outside **Required** are created the first time\n'
-	printf '  `/b-knowledge <section>` opens them. No database, no HTTP API, no\n'
+	printf '  `/baozi-knowledge <section>` opens them. No database, no HTTP API, no\n'
 	printf '  Docker? Mark that section not applicable there instead.\n'
-	printf -- '- Update through `/b-knowledge <section>`, not by hand, so this\n'
+	printf -- '- Update through `/baozi-knowledge <section>`, not by hand, so this\n'
 	printf '  dashboard stays accurate.\n'
 } > "$KB/README.md"
 

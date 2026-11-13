@@ -1,6 +1,6 @@
 # perf
 
-Created: 2026-10-18 · Updated: 2026-10-31
+Created: 2026-10-18 · Updated: 2026-11-06
 
 The playbook for a measured slowness, judged by one command run before and after the change.
 
@@ -10,26 +10,25 @@ A slowness someone measured, or can measure, in one path. Not when nobody can me
 
 ## Chain
 
-The full chain: `/b-task`, `/b-plan`, `/b-implement`, `/b-test`, `/b-review`, `/b-ship`, and `/b-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
 
 ## Steps
 
-### In `/b-plan`
+### In `/baozi-plan`
 
 Name the measurement command and the number it must reach, under **Measurement** in `plan.md`.
 
-### In `/b-implement`
+### In `/baozi-implement`
 
 Change one thing per attempt, and measure after each. Revert an attempt that moved nothing, and record it under Tried and failed in `progress.md`.
 
-### In `/b-test`
+### In `/baozi-test`
 
 Run the plan's measurement command on the base commit and on the branch, and record both numbers.
 
-1. Take the base commit from `sh .claude/scripts/base-ref.sh . <task-name>`. If it exits 3, show its message, ask the user which branch this work started from, run `sh .claude/scripts/base-ref.sh --set . <branch>` with the answer, say that `git config --worktree --unset baoos.base` undoes it, and run the command again.
-2. Check the base out with `sh .claude/scripts/base-worktree.sh add . <task-name> <base-commit>`, which prints the directory, and run the command from **Measurement** in `plan.md` there. If an earlier run left a copy, `add` exits 1, so run `sh .claude/scripts/base-worktree.sh remove . <task-name>` first. When the command has run, run `remove` again.
-3. Run the same command on the branch.
-4. Write both readings under **Measurement** in `test-report.md`, as ``Before `<number>` from `<command>` `` and ``After `<number>` from `<command>` ``.
+1. Run the command from **Measurement** in `plan.md` in the `base-worktree.sh` checkout that step 6 of `/baozi-test` makes.
+2. Run the same command on the branch.
+3. Write both readings under **Measurement** in `test-report.md`, as ``Before `<number>` from `<command>` `` and ``After `<number>` from `<command>` ``.
 
 ## Evidence
 
@@ -49,5 +48,5 @@ The command, the before and after numbers, and the change that moved them.
 
 ## Related
 
-- [The test command](../commands/b-test.md)
+- [The test command](../skills/baozi-test/SKILL.md)
 - [The test gate](../scripts/test-gate.sh)

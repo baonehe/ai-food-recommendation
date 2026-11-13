@@ -2,8 +2,8 @@
 set -eu
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-TPL="$CLAUDE_DIR/skills/bao-assistant/feedback-template.md"
-CATALOG="$CLAUDE_DIR/skills/bao-case-audit/catalog.md"
+TPL="$CLAUDE_DIR/skills/baozi-assistant/feedback-template.md"
+CATALOG="$CLAUDE_DIR/skills/baozi-audit/catalog.md"
 CONF_TPL="$CLAUDE_DIR/templates/developer/feedback.yml"
 NAME_MAX=120
 
@@ -56,7 +56,7 @@ if [ "$fields" -eq 0 ]; then
 	}
 	SITUATION=$(field Situation)
 	TRIED=$(field Tried)
-	DID=$(field "baoOS did")
+	DID=$(field "Baozi did")
 	FRICTION=$(field Friction)
 	SEVERITY=$(field Severity)
 	PROPOSED=$(field "Proposed change")
@@ -94,7 +94,7 @@ for v in TRIED DID PROPOSED; do
 	eval "[ -n \"\$$v\" ] || $v='none given'"
 done
 
-HOME_DIR=${BAOOS_HOME:-${HOME:-}/.baoos}
+HOME_DIR=$(sh "$CLAUDE_DIR/scripts/growth-home.sh" --path) || exit 1
 canon() {
 	_p=$1 _rest=""
 	while [ ! -d "$_p" ]; do
@@ -103,13 +103,11 @@ canon() {
 	done
 	printf '%s%s\n' "$(CDPATH= cd -P -- "$_p" && pwd)" "$_rest"
 }
-if [ -n "${BAOOS_HOME:-}${HOME:-}" ]; then
-	target=$(canon "$HOME_DIR")
-	case "$target/" in
-	"$PROJECT_DIR/"*) refuse "\$BAOOS_HOME resolves inside the project: $target. Feedback settings belong outside every project." ;;
-	"$CLAUDE_DIR/"*)  refuse "\$BAOOS_HOME resolves inside .claude/: $target. Every upgrade replaces it." ;;
-	esac
-fi
+target=$(canon "$HOME_DIR")
+case "$target/" in
+"$PROJECT_DIR/"*) refuse "\$BAOZI_HOME resolves inside the project: $target. Feedback settings belong outside every project." ;;
+"$CLAUDE_DIR/"*)  refuse "\$BAOZI_HOME resolves inside .claude/: $target. Every upgrade replaces it." ;;
+esac
 
 DEV_HOME=$(sh "$CLAUDE_DIR/scripts/growth-home.sh") || exit 1
 CONF="$DEV_HOME/feedback.yml"
@@ -177,6 +175,6 @@ printf 'plane_project=%s\n' "$PLANE_PROJECT"
 printf 'state=%s\n' "$STATE"
 printf 'name=%s: %s\n' "$NAME" "$ITEM_NAME"
 printf 'priority=%s\n' "$PRIORITY"
-printf 'external_source=baoos-feedback\n'
+printf 'external_source=baozi-feedback\n'
 printf 'external_id=%s/%s/%s\n' "$NAME" "$DATE" "$SUM"
 printf 'description_html=%s\n' "$HTML"

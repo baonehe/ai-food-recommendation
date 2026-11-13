@@ -5,6 +5,7 @@ set -f
 usage() {
 	echo "usage: fleet-scope-check.sh <project-dir> <role> <task-name>" >&2
 	echo "       fleet-scope-check.sh snapshot <project-dir> <task-name>" >&2
+	echo "  A writes glob may hold {pages}, which becomes the dir pages-config.sh prints" >&2
 	exit 2
 }
 
@@ -54,21 +55,33 @@ if ! GITDIR=$(git -C "$PROJECT" rev-parse --absolute-git-dir 2>/dev/null); then
 	echo "✗ cannot read git status in $PROJECT. Scope cannot be checked" >&2
 	exit 2
 fi
-SNAP="$GITDIR/baoos/scope-snapshot-$TASK"
+NEW_SNAP="$GITDIR/baozi/scope-snapshot-$TASK" OLD_SNAP="$GITDIR/baoos/scope-snapshot-$TASK"
+SNAP=$NEW_SNAP
+[ -f "$NEW_SNAP" ] || SNAP=$OLD_SNAP
 
 TMPD=$(mktemp -d)
 trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
 
 if [ "$MODE" = snapshot ]; then
 	state_of "$PROJECT" > "$TMPD/now"
-	mkdir -p "$GITDIR/baoos"
-	cp "$TMPD/now" "$SNAP.tmp"
-	mv "$SNAP.tmp" "$SNAP"
+	mkdir -p "$GITDIR/baozi"
+	cp "$TMPD/now" "$NEW_SNAP.tmp"
+	mv "$NEW_SNAP.tmp" "$NEW_SNAP"
 	echo "✓ scope snapshot recorded for $TASK ($(wc -l < "$TMPD/now" | tr -d ' ') paths)"
 	exit 0
 fi
 
 writes=$(sh "$SCRIPTS/fleet-agent.sh" "$PROJECT" "$ROLE" writes)
+case "$writes" in
+*'{pages}'*)
+	if ! pages=$(sh "$SCRIPTS/pages-config.sh" "$PROJECT" dir); then
+		echo "✗ cannot read the pages dir for $ROLE's writes: line" >&2
+		exit 2
+	fi
+	pages=$(printf '%s' "$pages" | sed 's/[&|\\]/\\&/g')
+	writes=$(printf '%s\n' "$writes" | sed "s|{pages}|$pages|g")
+	;;
+esac
 
 if [ ! -f "$SNAP" ]; then
 	echo "⚠ no scope snapshot for $TASK in $PROJECT, so every changed path is checked. Run 'sh .claude/scripts/fleet-scope-check.sh snapshot $PROJECT $TASK' before the step" >&2
@@ -86,7 +99,8 @@ else
 		{ seen[$1] = 1; if (!($1 in before) || before[$1] != $2) print $1 }
 		END { for (p in before) if (!(p in seen)) print p }
 	' "$SNAP" "$TMPD/now" | sort -u > "$TMPD/changed"
-	grep -v -x -e 'knowledge-base/README.md' -e 'knowledge-base/tasks/README.md' "$TMPD/changed" > "$TMPD/judged" || true
+	grep -v -x -F -e 'knowledge-base/README.md' -e 'knowledge-base/tasks/README.md' \
+		-e "knowledge-base/tasks/$TASK/flow.md" -e "knowledge-base/tasks/$TASK/steps.yml" "$TMPD/changed" > "$TMPD/judged" || true
 	mv "$TMPD/judged" "$TMPD/changed"
 
 	if [ "$writes" = "plan-scope" ]; then

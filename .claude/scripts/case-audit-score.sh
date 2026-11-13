@@ -12,7 +12,7 @@ fi
 [ -f "$1" ] || { echo "✗ no such record: $1" >&2; exit 2; }
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-CATALOG="$CLAUDE_DIR/skills/bao-case-audit/catalog.md"
+CATALOG="$CLAUDE_DIR/skills/baozi-audit/catalog.md"
 [ -f "$CATALOG" ] || { echo "✗ no catalog at $CATALOG" >&2; exit 2; }
 
 # A grade with empty evidence counts as 0, because a grade without evidence is no

@@ -1,156 +1,107 @@
 commands:
-  - name: b-onboard
+  - name: baozi-onboard
     produces: knowledge-base/
     phase: setup
-  - name: b-knowledge
+  - name: baozi-knowledge
     produces: (varies, every unfilled required kb file, or one section)
     phase: setup
-  - name: b-task
+  - name: baozi-task
     produces: requirement.md
     phase: task
-    sp: brainstorming
-  - name: b-plan
+    sp: .claude/references/brainstorming/brainstorming.md
+  - name: baozi-plan
     produces: plan.md
     phase: task
-    sp: writing-plans
-  - name: b-implement
+    sp: .claude/skills/baozi-plan/writing-plans.md
+  - name: baozi-implement
     produces: progress.md
     phase: task
     sp: test-driven-development
-  - name: b-test
+  - name: baozi-test
     produces: test-report.md
     phase: task
-  - name: b-review
+  - name: baozi-review
     produces: review.md
     phase: task
-    sp: requesting-code-review
-  - name: b-ship
+  - name: baozi-ship
     produces: summary.md
     phase: task
     sp: verification-before-completion
-  - name: b-learn
+  - name: baozi-learn
     produces: lesson-learned.md
     phase: task
 
   # Outside the artifact chain. User-invoked routes may name one as a next step.
-  - name: b-guardrails
+  - name: baozi-guardrails
     produces: committed hook and module-boundary configuration, plus the Module boundary check in CONVENTIONS.md
     chain: false
     why: Configures project-wide checks after the stack, commands, and architecture are known; no task state depends on it
-  - name: b-loop
-    produces: knowledge-base/loops/<slug>.md
+  - name: baozi-ask
+    produces: knowledge-base/loops/<slug>.md for loop, questionnaire.md in the named task folder for questionnaire, none for grill, wait-what, and why
     chain: false
-    why: Specifies one user-named recurring workflow without creating or changing a task
-  - name: b-tickets
+    why: Interviews, re-explains, packages questions, reads history, or specifies one loop the user asks for, and changes no task state
+  - name: baozi-tickets
     produces: approved child requirement.md and plan.md files, plus optional Plane work items
     chain: false
     why: Splits a Draft plan the user chooses to break up, then returns the approved children to the existing task chain
-  - name: b-map
+  - name: baozi-map
     produces: knowledge-base/maps/<slug>.md and investigation or prototype tasks
     chain: false
     why: Tracks a multi-session goal locally and opens approved tasks for its unknown decisions
-  - name: b-grill
-    produces: none
-    chain: false
-    why: Interviews the user on demand and writes no task or file
-  - name: b-questionnaire
-    produces: questionnaire.md in the named task folder
-    chain: false
-    why: Packages unresolved questions for an outside person without changing the task state
-  - name: b-wait-what
-    produces: none
-    chain: false
-    why: Re-explains the previous reply and changes no state
-  - name: b-growth
-    produces: none
-    chain: false
-    why: Produces no artifact and changes no state, so nothing can name it as a next step
-  - name: b-why
-    produces: none
-    chain: false
-    why: Reads history and changes no state, so nothing can name it as a next step
-  - name: b-parallel
+  - name: baozi-parallel
     produces: .parallel/sessions.json (subagent/orca modes only)
     chain: false
     why: Runs tasks that already passed the gates above; it weakens none of them
-  - name: b-publish
+  - name: baozi-publish
     produces: a pushed branch and one MR
     chain: false
-    why: Follows /b-ship only for a user who authorized publication; /b-ship itself never pushes
-  - name: b-plane-sync-task
-    produces: a Plane work item and its comments (outside the repo)
+    why: Follows /baozi-ship only for a user who authorized publication; /baozi-ship itself never pushes
+  - name: baozi-plane
+    produces: Plane tickets, child issues, links, work item comments, and task folders started from Plane bugs or GitHub and GitLab issues (outside the repo, except the task folders)
     chain: false
-    why: Copies a task's artifacts one way into Plane for a project that uses it; no task state depends on the copy
-  - name: b-backlog
-    produces: draft task requirements and Plane work items
-    chain: false
-    why: Imports open source issues by their URL and syncs new tasks through b-plane-sync-task; clarification and planning stay with the user
-  - name: b-implement-plan
+    why: Creates and links Plane work items, gives each issue a task, and copies task files to Plane on request; no task state depends on Plane, and clear deletes a ticket only when the user asks
+  - name: baozi-implement-plan
     produces: none (ticks the plan file's own checkboxes)
     chain: false
     why: Executes a freestanding docs/plans/*.md file, not a knowledge-base task. Nothing about it belongs in the per-task chain above
-  - name: b-implement-debug
+  - name: baozi-implement-debug
     produces: none (fixes the plan, the code, or the test, never all three)
     chain: false
     sp: systematic-debugging
-    resumes: b-test
+    resumes: baozi-test
     why: Only runs when task-list.sh reports a failed test-report.md; every other task skips it entirely
-  - name: b-implement-review-fix
+  - name: baozi-implement-review-fix
     produces: none (ticks review.md's own 🔴 checkboxes)
     chain: false
-    sp: receiving-code-review
-    resumes: b-review
+    sp: .claude/skills/baozi-implement-review-fix/receiving-code-review.md
+    resumes: baozi-review
     why: Only runs when task-list.sh reports open 🔴 findings; every other task skips it entirely
-  - name: b-pause
-    produces: resume.md in the task folder
+  - name: baozi-pause
+    produces: resume.md in the task folder; resume deletes it, then runs the command the note names
     chain: false
-    why: Writes a note that only changes the task's next step to /b-resume; the task keeps the state its files say, and it runs only when the user asks
-  - name: b-resume
-    produces: none (deletes resume.md, then runs the command the note names)
-    chain: false
-    why: Only runs when task-list.sh reports /b-resume for a paused task; the command it hands over to produces that step's artifact
-  - name: b-hotfix
+    why: Writes a note that only changes the task's next step to /baozi-pause resume, and runs only when the user asks; the task keeps the state its files say, and the command resume hands over to produces that step's artifact
+  - name: baozi-hotfix
     produces: requirement.md and plan.md (Kind hotfix)
     chain: false
-    resumes: b-implement
-    why: An urgent bug writes the artifacts of /b-task and /b-plan under one yes, so it replaces both rather than following either; plan-gate.sh holds a hotfix to a test in scope, and every gate from /b-implement on still applies
-  - name: b-intake
-    produces: requirement.md and plan.md, through /b-hotfix or /b-task, with a Source line naming the Plane bug
-    chain: false
-    why: Starts a task from a bug filed in Plane after reproducing it, and writes nothing to Plane; the route it takes holds the yes and every gate, and intake-check.sh stops a second run on the same bug
-  - name: b-quick
+    resumes: baozi-implement
+    why: An urgent bug writes the artifacts of /baozi-task and /baozi-plan under one yes, so it replaces both rather than following either; plan-gate.sh holds a hotfix to a test in scope, and every gate from /baozi-implement on still applies
+  - name: baozi-quick
     produces: summary.md (Kind quick), one commit, and its push
     chain: false
     why: A text, style, or position change runs the quick playbook's seven steps in one command and writes no requirement or plan; quick-gate.sh moves a change into the security, api, or data domain to the full chain
-  - name: b-graphify
-    produces: graphify-out/ (only when the optional graphify tool is installed)
-    chain: false
-    why: Runs an optional external tool on request; no task state depends on its output
-  - name: b-archify
-    produces: .archify/ (only when the optional archify skill is installed)
-    chain: false
-    why: Runs an optional external tool on request; no task state depends on its output
-  - name: b-convert-to-html
-    produces: <name>.html or <folder>-html/ (only when the optional crossnote is installed)
-    chain: false
-    why: Renders existing Markdown on request; no task state depends on its output
-  - name: b-docs
-    produces: one Markdown document at the path the user confirms
-    chain: false
-    why: Writes a document on request; no task state depends on it
-  - name: b-verify
+  - name: baozi-verify
     produces: .claude/skills/verify-<app>/SKILL.md and knowledge-base/features/
     chain: false
-    why: Runs once per project, before any task needs a live check; the skill it writes is what /b-test later drives, and no task state depends on the command
-  - name: b-audit
-    produces: .baoos-audit/run-<date>-<pass>.md
+    why: Runs once per project, before any task needs a live check; the skill it writes is what /baozi-test later drives, and no task state depends on the command
+  - name: baozi-audit
+    produces: .baozi-audit/run-<date>-<pass>.md
     chain: false
-    why: Grades baoOS itself against the bao-case-audit catalog; no task state depends on it
-  - name: b-upgrade
-    produces: none (the checkout path goes to $BAOOS_HOME/source, outside the project)
+    why: Grades Baozi itself against the /baozi-audit case catalog; no task state depends on it
+  - name: baozi-upgrade
+    produces: none (the checkout path goes to $BAOZI_HOME/source, outside the project)
     chain: false
-    why: Replaces .claude/ from the developer's baoOS checkout; no task state depends on it
-  - name: b-help
+    why: Replaces .claude/ from the developer's Baozi checkout; no task state depends on it
+  - name: baozi-help
     produces: none (feedback goes to Plane, outside the project)
     chain: false
     why: Explains and proposes a next step from task-list.sh and kb-status.sh, and never runs a command, so no task state depends on it

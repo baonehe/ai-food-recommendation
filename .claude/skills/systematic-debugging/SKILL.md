@@ -1,6 +1,7 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes. Not for a failing CI check on a pushed PR, which `.claude/references/baozi-fix-ci.md` covers.
+user-invocable: false
 ---
 
 # Systematic debugging
@@ -93,11 +94,11 @@ You MUST complete each phase before proceeding to the next.
    ```bash
    # Layer 1: Workflow
    echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
 
    # Layer 2: Build script
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
 
    # Layer 3: Signing script
    echo "=== Keychain state: ==="
@@ -261,15 +262,6 @@ If you catch yourself thinking:
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
 | "One more fix attempt" (after 2+ failures) | 3+ failures = architectural problem. Question pattern, don't fix again. |
 
-## Quick reference
-
-| Phase | Key Activities | Success Criteria |
-| --- | --- | --- |
-| **1. Root Cause** | Read errors, reproduce, check changes, gather evidence | Understand WHAT and WHY |
-| **2. Pattern** | Find working examples, compare | Identify differences |
-| **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
-| **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
-
 ## When process reveals "no root cause"
 
 If systematic investigation reveals issue is truly environmental, timing-dependent, or external:
@@ -279,15 +271,15 @@ If systematic investigation reveals issue is truly environmental, timing-depende
 3. Implement appropriate handling (retry, timeout, error message)
 4. Add monitoring/logging for future investigation
 
-**But:** 95% of "no root cause" cases are incomplete investigation.
+**But:** most "no root cause" cases are incomplete investigation.
 
 ## Supporting techniques
 
-These techniques are part of systematic debugging and available in this directory:
+In this directory:
 
 - **`root-cause-tracing.md`** traces bugs backward through call stack to find original trigger
 - **`defense-in-depth.md`** adds validation at multiple layers after finding root cause
-- **`condition-based-waiting.md`** replaces arbitrary timeouts with condition polling
+- **`condition-based-waiting.md`** replaces arbitrary timeouts with condition polling, with a full implementation in `condition-based-waiting-example.ts`
 - **`find-polluter.sh`** finds the test that creates an unwanted file or directory. Run it from the project root, as `bash .claude/skills/systematic-debugging/find-polluter.sh <path> <test-pattern>`
 
-Adapted from the `systematic-debugging` skill in obra's superpowers, upstream commit 44c9b2d (MIT License, © 2025 Jesse Vincent).
+Adapted from the `systematic-debugging` skill in obra's superpowers, upstream commit 22f0b46 (MIT License, © 2025 Jesse Vincent).

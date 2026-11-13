@@ -12,7 +12,7 @@ declared=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2")
 count=$(printf '%s' "$declared" | grep -c '' || true)
 
 risky=$(sh "$CLAUDE_DIR/scripts/skill-select.sh" --plan "$PROJECT" "$2" 2>/dev/null |
-	grep -xE 'security|api|data' | tr '\n' ' ' | sed 's/ $//') || risky=''
+	grep -xFf "$CLAUDE_DIR/scripts/risky-domains.txt" | tr '\n' ' ' | sed 's/ $//') || risky=''
 
 if [ "$count" -gt 3 ]; then
 	tier=standard

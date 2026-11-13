@@ -5,7 +5,7 @@ set -eu
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /b-plan cannot run." >&2
+		echo "✗ /baozi-plan cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -18,11 +18,15 @@ REQ="$PROJECT/knowledge-base/tasks/$2/requirement.md"
 PARSE="$CLAUDE_DIR/scripts/doc-parse.awk"
 
 if [ ! -f "$REQ" ]; then
-	echo "✗ /b-plan cannot run." >&2
+	if reason=$(sh "$CLAUDE_DIR/scripts/task-step.sh" "$PROJECT" "$2" requirement 2>/dev/null); then
+		echo "✓ The requirement step is skipped by the user: $reason"
+		exit 0
+	fi
+	echo "✗ /baozi-plan cannot run." >&2
 	echo >&2
 	echo "This task has no requirement.md." >&2
 	echo >&2
-	echo "  → /b-task" >&2
+	echo "  → /baozi-task" >&2
 	exit 1
 fi
 
@@ -38,8 +42,8 @@ filled() {
 		grep -q .
 }
 
-status=$(awk -v part=status -f "$PARSE" "$REQ")
-[ "$status" = "[!SUCCESS] Agreed" ] \
+status=$(sh "$CLAUDE_DIR/scripts/task-step.sh" --status "$PROJECT" "$2" requirement)
+[ "$status" = Agreed ] \
 	|| add "requirement.md status is ${status:-(none)}, not Agreed"
 filled 'Questions asked' \
 	|| add "## Questions asked is empty: list each question asked and its answer"
@@ -48,13 +52,14 @@ filled 'Recorded rules checked' \
 
 [ -z "$problems" ] && exit 0
 
-echo "✗ /b-plan cannot run."
+echo "✗ /baozi-plan cannot run."
 echo
 echo "requirement.md is not ready to plan against:"
 printf '%s' "$problems"
+sh "$CLAUDE_DIR/scripts/task-step.sh" --note "$PROJECT" "$2" requirement
 echo
 echo "Why this is blocked: a plan built on a requirement nobody questioned, or"
 echo "one that conflicts with a recorded rule, answers the wrong request."
 echo
-echo "  → /b-task"
+echo "  → /baozi-task"
 exit 1

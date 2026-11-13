@@ -13,7 +13,7 @@ if [ ! -f "$PLAN" ]; then
 fi
 
 if ! grep -q 'scope:begin' "$PLAN" || ! grep -q 'scope:end' "$PLAN"; then
-	echo "✗ plan.md has no scope markers. Re-run /b-plan" >&2
+	echo "✗ plan.md has no scope markers. Re-run /baozi-plan" >&2
 	exit 2
 fi
 

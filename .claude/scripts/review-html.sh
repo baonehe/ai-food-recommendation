@@ -46,7 +46,7 @@ PROJECT=$(CDPATH= cd -- "$1" 2>/dev/null && pwd) || bad "no such project folder:
 REVIEW="$PROJECT/knowledge-base/tasks/$TASK/review.md"
 
 if [ ! -f "$REVIEW" ]; then
-	echo "review-html.sh: $TASK has no review.md. Run /b-review first." >&2
+	echo "review-html.sh: $TASK has no review.md. Run /baozi-review first." >&2
 	exit 1
 fi
 
@@ -54,7 +54,7 @@ WORK=$(mktemp -d)
 TMPPAGE=""
 trap 'rm -rf "$WORK"; [ -z "$TMPPAGE" ] || rm -f "$TMPPAGE"' EXIT
 
-awk -f "$CLAUDE_DIR/scripts/review-parse.awk" "$REVIEW" > "$WORK/parsed.txt"
+awk -f "$CLAUDE_DIR/scripts/html-comment.awk" -f "$CLAUDE_DIR/scripts/review-parse.awk" "$REVIEW" > "$WORK/parsed.txt"
 
 if grep -q "^BAD$(printf '\t')" "$WORK/parsed.txt"; then
 	echo "review-html.sh: review.md has a finding in the wrong form, so no page was written." >&2
@@ -110,7 +110,7 @@ TMPPAGE=$(mktemp "$OUTDIR/.review-XXXXXX")
 	printf '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
 	printf '<title>Review of %s</title>\n' "$(esc "$TASK")"
 	printf '<style>\n'
-	cat "$CLAUDE_DIR/skills/bao-html-page/assets/page.css"
+	cat "$CLAUDE_DIR/skills/baozi-html-page/assets/page.css"
 	printf '</style>\n</head>\n'
 	awk -f "$CLAUDE_DIR/scripts/review-html.awk" \
 		-v pfile="$WORK/parsed.txt" -v ufile="$WORK/untracked.txt" \

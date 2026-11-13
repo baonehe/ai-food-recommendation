@@ -54,7 +54,7 @@ for map in "$MAPS"/*.md; do
 done
 
 if [ -z "$seen" ]; then
-	echo "no map in knowledge-base/maps/ holds a continuous run approval: run /b-map"
+	echo "no map in knowledge-base/maps/ holds a continuous run approval: run /baozi-map"
 elif [ -z "$linked_map" ]; then
 	echo "no map in knowledge-base/maps/ links the task $TASK"
 else

@@ -1,6 +1,7 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use when implementing any feature or bugfix, before writing implementation code. Not for a throwaway prototype or generated code.
+user-invocable: false
 ---
 
 # Test-driven development (TDD)
@@ -59,28 +60,6 @@ Write code before the test? Delete it. Start over.
 Implement fresh from tests. Period.
 
 ## Red-green-refactor
-
-```dot
-digraph tdd_cycle {
-    rankdir=LR;
-    red [label="RED\nWrite failing test", shape=box, style=filled, fillcolor="#ffcccc"];
-    verify_red [label="Verify fails\ncorrectly", shape=diamond];
-    green [label="GREEN\nMinimal code", shape=box, style=filled, fillcolor="#ccffcc"];
-    verify_green [label="Verify passes\nAll green", shape=diamond];
-    refactor [label="REFACTOR\nClean up", shape=box, style=filled, fillcolor="#ccccff"];
-    next [label="Next", shape=ellipse];
-
-    red -> verify_red;
-    verify_red -> green [label="yes"];
-    verify_red -> red [label="wrong\nfailure"];
-    green -> verify_green;
-    verify_green -> refactor [label="yes"];
-    verify_green -> green [label="no"];
-    refactor -> verify_green [label="stay\ngreen"];
-    verify_green -> next;
-    next -> red;
-}
-```
 
 ### RED: Write failing test
 
@@ -211,6 +190,8 @@ Confirm:
 
 **Other tests fail?** Fix now.
 
+**"Other tests" means the project's whole suite.** A green run of the test you wrote does not show a green suite. Before you call the change done, run the project's own test command, such as bare `pytest`, `npm test`, or `cargo test`, even when the task named one test file. A scope in the task limits what you change. It does not limit what you run. Name every failure that run shows in your report, including one you did not cause, because a red test you saw and left out makes the report false.
+
 ### REFACTOR: Clean up
 
 After green only:
@@ -274,46 +255,6 @@ When writing or changing any test, read [writing-good-tests.md](writing-good-tes
 
 **All of these mean: Delete code. Start over with TDD.**
 
-## Example: bug fix
-
-**Bug:** Empty email accepted
-
-### RED
-
-```typescript
-test('rejects empty email', async () => {
-  const result = await submitForm({ email: '' });
-  expect(result.error).toBe('Email required');
-});
-```
-
-### Verify RED
-
-```bash
-$ npm test
-FAIL: expected 'Email required', got undefined
-```
-
-### GREEN
-
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) {
-    return { error: 'Email required' };
-  }
-  // ...
-}
-```
-
-### Verify GREEN
-
-```bash
-$ npm test
-PASS
-```
-
-**REFACTOR** Extract validation for multiple fields if needed.
-
 ## Verification checklist
 
 Before marking work complete:
@@ -353,4 +294,4 @@ Otherwise → not TDD
 
 No exceptions without your human partner's permission.
 
-Adapted from the `test-driven-development` skill in obra's superpowers, upstream commit 44c9b2d (MIT License, © 2025 Jesse Vincent).
+Adapted from the `test-driven-development` skill in obra's superpowers, upstream commit 22f0b46 (MIT License, © 2025 Jesse Vincent).

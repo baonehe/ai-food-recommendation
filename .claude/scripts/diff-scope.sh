@@ -10,6 +10,9 @@ SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
 cd "$PROJECT"
 
+PAGES=$(sh "$SCRIPTS/pages-config.sh" "$PROJECT" dir 2>/dev/null) || PAGES=''
+PAGES=${PAGES%/}
+
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
 	echo "✗ not a git repository: $PROJECT" >&2
 	exit 1
@@ -46,6 +49,7 @@ esac
 			print path
 		}
 	'
-} | grep -v '^knowledge-base/' | grep -v '^$' | sh "$SCRIPTS/baoos-paths.sh" "$PROJECT" | LC_ALL=C sort -u
+} | grep -v '^knowledge-base/' | grep -v '^$' | sh "$SCRIPTS/baozi-paths.sh" "$PROJECT" |
+	awk -v skip="${PAGES:+$PAGES/review/}" 'skip == "" || index($0, skip) != 1' | LC_ALL=C sort -u
 
 exit "$rc"

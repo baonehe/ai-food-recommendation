@@ -45,9 +45,14 @@ Created: {{DATE}} · Updated: {{DATE}}
 ## The command to check lint, and the one that auto-fixes
 <!-- If there is no auto-fix command, say so. A developer who assumes one
      exists will go looking for it instead of fixing violations by hand.
-     baoOS runs the check command once at the end of every turn that changed
+     Baozi runs the check command once at the end of every turn that changed
      code, and sends Claude back to fix what it reports. Keep it under a
-     minute, or write "none". -->
+     minute, or write "none".
+     Format one file is the formatter for a single file, with {file} unquoted
+     where the path goes, such as `npx prettier --write {file}`. Baozi runs it
+     after each file Claude writes outside .claude/ and knowledge-base/, and
+     stops it after 20 seconds. Write "none" when the project has no formatter. -->
 
     check:
     auto-fix (or "none"):
+    format one file (or "none"):

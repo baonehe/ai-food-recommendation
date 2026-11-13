@@ -14,12 +14,12 @@
 <!-- Name it. A technique with no name cannot be looked up or reused. -->
 
 ## Findings by domain
-<!-- The rows review-counts.sh prints, one per domain the review ran,
-     tab-separated: <domain><TAB><count of 🔴>, false positives left out.
+<!-- Copy the Markdown table review-counts.sh prints, one row per reviewed
+     domain with its count of 🔴, false positives left out. Use no hard tabs.
      A domain with 0 is recorded deliberately. It is evidence the
      domain was reviewed and came back clean. -->
 <!-- growth:begin -->
 <!-- growth:end -->
 
 ## Reusable standard?
-<!-- If yes, the /b-knowledge command that would record it. -->
+<!-- If yes, the /baozi-knowledge command that would record it. -->

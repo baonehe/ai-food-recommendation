@@ -42,6 +42,17 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null || { cat > /dev/null; exit 0; }; if [ -f .claude/scripts/skill-usage-hook.sh ]; then sh .claude/scripts/skill-usage-hook.sh .; else cat > /dev/null; fi",
+            "timeout": 10,
+            "async": true
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -58,7 +69,8 @@
             "type": "command",
             "if": "Write(**/knowledge-base/tasks/**)",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null || { cat > /dev/null; exit 0; }; if [ -f .claude/scripts/task-dashboard-hook.sh ]; then sh .claude/scripts/task-dashboard-hook.sh .; else cat > /dev/null; fi",
-            "timeout": 10
+            "timeout": 10,
+            "async": true
           }
         ]
       },
@@ -75,14 +87,36 @@
             "type": "command",
             "if": "Edit(**/knowledge-base/tasks/**)",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null || { cat > /dev/null; exit 0; }; if [ -f .claude/scripts/task-dashboard-hook.sh ]; then sh .claude/scripts/task-dashboard-hook.sh .; else cat > /dev/null; fi",
-            "timeout": 10
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null || { cat > /dev/null; exit 0; }; if [ -f .claude/scripts/format-hook.sh ]; then sh .claude/scripts/format-hook.sh .; else cat > /dev/null; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null || { cat > /dev/null; exit 0; }; if [ -f .claude/scripts/stop-gate-hook.sh ]; then sh .claude/scripts/stop-gate-hook.sh .; else cat > /dev/null; fi",
+            "timeout": 30
           }
         ]
       }
     ],
     "SubagentStop": [
       {
-        "matcher": "bao-coder",
+        "matcher": "baozi-coder|baozi-debugger",
         "hooks": [
           {
             "type": "command",

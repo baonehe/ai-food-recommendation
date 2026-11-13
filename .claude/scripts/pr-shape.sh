@@ -8,6 +8,8 @@ usage() {
 
 [ $# -eq 2 ] || usage
 
+SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
 default_headings() {
 	printf '%s\n' Issue Solution Danger Deployment "Test Result"
 }
@@ -24,31 +26,7 @@ template_of() {
 }
 
 h2() {
-	awk '
-		{
-			line = $0
-			if (incomment) {
-				if ((i = index(line, "-->")) == 0) next
-				line = substr(line, i + 3)
-				incomment = 0
-			}
-			while ((i = index(line, "<!--")) > 0) {
-				rest = substr(line, i + 4)
-				if ((j = index(rest, "-->")) > 0) {
-					line = substr(line, 1, i - 1) substr(rest, j + 3)
-				} else {
-					line = substr(line, 1, i - 1)
-					incomment = 1
-				}
-			}
-		}
-		line ~ /^(```|~~~)/ { fenced = !fenced; next }
-		!fenced && line ~ /^## / {
-			sub(/^## +/, "", line)
-			sub(/[ \t]+$/, "", line)
-			if (line != "") print line
-		}
-	' "$1"
+	awk -f "$SCRIPTS/fence.awk" -f "$SCRIPTS/html-comment.awk" -f "$SCRIPTS/pr-shape.awk" "$1"
 }
 
 case "$1" in

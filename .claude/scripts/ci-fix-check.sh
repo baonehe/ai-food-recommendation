@@ -6,14 +6,14 @@ set -eu
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 LOG=$1
 PROJECT=${2:-.}
-SKILL="$CLAUDE_DIR/skills/bao-fix-ci/SKILL.md"
+REF="$CLAUDE_DIR/references/baozi-fix-ci.md"
 
-[ -f "$SKILL" ] || { echo "✗ cannot read the classes: $SKILL is missing" >&2; exit 2; }
+[ -f "$REF" ] || { echo "✗ cannot read the classes: $REF is missing" >&2; exit 2; }
 
 if [ ! -f "$LOG" ]; then
 	echo "✗ no CI fix log at $LOG"
 	echo
-	echo "  → record each fixed check as bao-fix-ci step 6 says"
+	echo "  → record each fixed check as baozi-fix-ci step 6 says"
 	exit 1
 fi
 
@@ -36,7 +36,7 @@ cells() {
 	' "$1"
 }
 
-classes=$(cells "$SKILL" Kind | cut -f 1)
+classes=$(cells "$REF" Kind | cut -f 1)
 rows=$(cells "$LOG" Check)
 
 problems=""
@@ -56,7 +56,7 @@ while IFS="$TAB" read -r check class cause commit rest; do
 		continue
 	fi
 	printf '%s\n' "$classes" | grep -qxF -- "$class" \
-		|| add "$check: class \"$class\" is not a Kind in the bao-fix-ci table"
+		|| add "$check: class \"$class\" is not a Kind in the baozi-fix-ci table"
 	if ! git -C "$PROJECT" cat-file -e "$commit^{commit}" 2>/dev/null; then
 		add "$check: commit $commit is not in this repository"
 		continue

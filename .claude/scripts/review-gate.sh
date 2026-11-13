@@ -5,7 +5,7 @@ set -eu
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /b-ship cannot run." >&2
+		echo "✗ /baozi-ship cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -17,20 +17,24 @@ PROJECT=$(CDPATH= cd -- "$1" && pwd)
 REVIEW="$PROJECT/knowledge-base/tasks/$2/review.md"
 
 if [ ! -f "$REVIEW" ]; then
-	echo "✗ /b-ship cannot run." >&2
+	if reason=$(sh "$CLAUDE_DIR/scripts/task-step.sh" "$PROJECT" "$2" review 2>/dev/null); then
+		echo "✓ The review step is skipped by the user: $reason"
+		exit 0
+	fi
+	echo "✗ /baozi-ship cannot run." >&2
 	echo >&2
 	echo "This task has no review.md." >&2
 	echo >&2
 	echo "Why this is blocked: shipping unreviewed work is how a convention" >&2
 	echo "violation reaches the client." >&2
 	echo >&2
-	echo "  → /b-review" >&2
+	echo "  → /baozi-review" >&2
 	exit 1
 fi
 
 # review-parse.awk prints BAD for a finding in the wrong form, so the gate
 # fails closed on it.
-parsed=$(awk -f "$CLAUDE_DIR/scripts/review-parse.awk" "$REVIEW")
+parsed=$(awk -f "$CLAUDE_DIR/scripts/html-comment.awk" -f "$CLAUDE_DIR/scripts/review-parse.awk" "$REVIEW")
 
 problems=""
 add() {
@@ -98,7 +102,7 @@ if [ -n "$domains" ]; then
 fi
 
 if [ -n "$problems" ]; then
-	echo "✗ /b-ship cannot run."
+	echo "✗ /baozi-ship cannot run."
 	echo
 	echo "review.md is malformed:"
 	printf '%s' "$problems"
@@ -107,11 +111,11 @@ if [ -n "$problems" ]; then
 	echo "rejected ends \`· false positive: <reason>\`. An open finding never repeats the"
 	echo "domain and path:line of one marked false positive."
 	echo
-	echo "Why this is blocked: /b-learn counts each 🔴 by its domain, a finding"
+	echo "Why this is blocked: /baozi-learn counts each 🔴 by its domain, a finding"
 	echo "with no file:line cannot be checked, and a review against a standard"
 	echo "nobody recorded must say so."
 	echo
-	echo "  → /b-review"
+	echo "  → /baozi-review"
 	exit 3
 fi
 
@@ -119,7 +123,7 @@ open=$(printf '%s\n' "$parsed" | awk -F'\t' '$1 == "OK" && $2 == "🔴" && $4 ==
 
 [ -z "$open" ] && exit 0
 
-echo "✗ /b-ship cannot run."
+echo "✗ /baozi-ship cannot run."
 echo
 printf '%s blocking finding(s) still open:\n' "$(printf '%s\n' "$open" | wc -l | tr -d ' ')"
 printf '%s\n' "$open" | while IFS= read -r line; do
@@ -129,5 +133,5 @@ echo
 echo "Why this is blocked: 🔴 means a recorded standard is violated, behaviour"
 echo "is wrong, or there is a vulnerability. 🟡 and 🟢 do not block."
 echo
-echo "  → /b-implement-review-fix"
+echo "  → /baozi-implement-review-fix"
 exit 1

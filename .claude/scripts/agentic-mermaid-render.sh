@@ -5,7 +5,7 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CLAUDE_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-STYLE="$CLAUDE_DIR/templates/theme/agentic-mermaid-style.json"
+STYLE="$CLAUDE_DIR/scripts/agentic-mermaid-style.json"
 
 INPUT=$1
 OUTPUT=$2
