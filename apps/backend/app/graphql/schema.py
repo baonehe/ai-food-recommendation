@@ -52,6 +52,10 @@ class Query:
         return "ok"
 
     @strawberry.field
+    def server_time(self) -> str:
+        return datetime.now(UTC).isoformat()
+
+    @strawberry.field
     def server_date(self) -> str:
         return datetime.now(UTC).date().isoformat()
 
