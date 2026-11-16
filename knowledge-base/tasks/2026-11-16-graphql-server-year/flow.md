@@ -5,7 +5,7 @@ Dispatch: tabs
 
 - [x] baozi-planner
 - [x] baozi-coder
-- [ ] baozi-tester
+- [x] baozi-tester
 - [ ] baozi-reviewer
 - [ ] baozi-shipper
 
@@ -20,3 +20,7 @@ Dispatch: tabs
 - 2026-11-16T09:08:17Z send: baozi-coder, next step in flow.md
 - 2026-11-16T09:11:11Z result: baozi-coder done, scope check exit 0
 - 2026-11-16T09:11:12Z record: baozi-coder ticked
+- 2026-11-16T09:11:17Z checkpoint: baozi-coder d2c48ef
+- 2026-11-16T09:11:57Z send: baozi-tester, next step in flow.md
+- 2026-11-16T09:12:37Z result: baozi-tester done, scope check exit 0
+- 2026-11-16T09:12:38Z record: baozi-tester ticked
