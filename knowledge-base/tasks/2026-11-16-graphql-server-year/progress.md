@@ -37,6 +37,8 @@ First run on the base, 2026-11-16, `docker compose exec backend uv run pytest te
 
 - The simplify subagent reviewed the uncommitted diff of the two scope files, not `<base>..HEAD` with `<base>` = `8dd8bac`. The task is not committed, so that range holds only earlier tasks' commits and omits this change. Undo: run `simplify` with `8dd8bac..HEAD` after the commit.
 - The simplify subagent changed nothing. It skipped the repeated `client` and `unreachable_database` fixtures, because a `conftest.py` is outside the scope.
+- /baozi-review gave the code-review, spec, and standards sources the range `8dd8bac..HEAD` limited to the three paths `diff-scope.sh` printed under `apps/backend`. The range also holds a Baozi upgrade under `.claude/` and work logs under `knowledge-base/`, which are not this task's code. Undo: rerun /baozi-review and pass the whole range.
+- /baozi-review left out of `review.md` the nine code-review findings on `.claude/` scripts and templates, because they are outside the task's diff scope and only a Baozi upgrade changes `.claude/`. The report to the user lists them to send upstream. It also dropped the standards finding that the sub-selection test repeats the one in `test_server_weekday.py`, because `requirement.md` line 38 chose that test for this file. Undo: add them to `review.md` by hand.
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
