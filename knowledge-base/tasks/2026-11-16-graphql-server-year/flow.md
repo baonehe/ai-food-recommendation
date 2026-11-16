@@ -4,7 +4,7 @@ Preset: feature
 Dispatch: tabs
 
 - [x] baozi-planner
-- [ ] baozi-coder
+- [x] baozi-coder
 - [ ] baozi-tester
 - [ ] baozi-reviewer
 - [ ] baozi-shipper
@@ -16,3 +16,7 @@ Dispatch: tabs
 - 2026-11-16T09:07:33Z decide: checkout /home/baotdg/source/workspace/ai-food-recommendation, branch test/review-builtins-run, preset feature, dispatch tabs
 - 2026-11-16T09:07:34Z record: baozi-planner ticked
 - 2026-11-16T09:07:36Z decide: planner step ticked without a planner tab: /baozi-task and /baozi-plan ran in the conductor session and the user approved requirement and plan
+- 2026-11-16T09:07:39Z checkpoint: baozi-planner 7fd9aea
+- 2026-11-16T09:08:17Z send: baozi-coder, next step in flow.md
+- 2026-11-16T09:11:11Z result: baozi-coder done, scope check exit 0
+- 2026-11-16T09:11:12Z record: baozi-coder ticked
