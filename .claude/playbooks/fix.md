@@ -10,7 +10,7 @@ A reported defect with a reproduction, too large for a hotfix or not urgent. Not
 
 ## Chain
 
-`/baozi-task` writes the requirement and the plan at once, then `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
+`/baozi-task` writes the requirement and the plan at once, then `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`.
 
 ## Steps
 

@@ -24,6 +24,32 @@ if [ ! -s "$LEDGER" ]; then
 	exit 0
 fi
 
+new_name() {
+	case "$1" in
+	security) echo security-review ;;
+	requirement) echo spec ;;
+	convention|design|comments) echo standards ;;
+	correctness|performance|data|api|scripts|accessibility|agent-config) echo code-review ;;
+	*) printf '%s\n' "$1" ;;
+	esac
+}
+[ -z "$DOMAIN" ] || DOMAIN=$(new_name "$DOMAIN")
+
+MAPPED=$(mktemp)
+trap 'rm -f "$MAPPED"' EXIT HUP INT TERM
+awk -F'\t' -v OFS='\t' '
+	function map(d) {
+		if (d == "security") return "security-review"
+		if (d == "requirement") return "spec"
+		if (d ~ /^(convention|design|comments)$/) return "standards"
+		if (d ~ /^(correctness|performance|data|api|scripts|accessibility|agent-config)$/) return "code-review"
+		return d
+	}
+	{ k = $1 OFS $2 OFS $3 OFS map($4); if (!(k in sum)) order[++n] = k; sum[k] += $5 }
+	END { for (i = 1; i <= n; i++) print order[i], sum[order[i]] }
+' "$LEDGER" > "$MAPPED"
+LEDGER=$MAPPED
+
 last10=$(awk -F'\t' '
 	{ key = $1 FS $2; if (!(key in seen)) { seen[key] = 1; print $3 FS $1 FS $2 } }
 ' "$LEDGER" | sort -r | head -n 10)
@@ -95,8 +121,9 @@ if [ "$(printf '%s\n' "$last5" | grep -c .)" -ge 5 ] && [ -n "$targets" ]; then
 		END { for (d in seen) print d }
 	' "$LEDGER")
 	fading=$(printf '%s\n' "$targets" | sed -n 's/^(\([a-z0-9_-]*\)).*/\1/p' | while IFS= read -r d; do
+		d=$(new_name "$d")
 		printf '%s\n' "$red" | grep -qx -- "$d" || printf '%s\n' "$d"
-	done)
+	done | awk '!seen[$0]++')
 fi
 
 if [ -n "$targets" ]; then

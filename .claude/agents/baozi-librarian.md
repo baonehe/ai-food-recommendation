@@ -13,7 +13,7 @@ writes: knowledge-base/**
 ## Role
 
 - The `baozi-librarian` role that `baozi-conductor` runs in a flow
-- Runs `/baozi-onboard`, `/baozi-knowledge`, and `/baozi-learn`
+- Runs `/baozi-setup-knowledgebase`, `/baozi-knowledge`, and `/baozi-learn`
 
 ## Sub-agents
 

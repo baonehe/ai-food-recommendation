@@ -3,7 +3,7 @@
 > [!NOTE] Draft
 > Created `{{DATE}}` · Updated `{{DATE}}` · Kind `quick` · Risk `low`
 
-<!-- Status: Complete. /baozi-quick writes this file once the review has no
+<!-- Status: Complete. /baozi-quick-change writes this file once the review has no
      open 🔴 finding, sets Complete then, and commits it with the change. Set Updated whenever
      this file changes. Kind stays quick: task-list.sh reads it to list this task as
      shipped with no next step. -->

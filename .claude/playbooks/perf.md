@@ -10,7 +10,7 @@ A slowness someone measured, or can measure, in one path. Not when nobody can me
 
 ## Chain
 
-The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`.
 
 ## Steps
 

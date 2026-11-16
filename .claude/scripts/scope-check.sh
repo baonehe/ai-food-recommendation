@@ -62,7 +62,7 @@ stray=""
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
 	case "$path" in
-	knowledge-base/*|"$PAGES"/*|.claude/plane.yml) continue ;;
+	knowledge-base/*|"$PAGES"/*|.claude/plane.yml|.claude/switches.yml) continue ;;
 	esac
 	if grep -Fxq -- "$path" "$TMPD/declared" "$TMPD/others"; then
 		continue
@@ -82,6 +82,11 @@ printf '%s' "$stray" | while IFS= read -r p; do
 	[ -n "$p" ] && printf '  ! %s\n' "$p"
 done
 echo
-echo "Either add these to the scope list in plan.md and say why,"
-echo "or revert them. Do not widen the scope silently."
+if [ "$other_active" -eq 0 ]; then
+	echo "This is the only task being built, so keep them and record why:"
+	echo "  sh .claude/scripts/scope-extend.sh . $TASK \"<why the change needs it>\" <path>..."
+else
+	echo "Another task is being built in this working tree, so revert them"
+	echo "and record each under Scope changes in progress.md."
+fi
 exit 1

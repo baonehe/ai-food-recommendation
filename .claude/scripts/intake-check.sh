@@ -16,7 +16,7 @@ fi
 
 PLANE=$(sh "$CLAUDE_DIR/scripts/plane-config.sh" "$PROJECT" project)
 if [ -z "$PLANE" ]; then
-	echo "intake-check.sh: no Plane project is set. Set project in .claude/plane.yml" >&2
+	echo "intake-check.sh: no Plane project is set. Set plane-project in .claude/switches.yml" >&2
 	exit 2
 fi
 if [ "${ID%-*}" != "$PLANE" ]; then

@@ -205,7 +205,7 @@ END {
 
 	nopen = opencount["red"] + 0
 	if (nopen > 0)
-		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-ship is blocked.</p>"
+		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-handover is blocked.</p>"
 	else
 		print "<p class=\"verdict\" data-open-blocking=\"0\">No blocking finding is open.</p>"
 

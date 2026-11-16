@@ -1,13 +1,7 @@
 {
   "default": true,
-  // Rule 1: MPE sets breakOnSingleNewLine, so a paragraph stays on one line.
   "MD013": false,
-  // Rule 3: one delimiter style, | --- |.
   "MD060": { "style": "compact" },
-  // Rule 2. Adopted skills mark prompt sections with these tags, which
-  // Claude reads as structure and no renderer ever shows.
   "MD033": { "allowed_elements": ["HARD-GATE", "Good", "Bad"] },
-  // The same subheading under two different sections, such as "Gate
-  // function" under each principle, is structure, not a duplicate.
   "MD024": { "siblings_only": true }
 }

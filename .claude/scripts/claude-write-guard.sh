@@ -1,7 +1,7 @@
 #!/bin/sh
 # usage: claude-write-guard.sh <project-dir>, reading the hook input on stdin.
 # A PreToolUse hook a project wires itself in .claude/settings.local.json, as the
-# baozi-assistant guide shows. The shipped settings.json does not run it.
+# baozi-help guide shows. The shipped settings.json does not run it.
 # Fails open: the guard protects against a lost edit, not an attacker, and a
 # parse bug that failed closed would block every edit in the session.
 set -eu

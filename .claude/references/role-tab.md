@@ -72,7 +72,7 @@ When it prints a handle other than this session's, send the request there with `
 
 ## Related
 
-- [The conduct guide](../skills/baozi-assistant/conduct.md)
+- [The conduct guide](../skills/baozi-help/conduct.md)
 - [The tab registry script](../scripts/orca-tabs.sh)
 - [The scope check of a role](../scripts/fleet-scope-check.sh)
 - [The autonomy rule](../rules/autonomy.md)

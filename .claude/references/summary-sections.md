@@ -18,7 +18,7 @@ The high-risk and unknown rows take priority. A task may omit an optional sectio
 
 Kind and Risk are header fields in `plan.md`, `requirement.md`, or `summary.md`, in that order. Any `Risk` of `high` wins, even when another record says `low`. `/baozi-plan` records `low`, `medium`, or `high` in the plan and explains the choice under Risks. A migration or a config default must have high risk even when its filename does not reveal it.
 
-The gate reads the planned scope and the available task diff. It checks risky review domains through `skill-select.sh` and `risky-domains.txt`, and reads the review's Skills field. Migration and config paths also keep all three sections required. Project quick-lane overrides do not lower this risk classification.
+The gate reads the planned scope and the available task diff. It checks risky areas through `risk-areas.sh` and `risky-domains.txt`. Migration and config paths also keep all three sections required. Project quick-lane overrides do not lower this risk classification.
 
 Docs-only and test-only scope contains only Markdown, paths under `docs/`, or paths `test-path.sh` accepts. Investigation and prototype produce no project change. Quick work already passes its lane gate. These tasks have no production handover to describe. A hotfix keeps every section because urgency can leave operational work after the code change.
 
@@ -30,4 +30,4 @@ Rollback stays required for production code because a local change can still nee
 
 - [Summary gate](../scripts/summary-check.sh)
 - [Plan command](../skills/baozi-plan/SKILL.md)
-- [Ship command](../skills/baozi-ship/SKILL.md)
+- [Ship command](../skills/baozi-handover/SKILL.md)

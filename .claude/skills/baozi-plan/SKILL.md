@@ -39,7 +39,7 @@ Plans the named task, or the newest task that has a requirement but no plan.
 9. Run the critique only when step 10 will ask the user to approve the plan. Skip the critique when approval at the `trusted` or `continuous` level applies, or approval by `flow` below.
    - Run it at most as many times on one plan as `sh .claude/scripts/flow-config.sh . critique-rounds` prints. After the first run, run it again only when **Options considered**, **Breakdown**, or **Files to touch** changed since the last run, never for a recorded answer alone.
    - Dispatch a fresh `baozi-reviewer` agent through the Agent tool. Follow the plan critique exception in `.claude/references/role-tab.md`.
-   - Use the prompt in `.claude/references/brainstorming/builder-check-prompt.md`. Set `[DOMAIN]` to `software engineer`. Fill `[DOCUMENT_PATH]` with `knowledge-base/tasks/<task-name>/requirement.md` and `knowledge-base/tasks/<task-name>/plan.md`.
+   - Use the prompt in `.claude/skills/baozi-plan/builder-check-prompt.md`. Set `[DOMAIN]` to `software engineer`. Fill `[DOCUMENT_PATH]` with `knowledge-base/tasks/<task-name>/requirement.md` and `knowledge-base/tasks/<task-name>/plan.md`.
    - The reviewer returns ranked questions only and writes no file. If it returns "nothing important left", show that result.
    - Keep for step 10 only the questions about data that is deleted or published, security, or an API contract. Answer every other question yourself with the answer the code and the requirement support best, write it under **Answered up front** with `(decided without asking)`, and revise the plan to match.
    - Without the Agent tool, keep the self-review in `writing-plans.md` and continue to step 10.
@@ -49,7 +49,7 @@ Plans the named task, or the newest task that has a requirement but no plan.
 
    When `sh .claude/scripts/autonomy-level.sh .` prints `continuous`, `sh .claude/scripts/continuous-approval.sh . <task-name>` exits 0, and `Tests` or `Waived` and every optional field present are filled, ask nothing: run `sh .claude/scripts/task-approve.sh --by continuous plan . <task-name>` and handle exit 1 as above. Ask for any unfinished field. An omitted optional field needs no answer.
 
-   When `baozi-conductor` sent a review repair, `sh .claude/scripts/flow-config.sh . planner-decides` prints `yes`, and `plan.v1.md` exists, ask nothing. Answer each open finding in `review.md` in the plan, write each answer under **Answered up front** with `(decided without asking)`, then run `sh .claude/scripts/task-approve.sh --by flow plan . <task-name>` and handle exit 1 as above. `plan-gate.sh` accepts `flow` only while `plan.v1.md` holds the user's own approval.
+   When `baozi-conductor` sent a review repair, `sh .claude/scripts/flow-config.sh . planner-decides` prints `yes`, and `plan.v1.md` exists, ask nothing. Answer each open finding in `review.md` in the plan, write each answer under **Answered up front** with `(decided without asking)`, then run `sh .claude/scripts/task-approve.sh --by flow plan . <task-name>` and handle exit 1 as above. `plan-gate.sh` accepts `flow` only while `plan.v1.md` holds the user's own approval and `plan.md` adds no path to the scope of the latest `plan.vN.md`. A plan that needs a new path asks the user, as step 10 says.
 11. Once Approved, run `sh .claude/scripts/task-size.sh . <task-name>` and print its tier and reason on one line, such as `Size: small (2 paths in scope)`. A trivial or small task ships without a lesson unless the developer asks for one. End with `→ Next: /baozi-implement`. If the user stops before approving, the plan stays Draft; end with `→ Next: /baozi-plan`.
 
 ## Rules
@@ -61,5 +61,5 @@ Plans the named task, or the newest task that has a requirement but no plan.
 
 ## Related
 
-- [The builder check prompt](../../references/brainstorming/builder-check-prompt.md)
+- [The builder check prompt](builder-check-prompt.md)
 - [The role tab rule](../../references/role-tab.md)

@@ -13,7 +13,7 @@ writes: plan-scope
 ## Role
 
 - The `baozi-coder` role that `baozi-conductor` runs in a flow
-- Runs `/baozi-implement`, and `/baozi-implement-review-fix` when `review.md` has an open 🔴
+- Runs `/baozi-implement`, and `/baozi-fix-review` when `review.md` has an open 🔴
 
 ## Never
 

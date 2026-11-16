@@ -12,16 +12,16 @@ TEMPLATE="$CLAUDE_DIR/templates/task-lifecycle/summary.md"
 if [ ! -f "$SUMMARY" ]; then
 	echo "✗ This task has no summary.md." >&2
 	echo >&2
-	echo "  → /baozi-ship" >&2
+	echo "  → /baozi-handover" >&2
 	exit 1
 fi
 
-NEXT=/baozi-ship
+NEXT=/baozi-handover
 kind=$(awk -v part=field -v name=Kind -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$SUMMARY")
 case "$kind" in
 quick)
 	TEMPLATE="$CLAUDE_DIR/templates/task-lifecycle/quick-summary.md"
-	NEXT=/baozi-quick
+	NEXT=/baozi-quick-change
 	;;
 investigation|prototype)
 	TEMPLATE="$CLAUDE_DIR/templates/task-lifecycle/$kind-summary.md"
@@ -98,7 +98,7 @@ if [ -f "$TASK/requirement.md" ]; then
 	[ "$have" -ge "$want" ] || add "## Acceptance criteria proves $have of the $want criteria in requirement.md"
 fi
 
-if [ "$NEXT" = /baozi-ship ]; then
+if [ "$NEXT" = /baozi-handover ]; then
 	stray=$(uncommented "$SUMMARY" | awk '/^## / { inside = ($0 ~ /^## Open items[[:space:]]*$/); next } inside && /^[-*] / && !/^- (Danger|Test Result):[[:space:]]*[^[:space:]]/' | head -n 1)
 	[ -z "$stray" ] || add "## Open items has a line that is not Danger: or Test Result: $stray"
 fi
@@ -117,7 +117,7 @@ fi
 echo "✗ summary.md is incomplete:" >&2
 printf '%s' "$problems" >&2
 echo >&2
-if [ "$NEXT" = /baozi-ship ]; then
+if [ "$NEXT" = /baozi-handover ]; then
 	echo "Why this is blocked: the PR text is drafted from summary.md. A section" >&2
 	echo "left empty is a question the reviewer has to ask, and a missing waiver" >&2
 	echo "hides that the task shipped without tests." >&2

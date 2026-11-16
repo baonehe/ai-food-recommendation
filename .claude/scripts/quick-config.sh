@@ -6,11 +6,11 @@ usage() {
 usage: quick-config.sh <project-dir> <key>
 
 Prints one quick-lane setting. Reads <project-dir>/.claude/switches.yml first,
-then .claude/quick.yml, then .claude/templates/quick.yml, key by key. An explicit empty value stays empty.
+then .claude/quick.yml, then .claude/templates/switches.yml, key by key. An explicit empty value stays empty.
 Only flat "key: value" lines are read, and a "#" after a space starts a comment.
 
 max-files is a nonnegative integer, or empty for no file limit.
-sensitive-domains is a space-separated list of review domains, or empty for none.
+sensitive-domains is a space-separated list of areas in risk-areas.tsv, or empty for none.
 
 Exit 0 on success, 1 for an unknown key or a refused value, 2 on a bad argument.
 EOF
@@ -55,10 +55,12 @@ lookup() {
 
 if value=$(lookup "$PROJECT/.claude/switches.yml"); then
 	SOURCE=.claude/switches.yml
-elif value=$(lookup "$PROJECT/.claude/quick.yml" || lookup "$CLAUDE_DIR/templates/quick.yml"); then
+elif value=$(lookup "$PROJECT/.claude/quick.yml"); then
 	SOURCE=.claude/quick.yml
+elif value=$(lookup "$CLAUDE_DIR/templates/switches.yml"); then
+	SOURCE=.claude/templates/switches.yml
 else
-	echo "quick-config.sh: no setting named '$KEY' in .claude/quick.yml or the template" >&2
+	echo "quick-config.sh: no setting named '$KEY' in .claude/switches.yml or the template" >&2
 	exit 1
 fi
 
@@ -72,9 +74,9 @@ sensitive-domains)
 	set -f
 	for domain in $value; do
 		case "$domain" in
-		*[!a-z-]*|registry) echo "quick-config.sh: invalid sensitive domain in $SOURCE: $domain" >&2; exit 1 ;;
+		*[!a-z-]*) echo "quick-config.sh: invalid sensitive domain in $SOURCE: $domain" >&2; exit 1 ;;
 		esac
-		[ -f "$CLAUDE_DIR/references/review-domains/$domain.md" ] || {
+		cut -f1 "$CLAUDE_DIR/scripts/risk-areas.tsv" | grep -qxF -- "$domain" || {
 			echo "quick-config.sh: unknown sensitive domain in $SOURCE: $domain" >&2
 			exit 1
 		}

@@ -37,7 +37,7 @@
 #
 # with any list marker. Anything else, a plain bullet or an empty checkbox
 # included, is BAD. ticked is 1 for [x] or [X]. fp is 1 when the finding
-# ends in `· false positive: <reason>`, the mark /baozi-implement-review-fix
+# ends in `· false positive: <reason>`, the mark /baozi-fix-review
 # puts on a finding the user rejected. The marker with no reason is BAD.
 #
 # With -v source=1, each OK also emits SOURCE, the physical line number,

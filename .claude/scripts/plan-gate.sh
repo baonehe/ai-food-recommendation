@@ -177,6 +177,17 @@ flow)
 		esac
 		[ -z "$first_by" ] \
 			|| add "Approved by is flow, but plan.v1.md is not a plan the user approved"
+		last=$(cd "$PROJECT/knowledge-base/tasks/$2" && ls plan.v*.md 2>/dev/null |
+			sed -n 's/^plan\.v\([0-9][0-9]*\)\.md$/\1 &/p' | sort -n | tail -n 1 | cut -d' ' -f2)
+		if [ -n "$last" ]; then
+			before=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" "$last" 2>/dev/null) || before=''
+			now=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" 2>/dev/null) || now=''
+			added=$(printf '%s\n' "$now" | BEFORE=$before awk '
+				BEGIN { n = split(ENVIRON["BEFORE"], b, "\n"); for (i = 1; i <= n; i++) seen[b[i]] = 1 }
+				$0 != "" && !($0 in seen) { printf "%s%s", sep, $0; sep = ", " }')
+			[ -z "$added" ] \
+				|| add "Approved by is flow, but plan.md adds $added to the scope of $last, which only the user approves"
+		fi
 	fi
 	;;
 '') ;;

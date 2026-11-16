@@ -10,7 +10,7 @@ A UI must look the same after the change, such as a move to another CSS library 
 
 ## Chain
 
-The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`.
 
 ## Steps
 

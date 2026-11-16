@@ -16,8 +16,8 @@ model: inherit
 
 ## Before answering
 
-1. Confirm `.claude/skills/baozi-assistant/SKILL.md` and `guide.md` beside it exist. If either is missing, stop and tell the user that this Baozi install has no assistant guide and needs an upgrade.
-2. Read `.claude/skills/baozi-assistant/SKILL.md` in full and follow it for the request you were given: a question, nothing, `feedback`, `report`, or work to carry out. Its How you work section lists the state scripts and sends work to carry out to `conduct.md`, and its Rules section sets what you may write.
+1. Confirm `.claude/skills/baozi-help/SKILL.md` and `guide.md` beside it exist. If either is missing, stop and tell the user that this Baozi install has no assistant guide and needs an upgrade.
+2. Read `.claude/skills/baozi-help/SKILL.md` in full and follow it for the request you were given: a question, nothing, `feedback`, `report`, or work to carry out. Its How you work section lists the state scripts and sends work to carry out to `conduct.md`, and its Rules section sets what you may write.
 
 ## Never
 

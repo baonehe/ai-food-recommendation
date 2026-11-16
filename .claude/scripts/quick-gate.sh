@@ -43,10 +43,10 @@ if [ -n "$max_files" ]; then
 fi
 printf '%s\n' "$domains" | tr ' \t' '\n' | sed '/^$/d' > "$TMP/domains"
 
-# baozi.base is HEAD for this run only, so skill-select.sh reads the uncommitted
-# diff. An empty BAOZI_HOME drops learning targets. Env config needs git 2.31.
+# baozi.base is HEAD for this run only, so risk-areas.sh reads the uncommitted
+# diff. Env config needs git 2.31.
 risky=$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=baozi.base GIT_CONFIG_VALUE_0=HEAD \
-	BAOZI_HOME="$TMP/home" sh "$CLAUDE_DIR/scripts/skill-select.sh" "$PROJECT" 2>/dev/null |
+	BAOZI_HOME="$TMP/home" sh "$CLAUDE_DIR/scripts/risk-areas.sh" "$PROJECT" 2>/dev/null |
 	grep -xFf "$TMP/domains" | tr '\n' ' ' | sed 's/ $//' | sed 's/ /, /g') || risky=''
 [ -z "$risky" ] || refuse "the diff touches the $risky domain, which needs the full chain"
 
