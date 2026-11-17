@@ -6,6 +6,7 @@ from sqlalchemy.exc import OperationalError
 from strawberry.extensions import MaskErrors
 
 from app.services import app_info
+from app.version import PYPROJECT_PATH, read_project_version
 
 WEEKDAY_NAMES = (
     "Monday",
@@ -16,6 +17,7 @@ WEEKDAY_NAMES = (
     "Saturday",
     "Sunday",
 )
+APP_VERSION: str = read_project_version(PYPROJECT_PATH)
 
 
 def lacks_code(error: GraphQLError) -> bool:
@@ -72,6 +74,10 @@ class Query:
     @strawberry.field
     def server_weekday(self) -> str:
         return WEEKDAY_NAMES[datetime.now(UTC).weekday()]
+
+    @strawberry.field
+    def app_version(self) -> str:
+        return APP_VERSION
 
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])
