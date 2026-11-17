@@ -6,7 +6,7 @@ Dispatch: tabs
 - [x] baozi-librarian
 - [x] baozi-planner
 - [x] baozi-coder
-- [ ] baozi-tester
+- [x] baozi-tester
 - [ ] baozi-reviewer
 - [ ] baozi-shipper
 
@@ -39,3 +39,9 @@ Dispatch: tabs
 - 2026-11-17T07:35:03Z send: baozi-coder, the user's answer to its Q1: create README.md at the repo root
 - 2026-11-17T07:35:08Z result: baozi-coder done, scope check exit 0
 - 2026-11-17T07:35:09Z record: baozi-coder ticked
+- 2026-11-17T07:35:15Z checkpoint: baozi-coder 3c1b511
+- 2026-11-17T07:35:55Z send: baozi-tester, next step in flow.md
+- 2026-11-17T07:36:21Z result: baozi-tester missing, reopening its tab
+- 2026-11-17T07:36:59Z send: baozi-tester, next step in flow.md, resent after reopening its tab
+- 2026-11-17T07:37:49Z result: baozi-tester done, scope check exit 0
+- 2026-11-17T07:37:50Z record: baozi-tester ticked
