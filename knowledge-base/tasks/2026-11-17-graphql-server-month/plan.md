@@ -1,13 +1,15 @@
 # Plan for graphql-server-month
 
-> [!NOTE] Draft
-> Created `2026-11-17` · Updated `2026-11-17` · Kind `feature` · Risk `low` · Requirement `2500735929 3824`
+> [!SUCCESS] Approved
+> Created `2026-11-17` · Updated `2026-11-17` · Kind `feature` · Risk `high` · Requirement `2500735929 3824`
 
 ## Agreed scope
 
 - Files: `apps/backend/app/graphql/schema.py` and a new `apps/backend/tests/test_server_month.py`.
 - In scope: a `Query.serverMonth: String!` field that returns the English name of the current UTC month from a constant tuple, and tests for it.
 - Out of scope: any frontend use of the field, a codegen rerun, a REST endpoint, a time zone other than UTC, a change to `serverTime`, `serverDate`, or `serverWeekday`, authentication, a GraphQL enum type, and a numeric month.
+- No `conftest.py` is added, so the `client` and `unreachable_database` fixtures are copied from `test_server_weekday.py`.
+- The user answered yes to Q1 on 2026-11-17.
 
 ## Options considered
 
@@ -28,7 +30,7 @@ Option A, because only a fixed tuple guarantees English names on every host, and
 1. Write four tests in `apps/backend/tests/test_server_month.py`, one for each of the first four acceptance criteria: a name-set test, a before-or-after test, an unreachable database test, and a sub-selection test. Run them on the base. The first three fail with `Cannot query field 'serverMonth' on type 'Query'`. The sub-selection test passes already, because the base answers `{ serverMonth { x } }` with `data` null and `BAD_REQUEST` for the unknown field, so record that first run in `progress.md`.
 2. Add `MONTH_NAMES` after `WEEKDAY_NAMES` and the `server_month` field after `server_weekday` in `Query` in `apps/backend/app/graphql/schema.py`. `UTC` and `datetime` are already imported there. Watch all four tests pass.
 3. Run the full backend suite. It passes with 34 tests: the 30 that pass on the base, which cover criterion 5, and the 4 new ones.
-4. Run the lint and type check lines for the backend from `knowledge-base/operations/commands.md`: `ruff check`, `ruff format --check`, and `mypy app`. All pass.
+4. Run the backend lint and type checks from the `check:` line of `knowledge-base/operations/commands.md`: `docker compose exec backend uv run ruff check`, `docker compose exec backend uv run ruff format --check`, and `docker compose exec backend uv run mypy app`. All three pass.
 
 ## Files to touch
 
@@ -60,7 +62,7 @@ Dependents found by searching `apps/backend/app`, `apps/backend/tests`, and `app
 
 ## Answered up front
 
-- Tests: `docker compose exec backend uv run pytest` runs the main checkout's code, because the task works in the main checkout. On the base it printed `30 passed` on 2026-11-17.
+- Tests: `docker compose exec backend uv run pytest` runs the main checkout's code, because the task works in the main checkout. On the base it printed `30 passed in 2.84s` on 2026-11-17. The full-suite line in `knowledge-base/operations/commands.md:16` also runs `docker compose exec frontend npm test`, which this task skips because it changes no frontend file.
 - Unused code: keep
 - Questions the build may raise: The sub-selection test passes before the field exists. Keep it as the requirement states it and record its passing first run in `progress.md`. The before-or-after test takes its expected names from its own tuple in the test file, so it does not import the constant it checks, and it holds when the run crosses a month boundary in UTC. The tests assert no message text.
 
@@ -78,7 +80,7 @@ Dependents found by searching `apps/backend/app`, `apps/backend/tests`, and `app
 
 ## Risks
 
-- Risk `low`: one added field, one constant, and one test file, with a local revert.
+- Risk `high`: `schema.py` sits under `/graphql/`, which the Review triggers in `CONVENTIONS.md` map to the `api` and `security` domains, and both are in `risky-domains.txt`. The change is one additive field, one constant, and one test file, with a local revert. On the `api` side, `serverMonth` joins the public GraphQL contract, and a later rename or type change breaks any client that selects it. On the `security` side, the field needs no authentication, like `serverDate`, and it exposes no fact `serverDate` does not already expose.
 - `test_server_month.py` repeats the `client` and `unreachable_database` fixtures of `test_server_weekday.py`, because no `conftest.py` exists and one is outside the scope. The reviewer may raise it as a 🟡 or 🟢 finding.
 - A before-or-after test on the real clock fails if the host clock steps backward across a month boundary during the call. That is rare, and the test does not guard against it.
 - An order error in `MONTH_NAMES` passes the name-set test, but the before-or-after test reads the month through its own tuple in the test file, so a wrong order in either tuple fails it on every month where the two disagree.
