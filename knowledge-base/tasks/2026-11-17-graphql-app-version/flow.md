@@ -1,0 +1,23 @@
+# Flow for 2026-11-17-graphql-app-version
+
+Preset: feature
+Dispatch: tabs
+
+- [x] baozi-planner
+- [ ] baozi-coder
+- [ ] baozi-tester
+- [ ] baozi-reviewer
+- [ ] baozi-shipper
+
+## Repair rounds
+
+## Log
+
+- 2026-11-17T10:05:19Z stop: requirement approved by the user before the flow started
+- 2026-11-17T10:05:27Z decide: checkout /home/baotdg/source/workspace/ai-food-recommendation, branch test/c5-live-checks, preset feature, dispatch tabs
+- 2026-11-17T10:05:31Z decide: plan left Draft with the Agreed scope from the accepted requirement, for baozi-planner to finish and ask approval
+- 2026-11-17T10:06:22Z send: baozi-planner, next step in flow.md
+- 2026-11-17T10:11:33Z result: baozi-planner done, its turn ended on a question for the user
+- 2026-11-17T10:11:39Z stop: baozi-planner done: the plan waits for the user's approval
+- 2026-11-17T10:12:54Z result: baozi-planner done, scope check exit 0
+- 2026-11-17T10:12:58Z record: baozi-planner ticked
