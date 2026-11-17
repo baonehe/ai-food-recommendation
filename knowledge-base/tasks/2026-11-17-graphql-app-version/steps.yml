@@ -17,3 +17,4 @@ learn.reason:
 requirement.status: Agreed
 plan.status: Approved
 implement.status: In progress
+test.status: Pass
