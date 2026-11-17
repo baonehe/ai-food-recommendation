@@ -37,6 +37,7 @@ Option A, because only a fixed tuple guarantees English names on every host, and
 <!-- scope:begin -->
 - apps/backend/app/graphql/schema.py
 - apps/backend/tests/test_server_month.py
+- `README.md`
 <!-- scope:end -->
 
 ## Patterns to mirror

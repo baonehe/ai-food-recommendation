@@ -16,6 +16,20 @@ WEEKDAY_NAMES = (
     "Saturday",
     "Sunday",
 )
+MONTH_NAMES = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 
 
 def lacks_code(error: GraphQLError) -> bool:
@@ -72,6 +86,10 @@ class Query:
     @strawberry.field
     def server_weekday(self) -> str:
         return WEEKDAY_NAMES[datetime.now(UTC).weekday()]
+
+    @strawberry.field
+    def server_month(self) -> str:
+        return MONTH_NAMES[datetime.now(UTC).month - 1]
 
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])
