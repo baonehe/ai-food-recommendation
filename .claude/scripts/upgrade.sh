@@ -369,6 +369,9 @@ while IFS= read -r f; do
 	[ "$state" = gone ] || printf '%s %s\n' "$(sum_of "$f")" "$f" >> "$WORK/kept-base"
 done < "$WORK/edited"
 
+: > "$WORK/old-notes"
+[ ! -f "$DEST/CHANGELOG.md" ] || cp "$DEST/CHANGELOG.md" "$WORK/old-notes"
+
 # install.sh replaces this script while it runs. The shell keeps reading the
 # file it opened, which the replacement only unlinks.
 rc=0
@@ -406,5 +409,15 @@ if [ -s "$WORK/kept-note" ]; then
 	done < "$WORK/kept-note"
 	echo "  Carry an edit back to Baozi with the diff against the copy it started from:"
 	echo "    sh .claude/scripts/edited-diff.sh ."
+fi
+if [ -f "$DEST/CHANGELOG.md" ]; then
+	awk -v old="$WORK/old-notes" '
+		BEGIN { while ((getline l < old) > 0) if (l ~ /^## /) seen[l] = 1 }
+		/^## / { show = ($0 ~ /^## [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]: /) && !($0 in seen) }
+		show {
+			if (!head) { print ""; print "Changelog since the installed copy, from .claude/CHANGELOG.md:"; head = 1 }
+			print "  " $0
+		}
+	' "$DEST/CHANGELOG.md"
 fi
 exit "$rc"

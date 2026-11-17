@@ -10,7 +10,7 @@ Structure changes and behavior does not, such as a rename, an extract, or a move
 
 ## Chain
 
-The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Go on with step 4, and draft the plan in this sitting too, as [the one-sitting p
 
 ### In `/baozi-plan`
 
-Name the target shape, and what the change deletes. Use the module, interface, deep, shallow, seam, and adapter vocabulary in `../references/review-domains/design.md`. When the refactor deletes tests, name each deleted test and the existing interface test that replaces it under **Replaced tests** as `- Waived: old -> replacement`; the user approves the route with the plan.
+Name the target shape, and what the change deletes. Use the module, interface, deep, shallow, seam, and adapter vocabulary under Vocabulary in [the architecture scan](architecture-scan.md). When the refactor deletes tests, name each deleted test and the existing interface test that replaces it under **Replaced tests** as `- Waived: old -> replacement`; the user approves the route with the plan.
 
 ### In `/baozi-implement`
 

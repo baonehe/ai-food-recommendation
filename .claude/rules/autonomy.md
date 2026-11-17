@@ -11,7 +11,7 @@ Before asking the user anything, name the question's class. The class decides wh
 | Human decision | Requirement, plan, a fact for `knowledge-base/` | Stop and ask, as the command says, in the format below |
 | Irreversible or outward | Push, merge, opening an MR, writing to Plane | The `permissions` rules in `settings.local.json` decide. This rule adds no stop |
 
-Log a reversible decision under **Decisions made without asking** in `progress.md` when the task has one, adding the section to an older `progress.md` that lacks it. The autonomy level can turn a plan into reversible execution. `/baozi-task` and `baozi-assistant` say when.
+Log a reversible decision under **Decisions made without asking** in `progress.md` when the task has one, adding the section to an older `progress.md` that lacks it. The autonomy level can turn a plan into reversible execution. `/baozi-task` and `baozi-help` say when.
 
 ## Question format
 
@@ -39,4 +39,4 @@ Every question to the user, from a command, a skill, or free chat, uses this sha
 ## Related
 
 - [The task interview rules](../references/task-interview.md)
-- [The task command](../commands/baozi-task.md)
+- [The task command](../skills/baozi-task/SKILL.md)

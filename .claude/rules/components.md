@@ -64,7 +64,7 @@ Signal is reserved for semantics that demand action. A neutral callout is a grey
 
 Rule 1 is the most often broken and the hardest to see: the source looks tidy, the output is broken.
 
-`baozi.markdownlint.jsonc` beside this file is the markdownlint config for these rules. It turns MD013 off because of rule 1 and sets MD060 to the `compact` style of rule 3. `.claude/scripts/markdownlint-check.sh` lints a file with it when `markdownlint-cli2` is installed.
+`baozi.markdownlint.jsonc` beside this file is the markdownlint config for these rules. It turns MD013 off because of rule 1 and sets MD060 to the `compact` style of rule 3. It allows the `HARD-GATE`, `Good`, and `Bad` tags that adopted skills use as prompt structure, and allows a repeated heading under different parents. `.claude/scripts/markdownlint-check.sh` lints a file with it when `markdownlint-cli2` is installed.
 
 ## Document Status mapping
 

@@ -22,7 +22,7 @@ When `$ARGUMENTS` is `growth`, run `sh .claude/scripts/growth-report.sh`, print 
 
 ## Steps
 
-1. Resolve the task: `$ARGUMENTS` if given, otherwise the name `sh .claude/scripts/task-list.sh . --newest shipped` prints. If it exits 1, say so and point at `/baozi-ship`.
+1. Resolve the task: `$ARGUMENTS` if given, otherwise the name `sh .claude/scripts/task-list.sh . --newest shipped` prints. If it exits 1, say so and point at `/baozi-handover`.
 2. Run `sh .claude/scripts/learn-gate.sh . <task-name>`. If it fails, print its output verbatim and **stop**.
    - Run `sh .claude/scripts/summary-status.sh . <task-name>`, which marks the summary Merged once its PR or MR is merged. On a non-zero exit, print the error and continue with the lesson.
 3. Read the task artifacts that exist: `requirement.md`, `plan.md` and every `plan.vN.md`, `progress.md`, `review.md`, `summary.md`, and `resume.md`. When there is no summary, identify the stopping outcome the gate accepted, in order of the reason of a skipped `learn` or `ship` step in `steps.yml`, `On hold:`, **Blocked on**, then the resume note. Run `sh .claude/scripts/transcript-signals.sh . <task-name>`, which finds the matching local transcripts and prints only tool counts, refused commands, repeated reads and calls, and questions put to the user. Never open or copy a raw transcript. When it prints nothing, record that limit and work from the artifacts.
@@ -39,7 +39,7 @@ When `$ARGUMENTS` is `growth`, run `sh .claude/scripts/growth-report.sh`, print 
 7. Run `sh .claude/scripts/task-doc.sh . <task-name> lesson-learned`. Name the technique the task used; "used good practices" is not one. Write every heading, even when the honest answer is "nothing".
    - Without `summary.md`, add **Task outcome** before the template's first section. Quote the stopping outcome from step 3 and cite its file and field or section. State that no shipping summary exists and name the checks the task did not run. An unrecorded check is unknown. Create no `summary.md`, and leave the requirement, progress, and resume note intact.
 8. Run `sh .claude/scripts/growth-index.sh .` and show the changed rows. On a non-zero exit, report the ledger step as skipped and go on, since the lesson file is the artifact.
-9. Turn each verified user correction in the task artifacts into a proposed rule or pointer. Search `knowledge-base/` and the `growth/targets.md` under the directory `sh .claude/scripts/growth-home.sh` prints for each lesson's domain and key terms. When an entry already says part of it, propose an edit to that entry, quoting it; when it says all of it, drop the lesson and say so. Propose the `/baozi-knowledge` commands the remaining lessons imply. When a domain crossed the recurrence threshold, also propose a `targets.md` entry starting `(domain)`, so `skill-select.sh` can load it, as `.claude/templates/developer/targets.md` shows. Write neither; the developer decides.
+9. Turn each verified user correction in the task artifacts into a proposed rule or pointer. Search `knowledge-base/` and the `growth/targets.md` under the directory `sh .claude/scripts/growth-home.sh` prints for each lesson's domain and key terms. When an entry already says part of it, propose an edit to that entry, quoting it; when it says all of it, drop the lesson and say so. Propose the `/baozi-knowledge` commands the remaining lessons imply. When a domain crossed the recurrence threshold, also propose a `targets.md` entry starting `(domain)`, so the Standards axis of `/baozi-review` reads it on every review, as `.claude/templates/developer/targets.md` shows. Write neither; the developer decides.
 10. **Mechanism before text.** Read the lint and check commands in `knowledge-base/operations/commands.md` and the CI configuration first.
     - A matching check that exists but CI or the local workflow does not run, or that is broken: report the wiring or breakage as the finding.
     - A recurring lesson a lint rule, a type, a test, a script, or a hook could enforce: propose that mechanism and where it would live. When a pattern in a shell command or a file path catches the mistake, the cheapest is a guard rule: on a yes, run `sh .claude/scripts/kb-resolve.sh . guard <name>`, fill its pattern and message, show it matching the mistake, and set `enabled: true`.
@@ -56,20 +56,20 @@ When `$ARGUMENTS` is `growth`, run `sh .claude/scripts/growth-report.sh`, print 
 
 ## Output shape
 
-    Findings by domain: security 3, data 0
+    Findings by domain: security-review 3, code-review 0
 
-    security recurs in 3 of the last 10 tasks, same as 2026-07-12-add-webhook
+    security-review recurs in 3 of the last 10 tasks, same as 2026-07-12-add-webhook
     and 2026-07-20-refactor-auth.
 
     Lesson written: knowledge-base/tasks/2026-08-07-add-export/lesson-learned.md
 
     Ledger updated:
-      my-project  2026-08-07-add-export  2026-08-07  security  3
-      my-project  2026-08-07-add-export  2026-08-07  data      0
+      my-project  2026-08-07-add-export  2026-08-07  security-review  3
+      my-project  2026-08-07-add-export  2026-08-07  code-review      0
 
     Consider: /baozi-knowledge convention (naming the retry pattern used here)
-    Consider adding to targets.md, because security recurred in 3 of the last 10 tasks:
-      (security) I can name the authorisation check that protects every
+    Consider adding to targets.md, because security-review recurred in 3 of the last 10 tasks:
+      (security-review) I can name the authorisation check that protects every
       endpoint I touch, before /baozi-review tells me
     Consider a mechanism before text, because the missing authorisation check recurred:
       a test that calls every route unauthenticated and expects 401

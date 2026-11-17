@@ -116,6 +116,11 @@ FILENAME == pfile {
 		sub(/^STD\t/, "", s)
 		sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", s)
 		std[++nstd] = s
+	} else if (kind == "NCK") {
+		s = $0
+		sub(/^NCK\t/, "", s)
+		sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", s)
+		nck[++nnck] = s
 	} else if (kind == "OK") {
 		item = $0
 		for (k = 0; k < 5; k++) sub(/^[^\t]*\t/, "", item)
@@ -205,7 +210,7 @@ END {
 
 	nopen = opencount["red"] + 0
 	if (nopen > 0)
-		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-ship is blocked.</p>"
+		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-handover is blocked.</p>"
 	else
 		print "<p class=\"verdict\" data-open-blocking=\"0\">No blocking finding is open.</p>"
 
@@ -253,6 +258,13 @@ END {
 		print "<h2>Standards not recorded</h2>"
 		print "<ul>"
 		for (i = 1; i <= nstd; i++) print "<li>" esc(std[i]) "</li>"
+		print "</ul>"
+	}
+
+	if (nnck > 0) {
+		print "<h2>Not checked</h2>"
+		print "<ul>"
+		for (i = 1; i <= nnck; i++) print "<li>" esc(nck[i]) "</li>"
 		print "</ul>"
 	}
 }

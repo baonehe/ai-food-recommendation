@@ -10,7 +10,7 @@ New or changed behavior. Not when the request changes no behavior, which is `ref
 
 ## Chain
 
-The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`.
+The full chain: `/baozi-task`, `/baozi-plan`, `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`.
 
 ## Steps
 

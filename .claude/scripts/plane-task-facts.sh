@@ -60,13 +60,13 @@ printf 'kind\t%s\n' "$kind"
 printf 'hold\t%s\n' "$hold"
 printf 'target\t%s\n' "$target"
 
-for entry in requirement:/baozi-task plan:/baozi-plan progress:/baozi-implement test-report:/baozi-test review:/baozi-review summary:/baozi-ship lesson-learned:/baozi-learn; do
+for entry in requirement:/baozi-task plan:/baozi-plan progress:/baozi-implement test-report:/baozi-test review:/baozi-review summary:/baozi-handover lesson-learned:/baozi-learn; do
 	name=${entry%%:*}
 	cmd=${entry#*:}
 	[ -f "$DIR/$name.md" ] || continue
 	if [ "$name" = summary ]; then
 		case "$kind" in
-			quick) cmd=/baozi-quick ;;
+			quick) cmd=/baozi-quick-change ;;
 			investigation|prototype) cmd=/baozi-task ;;
 		esac
 	fi

@@ -61,7 +61,7 @@
      when nothing is needed. -->
 
 ## Open items
-<!-- Every open item /baozi-ship found, one line each, in the shape
+<!-- Every open item /baozi-handover found, one line each, in the shape
      `- Danger: <item>` for something that can break after the merge, or
      `- Test Result: <item>` for something not tested or not verified.
      "None." when there are none. summary-check.sh refuses any other shape. -->

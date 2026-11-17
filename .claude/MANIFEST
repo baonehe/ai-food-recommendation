@@ -2,8 +2,8 @@
 # install.sh removes exactly these on upgrade and leaves everything else
 # alone, so a project's own settings.local.json or custom agents survive.
 CLAUDE.md
-GUIDE.md
 MANIFEST
+CHANGELOG.md
 VERSION
 # The install record: every file the last install shipped, the checksum
 # of each as installed, and the checkout commit it came from. install.sh
@@ -13,7 +13,6 @@ VERSION
 .baozi-commit
 settings.json
 workflow.yml
-commands
 rules
 skills
 templates
@@ -26,6 +25,8 @@ workflows
 # Retired: no longer ship. Kept so an upgrade still removes an old copy.
 README.md
 docs
+commands
+GUIDE.md
 
 # Retired when the install record took the baozi- name. A project installed
 # before it has these, and they are Baozi's to remove.

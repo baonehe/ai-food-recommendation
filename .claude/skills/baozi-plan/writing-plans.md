@@ -12,7 +12,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 ## Scope check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans, one per subsystem. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs when the requirement was written. If it wasn't, suggest breaking this into separate plans, one per subsystem. Each plan should produce working, testable software on its own.
 
 ## File structure
 
@@ -140,7 +140,7 @@ Fix each issue inline, without a second review, and add a task for any spec requ
 
 After saving the plan, name how it gets executed. Which applies depends on what was written:
 
-**A freestanding multi-task plan.** Use `/baozi-implement-plan docs/plans/<filename>.md`. It works through one task at a time and ticks the plan's own `- [ ]` boxes on disk, so an interrupted session resumes where it stopped.
+**A freestanding multi-task plan.** Use `/baozi-run-plan docs/plans/<filename>.md`. It works through one task at a time and ticks the plan's own `- [ ]` boxes on disk, so an interrupted session resumes where it stopped.
 
 **A task's own `plan.md`.** Use `/baozi-implement`, which refuses to touch a file the plan did not declare. `/baozi-plan` already ends by naming it, so add nothing here.
 

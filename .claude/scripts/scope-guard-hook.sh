@@ -47,10 +47,45 @@ case "$dir" in
 *) exit 0 ;;
 esac
 
+field() { printf '%s' "$INPUT" | sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
+
+held=''
+held_known=false
+resolve_held() {
+	[ "$held_known" = false ] || return 0
+	held_known=true
+	agent=$(field agent_type)
+	role=false
+	case "$agent" in
+	baozi-coder|baozi-debugger|baozi-planner|baozi-tester|baozi-reviewer|baozi-shipper) role=true ;;
+	esac
+	transcript=$(field agent_transcript_path)
+	[ -n "$transcript" ] || transcript=$(field transcript_path)
+	for task in $(sh "$SCRIPTS/session-tasks.sh" "$PROJECT" "${agent:--}" "$transcript" 2>/dev/null); do
+		case " $active " in *" $task "*) held="$held $task" ;; esac
+	done
+	[ -n "$held" ] || { [ "$role" = true ] && held=$active; }
+	return 0
+}
+
+ignored=false
+(cd "$PROJECT" && git check-ignore -q -- "$rel") 2>/dev/null && ignored=true
+if [ "$ignored" = false ]; then
+	tracked=0
+	(cd "$PROJECT" && git ls-files --error-unmatch -- "$rel") >/dev/null 2>&1 || tracked=$?
+	if [ "$tracked" -eq 1 ]; then
+		resolve_held
+		session=$(field session_id)
+		for owner in ${held:--}; do
+			sh "$SCRIPTS/session-paths.sh" add "$PROJECT" "$rel" "$owner" "${session:--}" 2>/dev/null || true
+		done
+	fi
+fi
+
 case "$rel" in
 knowledge-base/*) exit 0 ;;
 esac
-(cd "$PROJECT" && git check-ignore -q -- "$rel") 2>/dev/null && exit 0
+[ "$ignored" = false ] || exit 0
 
 if [ "$active_count" -eq 1 ] && sh "$SCRIPTS/test-path.sh" "$rel"; then exit 0; fi
 
@@ -59,21 +94,7 @@ for task in $active; do
 	printf '%s\n' "$declared" | grep -Fxq -- "$rel" && exit 0
 done
 
-field() { printf '%s' "$INPUT" | sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
-
-agent=$(field agent_type)
-role=false
-case "$agent" in
-baozi-coder|baozi-debugger|baozi-planner|baozi-tester|baozi-reviewer|baozi-shipper) role=true ;;
-esac
-transcript=$(field agent_transcript_path)
-[ -n "$transcript" ] || transcript=$(field transcript_path)
-
-held=''
-for task in $(sh "$SCRIPTS/session-tasks.sh" "$PROJECT" "${agent:--}" "$transcript" 2>/dev/null); do
-	case " $active " in *" $task "*) held="$held $task" ;; esac
-done
-[ -n "$held" ] || { [ "$role" = true ] && held=$active; }
+resolve_held
 if [ -z "$held" ]; then
 	tasks=$(printf '%s' "$active" | sed 's/^ //; s/ /, /g')
 	note "$rel is outside the plan scope of $tasks, but this session is not a role of it"
@@ -90,7 +111,8 @@ decision=ask
 reason="scope-guard asks before this write: $shown is outside the plan scope of $tasks. If this write belongs to that task, stop and ask the user whether to add it. If it is unrelated work, the user can allow it. $add $off"
 if [ "$active_count" -eq 1 ]; then
 	decision=deny
-	reason="scope-guard blocked this write: $shown is outside the plan scope of $tasks. Leave it unchanged, record the blocked item in progress.md, and return to /baozi-plan. $add $off"
+	extend="sh .claude/scripts/scope-extend.sh . $tasks \\\"<why the change needs it>\\\" $shown"
+	reason="scope-guard blocked this write: $shown is outside the plan scope of $tasks. A coder or debugger whose change needs this path runs $extend and then writes again, as .claude/references/scope-check.md says. If scope-extend.sh exits 1 because another task is being built, leave the path unchanged, record it under Scope changes in progress.md, and return to /baozi-plan. Any other role leaves the path unchanged. $off"
 fi
 sh "$SCRIPTS/hook-block-log.sh" scope-guard "$rel" 2>/dev/null || true
 printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$decision" "$reason"

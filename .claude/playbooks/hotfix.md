@@ -10,7 +10,7 @@ An urgent bug with a known reproduction. Not when the fix needs a design choice,
 
 ## Chain
 
-The `/baozi-hotfix` steps, started by `/baozi-task` or `/baozi-hotfix`, then `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-ship`, and `/baozi-learn`. A hotfix that `task-size.sh` sizes trivial or small skips `/baozi-learn` unless asked.
+The `/baozi-hotfix` steps, started by `/baozi-task` or `/baozi-hotfix`, then `/baozi-implement`, `/baozi-test`, `/baozi-review`, `/baozi-handover`, and `/baozi-learn`. A hotfix that `task-size.sh` sizes trivial or small skips `/baozi-learn` unless asked.
 
 ## Steps
 

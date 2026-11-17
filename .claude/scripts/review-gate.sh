@@ -5,7 +5,7 @@ set -eu
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /baozi-ship cannot run." >&2
+		echo "✗ /baozi-handover cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -21,7 +21,7 @@ if [ ! -f "$REVIEW" ]; then
 		echo "✓ The review step is skipped by the user: $reason"
 		exit 0
 	fi
-	echo "✗ /baozi-ship cannot run." >&2
+	echo "✗ /baozi-handover cannot run." >&2
 	echo >&2
 	echo "This task has no review.md." >&2
 	echo >&2
@@ -86,23 +86,28 @@ repeats=$(printf '%s\n' "$parsed" | awk -F'\t' '
 [ -z "$repeats" ] || problems="$problems$repeats
 "
 
-if [ -n "$domains" ]; then
-	# Unquoted on purpose: one domain per word.
-	if refs=$(sh "$CLAUDE_DIR/scripts/review-refs.sh" "$PROJECT" $domains 2>&1); then
-		listed=$(printf '%s\n' "$parsed" | awk -F'\t' '$1 == "STD"')
-		for path in $(printf '%s\n' "$refs" | cut -f3 | sort -u); do
+for domain in $domains; do
+	case " code-review security-review spec standards " in
+	*" $domain "*) ;;
+	*) add "not a review domain: $domain. The domains are code-review, security-review, spec, and standards" ;;
+	esac
+done
+case " $domains " in
+*" standards "*)
+	listed=$(printf '%s\n' "$parsed" | awk -F'\t' '$1 == "STD"')
+	for page in CONVENTIONS.md ARCHITECTURE.md; do
+		if [ ! -f "$PROJECT/knowledge-base/$page" ] || grep -q 'kb:unfilled' "$PROJECT/knowledge-base/$page"; then
 			case "$listed" in
-			*"$path"*) ;;
-			*) add "not listed under Standards not recorded: $path" ;;
+			*"$page"*) ;;
+			*) add "not listed under Standards not recorded: $page" ;;
 			esac
-		done
-	else
-		add "$(printf '%s\n' "$refs" | sed 's/^✗ //' | head -n 1)"
-	fi
-fi
+		fi
+	done
+	;;
+esac
 
 if [ -n "$problems" ]; then
-	echo "✗ /baozi-ship cannot run."
+	echo "✗ /baozi-handover cannot run."
 	echo
 	echo "review.md is malformed:"
 	printf '%s' "$problems"
@@ -123,7 +128,7 @@ open=$(printf '%s\n' "$parsed" | awk -F'\t' '$1 == "OK" && $2 == "🔴" && $4 ==
 
 [ -z "$open" ] && exit 0
 
-echo "✗ /baozi-ship cannot run."
+echo "✗ /baozi-handover cannot run."
 echo
 printf '%s blocking finding(s) still open:\n' "$(printf '%s\n' "$open" | wc -l | tr -d ' ')"
 printf '%s\n' "$open" | while IFS= read -r line; do
@@ -133,5 +138,5 @@ echo
 echo "Why this is blocked: 🔴 means a recorded standard is violated, behaviour"
 echo "is wrong, or there is a vulnerability. 🟡 and 🟢 do not block."
 echo
-echo "  → /baozi-implement-review-fix"
+echo "  → /baozi-fix-review"
 exit 1
