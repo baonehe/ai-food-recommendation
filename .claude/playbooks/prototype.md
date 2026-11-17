@@ -19,7 +19,7 @@ A design choice that is cheaper to try than to argue, such as two layouts for on
 Pick a short slug without a stop, run `sh .claude/scripts/task-new.sh --kind prototype . <slug>`, and write no requirement. Then:
 
 1. Name the question, then sort it as UI or logic. UI asks how something should look and gets options on the real page. Logic asks whether a state or behaviour is right and gets an offline state page. A behaviour or timing question that needs no state page gets the smallest script that prints what it observes. Choose 3 options by default and at most 5. Change the layout, information order, or main action between options. A change only to colour or words is not another option.
-2. Create `prototype/<slug>` as a local branch from the task's starting commit, and a temporary worktree on that branch outside the project directory. This is the one exception to `/baozi-publish` owning every commit. Each prototype option must be committed locally before the worktree is removed. Do not push these commits.
+2. Create `prototype/<slug>` as a local branch from the task's starting commit, and a temporary worktree on that branch outside the project directory. This is the one exception to `/baozi-open-mr` owning every commit. Each prototype option must be committed locally before the worktree is removed. Do not push these commits.
 3. Build and inspect each option in the worktree.
    - For UI, put every option on the real page and select it with `?variant=<label>`. Use a new empty page only when no real page exists. Share one floating switcher at the bottom. It has previous and next arrows and the current option's label, updates `?variant=` so reloads and shared links keep the option, handles arrow keys except while focus is in an input, and is absent from production builds.
    - For logic, use `baozi-html-page` to make one offline HTML file. Put the pure logic module in its own script. Add a state panel whose fields use domain labels, one labelled button per action, and tabs for the happy path, a hard edge case, and a forbidden action. For a behaviour or timing script, keep only the code needed to print the observation.
@@ -47,5 +47,5 @@ The question and its UI or logic kind, the local branch, each option's commit an
 
 ## Related
 
-- [The task command](../commands/baozi-task.md)
+- [The task command](../skills/baozi-task/SKILL.md)
 - [The investigation playbook](investigation.md)

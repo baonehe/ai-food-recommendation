@@ -10,17 +10,17 @@ A text, style, or position change in a few lines. It changes no logic, no API, n
 
 ## Chain
 
-The steps of `/baozi-quick`, started by `/baozi-task` or `/baozi-quick`.
+The steps of `/baozi-quick-change`, started by `/baozi-task` or `/baozi-quick-change`.
 
 ## Steps
 
 ### In `/baozi-task`
 
-Run the steps of `/baozi-quick` with this request, and write no requirement. Stop here.
+Run the steps of `/baozi-quick-change` with this request, and write no requirement. Stop here.
 
-### In `/baozi-quick`
+### In `/baozi-quick-change`
 
-Follow `.claude/skills/baozi-quick/SKILL.md`.
+Follow `.claude/skills/baozi-quick-change/SKILL.md`.
 
 ## Evidence
 
@@ -32,7 +32,7 @@ A test that fails before the fix and passes after it, or a screenshot pair, and 
 
 ## Checks
 
-`quick-gate.sh` reads `max-files` and `sensitive-domains` from `.claude/quick.yml`, with defaults from `.claude/templates/quick.yml`. An empty `max-files` sets no file limit, and empty `sensitive-domains` allows every domain. The project override survives upgrades. The gate also checks the two optional limits in `CONVENTIONS.md`, `Quick max lines` and `Quick paths`. It leaves out a test file the change adds, so a rerun after the test is written gives the same answer. A test file that already existed and was edited counts like any other path. Whether the change touches logic is judgment.
+`quick-gate.sh` reads `max-files` and `sensitive-domains` from `.claude/switches.yml`, with defaults from `.claude/templates/switches.yml`. An empty `max-files` sets no file limit, and empty `sensitive-domains` allows every domain. The project override survives upgrades. The gate also checks the two optional limits in `CONVENTIONS.md`, `Quick max lines` and `Quick paths`. It leaves out a test file the change adds, so a rerun after the test is written gives the same answer. A test file that already existed and was edited counts like any other path. Whether the change touches logic is judgment.
 
 ## Summary shape
 

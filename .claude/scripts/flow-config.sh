@@ -7,7 +7,7 @@ usage: flow-config.sh <project-dir> <key>
        flow-config.sh <project-dir> dispatch <task-name>
 
 Prints one flow setting. Reads <project-dir>/.claude/switches.yml first, then
-.claude/flow.yml, then .claude/templates/flow.yml, key by key. Only flat "key: value" lines are read,
+.claude/flow.yml, then .claude/templates/switches.yml, key by key. Only flat "key: value" lines are read,
 and a "#" after a space starts a comment. With a task name, dispatch reads the
 "Dispatch:" line of knowledge-base/tasks/<task-name>/flow.md before both.
 
@@ -82,10 +82,12 @@ if [ -n "$TASK" ] && [ -f "$FLOW" ] && value=$(awk '
 	SOURCE="knowledge-base/tasks/$TASK/flow.md"
 elif value=$(lookup "$PROJECT/.claude/switches.yml"); then
 	SOURCE=.claude/switches.yml
-elif value=$(lookup "$PROJECT/.claude/flow.yml" || lookup "$CLAUDE_DIR/templates/flow.yml"); then
+elif value=$(lookup "$PROJECT/.claude/flow.yml"); then
 	SOURCE=.claude/flow.yml
+elif value=$(lookup "$CLAUDE_DIR/templates/switches.yml"); then
+	SOURCE=.claude/templates/switches.yml
 else
-	echo "flow-config.sh: no setting named '$KEY' in .claude/flow.yml or the template" >&2
+	echo "flow-config.sh: no setting named '$KEY' in .claude/switches.yml or the template" >&2
 	exit 1
 fi
 

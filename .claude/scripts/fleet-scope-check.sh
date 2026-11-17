@@ -110,9 +110,15 @@ else
 	fi
 fi
 
+sh "$SCRIPTS/session-paths.sh" outside "$PROJECT" "$TASK" < "$TMPD/changed" > "$TMPD/outside" 2>/dev/null || : > "$TMPD/outside"
+
 stray=""
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
+	if grep -Fxq -- "$path" "$TMPD/outside"; then
+		printf '⚠ Written outside this task, so not checked: %s\n' "$path" >&2
+		continue
+	fi
 	found=0
 	for glob in $writes; do
 		case "$path" in

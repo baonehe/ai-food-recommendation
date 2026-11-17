@@ -1,5 +1,5 @@
 commands:
-  - name: baozi-onboard
+  - name: baozi-setup-knowledgebase
     produces: knowledge-base/
     phase: setup
   - name: baozi-knowledge
@@ -8,7 +8,6 @@ commands:
   - name: baozi-task
     produces: requirement.md
     phase: task
-    sp: .claude/references/brainstorming/brainstorming.md
   - name: baozi-plan
     produces: plan.md
     phase: task
@@ -23,7 +22,7 @@ commands:
   - name: baozi-review
     produces: review.md
     phase: task
-  - name: baozi-ship
+  - name: baozi-handover
     produces: summary.md
     phase: task
     sp: verification-before-completion
@@ -31,7 +30,6 @@ commands:
     produces: lesson-learned.md
     phase: task
 
-  # Outside the artifact chain. User-invoked routes may name one as a next step.
   - name: baozi-guardrails
     produces: committed hook and module-boundary configuration, plus the Module boundary check in CONVENTIONS.md
     chain: false
@@ -40,11 +38,11 @@ commands:
     produces: knowledge-base/loops/<slug>.md for loop, questionnaire.md in the named task folder for questionnaire, none for grill, wait-what, and why
     chain: false
     why: Interviews, re-explains, packages questions, reads history, or specifies one loop the user asks for, and changes no task state
-  - name: baozi-tickets
+  - name: baozi-split-plan
     produces: approved child requirement.md and plan.md files, plus optional Plane work items
     chain: false
     why: Splits a Draft plan the user chooses to break up, then returns the approved children to the existing task chain
-  - name: baozi-map
+  - name: baozi-roadmap
     produces: knowledge-base/maps/<slug>.md and investigation or prototype tasks
     chain: false
     why: Tracks a multi-session goal locally and opens approved tasks for its unknown decisions
@@ -52,28 +50,28 @@ commands:
     produces: .parallel/sessions.json (subagent/orca modes only)
     chain: false
     why: Runs tasks that already passed the gates above; it weakens none of them
-  - name: baozi-publish
+  - name: baozi-open-mr
     produces: a pushed branch and one MR
     chain: false
-    why: Follows /baozi-ship only for a user who authorized publication; /baozi-ship itself never pushes
+    why: Follows /baozi-handover only for a user who authorized publication; /baozi-handover itself never pushes
   - name: baozi-plane
     produces: Plane tickets, child issues, links, work item comments, and task folders started from Plane bugs or GitHub and GitLab issues (outside the repo, except the task folders)
     chain: false
     why: Creates and links Plane work items, gives each issue a task, and copies task files to Plane on request; no task state depends on Plane, and clear deletes a ticket only when the user asks
-  - name: baozi-implement-plan
+  - name: baozi-run-plan
     produces: none (ticks the plan file's own checkboxes)
     chain: false
     why: Executes a freestanding docs/plans/*.md file, not a knowledge-base task. Nothing about it belongs in the per-task chain above
-  - name: baozi-implement-debug
+  - name: baozi-debug
     produces: none (fixes the plan, the code, or the test, never all three)
     chain: false
     sp: systematic-debugging
     resumes: baozi-test
     why: Only runs when task-list.sh reports a failed test-report.md; every other task skips it entirely
-  - name: baozi-implement-review-fix
+  - name: baozi-fix-review
     produces: none (ticks review.md's own 🔴 checkboxes)
     chain: false
-    sp: .claude/skills/baozi-implement-review-fix/receiving-code-review.md
+    sp: .claude/skills/baozi-fix-review/receiving-code-review.md
     resumes: baozi-review
     why: Only runs when task-list.sh reports open 🔴 findings; every other task skips it entirely
   - name: baozi-pause
@@ -85,11 +83,11 @@ commands:
     chain: false
     resumes: baozi-implement
     why: An urgent bug writes the artifacts of /baozi-task and /baozi-plan under one yes, so it replaces both rather than following either; plan-gate.sh holds a hotfix to a test in scope, and every gate from /baozi-implement on still applies
-  - name: baozi-quick
+  - name: baozi-quick-change
     produces: summary.md (Kind quick), one commit, and its push
     chain: false
-    why: A text, style, or position change runs the quick playbook's seven steps in one command and writes no requirement or plan; quick-gate.sh moves a change into the security, api, or data domain to the full chain
-  - name: baozi-verify
+    why: A text, style, or position change runs the quick playbook's seven steps in one command and writes no requirement or plan; quick-gate.sh moves a change into the security or data domain to the full chain
+  - name: baozi-verify-features
     produces: .claude/skills/verify-<app>/SKILL.md and knowledge-base/features/
     chain: false
     why: Runs once per project, before any task needs a live check; the skill it writes is what /baozi-test later drives, and no task state depends on the command

@@ -17,6 +17,7 @@
 #   OK<TAB>sec<TAB>domain<TAB>ticked<TAB>fp<TAB>text<TAB>raised
 #   BAD<TAB>sec<TAB>line       a finding in any other form, or a non-list line
 #   STD<TAB>line               a non-blank line under Standards not recorded
+#   NCK<TAB>line               a non-blank line under Not checked
 #
 # A severity section starts at an ATX or setext heading whose text contains
 # 🔴, 🟡, or 🟢, or is the template's own words without the emoji: Blocking,
@@ -37,7 +38,7 @@
 #
 # with any list marker. Anything else, a plain bullet or an empty checkbox
 # included, is BAD. ticked is 1 for [x] or [X]. fp is 1 when the finding
-# ends in `· false positive: <reason>`, the mark /baozi-implement-review-fix
+# ends in `· false positive: <reason>`, the mark /baozi-fix-review
 # puts on a finding the user rejected. The marker with no reason is BAD.
 #
 # With -v source=1, each OK also emits SOURCE, the physical line number,
@@ -61,6 +62,7 @@ function heading(text, level,    name, sec) {
 	else if (text ~ /🟡/) sec = "🟡"
 	else if (text ~ /🟢/) sec = "🟢"
 	else if (text ~ /Standards not recorded/) sec = "std"
+	else if (text ~ /Not checked/) sec = "nck"
 	else {
 		name = tolower(text)
 		gsub(/^[ \t]+|[ \t#]+$/, "", name)
@@ -146,6 +148,7 @@ END {
 			continue
 		}
 		if (section == "std") { if (line ~ /[^ \t]/) print "STD\t" line; continue }
+		if (section == "nck") { if (line ~ /[^ \t]/) print "NCK\t" line; continue }
 		if (section == "") continue
 		if (!islist(line)) {
 			if (line ~ /[^ \t]/) print "BAD\t" section "\t" line

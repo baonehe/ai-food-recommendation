@@ -10,7 +10,7 @@ argument-hint: "[resume] [task-name]"
 
 `/baozi-pause resume [task-name]` picks up a task that `/baozi-pause` stopped. It reads the note and the task's artifacts, checks every claim in the note against the working tree, deletes the note, and runs the one command the note names.
 
-Neither commits, pushes, or opens a PR. The working tree survives a restart. `/baozi-publish` owns every commit of task work, and its Rules section names the exceptions.
+Neither commits, pushes, or opens a PR. The working tree survives a restart. `/baozi-open-mr` owns every commit of task work, and its Rules section names the exceptions.
 
 When the first word of `$ARGUMENTS` is `resume`, follow Resume with the rest as the task name. Otherwise follow Pause with `$ARGUMENTS` as the task name.
 
@@ -34,7 +34,23 @@ When the first word of `$ARGUMENTS` is `resume`, follow Resume with the rest as 
    - The branch from `git branch --show-current` must equal the one in **State**. When it differs, show both and ask which to use, then **stop** until the user answers.
    - The last commit from `git log -1 --format='%h %s'` and the paths from `git status --short` must match **State**. Report each difference. The tree is the truth, so continue with what it shows.
    - Rerun the one cheapest check **Verified** names. A failure goes in the report, and the task continues from the tree's real state.
-4. Hand over. Delete `resume.md`, then read the file of the command under **Next action**, `.claude/commands/<name>.md` or `.claude/skills/<name>/SKILL.md`, and follow its steps for this task.
+4. Hand over. Delete `resume.md`, then read the file of the command under **Next action**, `.claude/skills/<name>/SKILL.md`, and follow its steps for this task. When **Next action** names a command in the left column of Renamed commands, use the command beside it.
+
+## Renamed commands
+
+A note written before these commands were renamed may name a command by its old name.
+
+| Old name | Current name |
+| --- | --- |
+| `/baozi-ship` | `/baozi-handover` |
+| `/baozi-publish` | `/baozi-open-mr` |
+| `/baozi-tickets` | `/baozi-split-plan` |
+| `/baozi-map` | `/baozi-roadmap` |
+| `/baozi-implement-debug` | `/baozi-debug` |
+| `/baozi-implement-review-fix` | `/baozi-fix-review` |
+| `/baozi-implement-plan` | `/baozi-run-plan` |
+| `/baozi-verify` | `/baozi-verify-features` |
+| `/baozi-quick` | `/baozi-quick-change` |
 
 ## Rules
 

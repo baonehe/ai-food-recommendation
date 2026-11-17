@@ -17,6 +17,6 @@ Run `sh .claude/scripts/task-approve.sh both . <task-name>`. When the caller nam
 
 ## Related
 
-- [The task command](../commands/baozi-task.md)
+- [The task command](../skills/baozi-task/SKILL.md)
 - [The plan command](../skills/baozi-plan/SKILL.md)
 - [The hotfix command](../skills/baozi-hotfix/SKILL.md)

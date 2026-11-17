@@ -58,13 +58,19 @@ else
 	} | sed 's/^"\(.*\)"$/\1/' | grep -v '^$' | sh "$SCRIPTS/baozi-paths.sh" "$PROJECT" | sort -u > "$TMPD/changed" || true
 fi
 
+sh "$SCRIPTS/session-paths.sh" outside "$PROJECT" "$TASK" < "$TMPD/changed" > "$TMPD/outside" 2>/dev/null || : > "$TMPD/outside"
+
 stray=""
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
 	case "$path" in
-	knowledge-base/*|"$PAGES"/*|.claude/plane.yml) continue ;;
+	knowledge-base/*|"$PAGES"/*|.claude/plane.yml|.claude/switches.yml) continue ;;
 	esac
 	if grep -Fxq -- "$path" "$TMPD/declared" "$TMPD/others"; then
+		continue
+	fi
+	if grep -Fxq -- "$path" "$TMPD/outside"; then
+		printf '⚠ Written outside this task, so not checked: %s\n' "$path" >&2
 		continue
 	fi
 	if [ "$other_active" -eq 0 ] && sh "$SCRIPTS/test-path.sh" "$path"; then
@@ -82,6 +88,11 @@ printf '%s' "$stray" | while IFS= read -r p; do
 	[ -n "$p" ] && printf '  ! %s\n' "$p"
 done
 echo
-echo "Either add these to the scope list in plan.md and say why,"
-echo "or revert them. Do not widen the scope silently."
+if [ "$other_active" -eq 0 ]; then
+	echo "This is the only task being built, so keep them and record why:"
+	echo "  sh .claude/scripts/scope-extend.sh . $TASK \"<why the change needs it>\" <path>..."
+else
+	echo "Another task is being built in this working tree, so revert them"
+	echo "and record each under Scope changes in progress.md."
+fi
 exit 1

@@ -7,6 +7,8 @@ usage() {
 	echo "       flow-next.sh --init <project-dir> <task-name> <preset>" >&2
 	echo "       flow-next.sh --approve <project-dir> <task-name>" >&2
 	echo "       flow-next.sh --log <project-dir> <task-name> <event> <text>" >&2
+	echo "       flow-next.sh --add <project-dir> <task-name> <role> <reason>" >&2
+	echo "       flow-next.sh --drop <project-dir> <task-name> <role> <reason>" >&2
 	echo "Prints <action><TAB><reason>. The action is a role, stop, or done." >&2
 	exit 2
 }
@@ -17,6 +19,8 @@ case "${1:-}" in
 --init) MODE=init; [ $# -eq 4 ] || usage; shift ;;
 --approve) MODE=approve; [ $# -eq 3 ] || usage; shift ;;
 --log) MODE=log; [ $# -eq 5 ] || usage; shift ;;
+--add) MODE=add; [ $# -eq 5 ] || usage; shift ;;
+--drop) MODE=drop; [ $# -eq 5 ] || usage; shift ;;
 *) [ $# -eq 2 ] || usage ;;
 esac
 
@@ -107,6 +111,64 @@ if [ "$MODE" = log ]; then
 	'' | *"$NL"*) echo "✗ the text must be one non-empty line" >&2; exit 2 ;;
 	esac
 	log_line "$3" "$4"
+	exit 0
+fi
+
+if [ "$MODE" = add ] || [ "$MODE" = drop ]; then
+	case "$ROLES" in
+	*" $3 "*) ;;
+	*) echo "✗ unknown role: $3" >&2; exit 2 ;;
+	esac
+	case "$4" in
+	'' | *"$NL"*) echo "✗ the reason must be one non-empty line" >&2; exit 2 ;;
+	esac
+	tmp=$(mktemp "$FLOW.XXXXXX")
+	if [ "$MODE" = add ]; then
+		where=$(awk '
+			/^- \[ \] [^ ]+$/ { print "before " substr($0, 7); found = 1; exit }
+			END { if (!found) print "after the last step" }
+		' "$FLOW")
+		ROLE=$3 awk '
+			BEGIN { role = ENVIRON["ROLE"] }
+			/^- \[[ x]\] [^ ]+$/ { last = NR }
+			{ line[NR] = $0 }
+			/^- \[ \] [^ ]+$/ && !at { at = NR }
+			END {
+				if (!at) at = last + 1
+				for (i = 1; i <= NR; i++) {
+					if (i == at) print "- [ ] " role
+					print line[i]
+				}
+				if (at > NR) print "- [ ] " role
+			}
+		' "$FLOW" > "$tmp"
+		if ! grep -qE '^- \[[ x]\] [^ ]+$' "$FLOW"; then
+			rm -f "$tmp"
+			echo "✗ flow.md lists no step" >&2
+			exit 1
+		fi
+		mv "$tmp" "$FLOW"
+		log_line decide "added $3 $where: $4"
+		exit 0
+	fi
+	case "$3" in
+	baozi-tester | baozi-reviewer | baozi-shipper)
+		rm -f "$tmp"
+		echo "✗ $3 writes the report a ship gate reads, so it stays in the flow" >&2
+		exit 1
+		;;
+	esac
+	if ! grep -qxF -- "- [ ] $3" "$FLOW"; then
+		rm -f "$tmp"
+		echo "✗ flow.md has no open $3 step" >&2
+		exit 1
+	fi
+	ROLE=$3 awk '
+		!done && $0 == "- [ ] " ENVIRON["ROLE"] { done = 1; next }
+		{ print }
+	' "$FLOW" > "$tmp"
+	mv "$tmp" "$FLOW"
+	log_line decide "dropped $3: $4"
 	exit 0
 fi
 
@@ -214,7 +276,7 @@ decide() {
 			fi
 			;;
 		1)
-			security=$(open_findings 🔴 security)
+			security=$(open_findings 🔴 security-review)
 			if [ "$security" -gt 0 ] && ! grep -q -x -- "- security $((review_rounds + 1)): approved by the user" "$FLOW"; then
 				ACTION=stop; SECURITY_STOP=1
 				REASON="review.md has $security open 🔴 security finding(s), so the user decides before a fix runs, then flow-next.sh --approve"

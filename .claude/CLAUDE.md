@@ -23,7 +23,7 @@ Every rule here holds when no command is running. A command adds its own.
 - A Bash line is refused when any command in it is outside the allowlist in `settings.local.json`
 - Read an exit code from the tool result. Never add `echo $?` to a line
 - The user can type every `/baozi-*` command. A `→ Next:` line names the command to type
-- The user may answer yes or ask for the work in their own words instead, and Claude then runs the command through the Skill tool, except `/baozi-publish`, `/baozi-onboard`, and `/baozi-upgrade`, which only the user runs
+- The user may answer yes or ask for the work in their own words instead, and Claude then runs the command through the Skill tool, except `/baozi-open-mr`, `/baozi-setup-knowledgebase`, and `/baozi-upgrade`, which only the user runs
 - No command writes inside `.claude/`, which every upgrade replaces, unless its own Rules name an exception. An upgrade keeps a file the project edited, and `sh .claude/scripts/edited-diff.sh .` prints the edit to carry back to Baozi
 - Before giving work to a `baozi-*` role, by the user's words or a command's step, follow `.claude/references/role-tab.md`. A role whose slot in `.claude/agents/orca-tabs.yml` names an open tab gets the work in that tab, not through the Agent tool, unless the task's dispatch is `subagent`
 
@@ -45,7 +45,7 @@ Every rule here holds when no command is running. A command adds its own.
 
 ## Where to look
 
-- `.claude/commands/` → `/baozi-help`, `/baozi-task`, and the three commands only the user runs; `.claude/skills/<baozi-name>/` → every other command
-- `.claude/GUIDE.md` → the user guide by situation; `/baozi-help` prints its summary
+- `.claude/skills/<baozi-name>/` → every `/baozi-*` command
+- `.claude/references/settings.md` → every key of every yaml file Baozi ships, with its default and effect. Read it instead of expecting a comment in the yaml
 - `.claude/workflow.yml` → command order
 - `.claude/rules/components.md` → callout and status vocabulary

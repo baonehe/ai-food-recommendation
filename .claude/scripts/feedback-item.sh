@@ -2,7 +2,7 @@
 set -eu
 
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-TPL="$CLAUDE_DIR/skills/baozi-assistant/feedback-template.md"
+TPL="$CLAUDE_DIR/skills/baozi-help/feedback-template.md"
 CATALOG="$CLAUDE_DIR/skills/baozi-audit/catalog.md"
 CONF_TPL="$CLAUDE_DIR/templates/developer/feedback.yml"
 NAME_MAX=120

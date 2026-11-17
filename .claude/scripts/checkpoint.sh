@@ -12,7 +12,7 @@
 # baozi-librarian or baozi-planner step that runs before the task has a plan.md.
 #
 # squash undoes the task's checkpoints with a soft reset to the commit before the
-# oldest one, so the work stays staged for the one commit /baozi-publish writes.
+# oldest one, so the work stays staged for the one commit /baozi-open-mr writes.
 # It rewrites nothing older than the first checkpoint. It refuses, and changes
 # nothing, when a commit that is not a checkpoint of this task sits after the
 # first one, when a merge does, when the first one is a root commit, or when the

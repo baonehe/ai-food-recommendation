@@ -66,8 +66,9 @@ if [ "$ACTION" = ready ]; then
 	esac
 fi
 
-TPL="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)/templates/orca-tabs.yml"
-tab_roles() { sed -n 's/^\(baozi-[a-z-]*\):.*/\1/p' "$TPL"; }
+tab_roles() {
+	printf '%s\n' baozi-conductor baozi-librarian baozi-planner baozi-coder baozi-tester baozi-debugger baozi-reviewer baozi-shipper
+}
 
 case "$ACTION" in
 slots | tab | set-tab)
@@ -127,7 +128,7 @@ ensure_tabs() {
 	f=$(tabfile "$1")
 	if [ ! -f "$f" ]; then
 		mkdir -p "$(dirname -- "$f")"
-		cp "$TPL" "$f"
+		tab_roles | sed 's/$/:/' > "$f"
 		return 0
 	fi
 	for r in $(tab_roles); do

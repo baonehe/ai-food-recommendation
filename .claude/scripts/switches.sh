@@ -3,7 +3,7 @@
 #
 # Prints every Baozi switch as one row of four tab-separated fields:
 #   name    hook:<name>, guard:<name>, flow.<key>, quick.<key>, autonomy.level,
-#           parallel.mode, or code-map.chars
+#           parallel.mode, parallel.kind, or code-map.chars
 #   value   on or off for a hook or a guard, the setting for the rest, "-" when
 #           it is empty, "invalid" when its file holds a value Baozi refuses
 #   source  default, file, or environment
@@ -13,6 +13,7 @@
 # BAOZI_DISABLED_GUARDS, or, when that variable is empty, in the disabled-hooks
 # or disabled-guards line of .claude/switches.yml. Flow and quick keys read
 # .claude/switches.yml, then the older flow.yml or quick.yml, then the template.
+# Parallel keys read parallel-<key> there, then the older parallel.yml.
 #
 # Exit 0 on success, 2 on a bad argument.
 set -eu
@@ -120,10 +121,19 @@ level=$(sh "$CLAUDE_DIR/scripts/autonomy-level.sh" "$PROJECT" 2>/dev/null || pri
 if [ -f "$PROJECT/.claude/autonomy.yml" ]; then src=file; else src=default; fi
 row autonomy.level "${level%%"$TAB"*}" "$src" "${level#*"$TAB"}"
 
-mode=$(lookup "$PROJECT/.claude/parallel.yml" mode || true)
-if [ -n "$mode" ]; then row parallel.mode "$mode" file .claude/parallel.yml
-else row parallel.mode manual default ''
-fi
+parallel_row() {
+	if value=$(lookup "$SWITCHES" "parallel-$1"); then
+		src=file note=.claude/switches.yml
+	elif value=$(lookup "$PROJECT/.claude/parallel.yml" "$1"); then
+		src=file note=.claude/parallel.yml
+	else
+		value=$(lookup "$CLAUDE_DIR/templates/switches.yml" "parallel-$1" || true)
+		src=default note=
+	fi
+	row "parallel.$1" "$value" "$src" "$note"
+}
+parallel_row mode
+parallel_row kind
 
 chars=${BAOZI_CODE_MAP_CHARS:-${BAOOS_CODE_MAP_CHARS:-}}
 if [ -n "$chars" ]; then row code-map.chars "$chars" environment BAOZI_CODE_MAP_CHARS
