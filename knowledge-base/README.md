@@ -1,8 +1,8 @@
 # Knowledge Base
 
-Built with baoOS 4.4.0.
+Built with Baozi 5.1.0.
 
-Fill top to bottom. `/b-task`, `/b-plan` and `/b-implement` stay blocked
+Fill top to bottom. `/baozi-task`, `/baozi-plan` and `/baozi-implement` stay blocked
 until every item under **Required** is ticked.
 
 `[-]` marks a section this project does not have.
@@ -15,6 +15,7 @@ until every item under **Required** is ticked.
 - [x] operations/setup.md
 - [x] SCOPE.md
 - [x] TESTING.md
+- [ ] WORKFLOW.md
 
 ## First week
 
@@ -35,7 +36,7 @@ until every item under **Required** is ticked.
 - Client documentation is linked, never copied.
 - `tasks/` is a work log. Never cite it as knowledge.
 - Pages outside **Required** are created the first time
-  `/b-knowledge <section>` opens them. No database, no HTTP API, no
+  `/baozi-knowledge <section>` opens them. No database, no HTTP API, no
   Docker? Mark that section not applicable there instead.
-- Update through `/b-knowledge <section>`, not by hand, so this
+- Update through `/baozi-knowledge <section>`, not by hand, so this
   dashboard stays accurate.
