@@ -7,6 +7,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 ## Ongoing
 
 - [2026-11-18-rename-db-schema-version](2026-11-18-rename-db-schema-version/requirement.md) · reviewed · next `/baozi-fix-review`
+- [2026-11-18-frontend-db-schema-version](2026-11-18-frontend-db-schema-version/requirement.md) · implementing · next `/baozi-implement`
 
 ## Pending
 
