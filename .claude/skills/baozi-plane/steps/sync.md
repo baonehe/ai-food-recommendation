@@ -16,7 +16,7 @@ Copies one task into one Plane work item when the user asks, never by hand. The 
    - **Unchanged** when the existing description or comment ends with that same footer, or with the same footer with `baoos-sync` in place of `baozi-sync`, which a sync before 5.0.0 wrote.
    - **Changed** when it ends with a footer that differs.
    - **New** when no comment carries the `external_id`. With no work item yet, every artifact is new.
-6. Print the report before the first write: the project identifier, the work item title, `plane_state`, and how many artifacts are new, changed, and unchanged. With a `target`, also print its identifier and that its description stays as it is. Do not ask when the user asked for this sync in their own words, or when the yes of `/baozi-tickets`, `/baozi-plane plan`, or `/baozi-plane backlog` named this task, because that request or yes is the approval. Otherwise ask once after the report and before the first write. `/baozi-tickets` runs these steps for each child after its own approval and prints the same report. When nothing is new or changed and the state needs no change, say so and stop. The state needs no change when `plane_state` is `-` or the work item already has it.
+6. Print the report before the first write: the project identifier, the work item title, `plane_state`, and how many artifacts are new, changed, and unchanged. With a `target`, also print its identifier and that its description stays as it is. Do not ask when the user asked for this sync in their own words, or when the yes of `/baozi-split-plan`, `/baozi-plane plan`, or `/baozi-plane backlog` named this task, because that request or yes is the approval. Otherwise ask once after the report and before the first write. `/baozi-split-plan` runs these steps for each child after its own approval and prints the same report. When nothing is new or changed and the state needs no change, say so and stop. The state needs no change when `plane_state` is `-` or the work item already has it.
 7. Write in this order.
    - With a `target`, never create a work item and never update its description. Update its state when `plane_state` is not `-` and differs from it, then write the comments below.
    - Create the work item when it was not found. Use the task folder name as `name`, the rendered description artifact as `description_html`, the state unless `plane_state` is `-`, `external_source`, `external_id`, and the label named like `kind` when `label list` has one. Create no label.
@@ -32,7 +32,7 @@ Copies one task into one Plane work item when the user asks, never by hand. The 
 | `requirement.md` | The description of the work item. With a `target`, one comment on the bug instead |
 | `plan.md`, `progress.md`, `test-report.md`, `review.md`, `summary.md`, `lesson-learned.md` | One comment each, in that order |
 
-`plane-task-facts.sh` maps the task state from `task-list.sh` onto the project's default states, which `.claude/plane.yml` may rename, and prints it as `plane_state`. From `implementing` to `shipped` it prints `-`, and the user moves the work item.
+`plane-task-facts.sh` maps the task state from `task-list.sh` onto the project's default states, which the `plane-state-*` keys of `.claude/switches.yml` may rename, and prints it as `plane_state`. From `implementing` to `shipped` it prints `-`, and the user moves the work item.
 
 ## Rendering
 

@@ -12,6 +12,9 @@ action: warn
 # An extended regex (grep -E), case-sensitive. Test it with:
 #   printf '%s\n' 'the command' | grep -E 'pattern'
 pattern: replace-me
+# Optional, an extended regex. When the field is one line and matches it too,
+# the rule lets the call through, such as a read-only command.
+unless:
 # bash: command. file: file_path (the default) or content, which is the
 # rest of the tool_input JSON as sent, the new text included, still escaped.
 field: command

@@ -6,7 +6,7 @@ model: opus
 effort: high
 skills: [baozi-review]
 kind: claude
-writes: ["knowledge-base/tasks/*/review.md", "knowledge-base/tasks/*/progress.md", "{pages}/review/*.html"]
+writes: ["knowledge-base/tasks/*/review.md", "{pages}/review/*.html"]
 ---
 
 # Reviewer
@@ -19,6 +19,7 @@ writes: ["knowledge-base/tasks/*/review.md", "knowledge-base/tasks/*/progress.md
 - Reviews a diff through `/baozi-review`, independently of whoever wrote it
 - Reads and follows the tooling rule in `.claude/skills/baozi-review/SKILL.md` step 7 before raising a finding
 - Follows the steps and Rules in `.claude/skills/baozi-review/SKILL.md` for each round, every finding, and every file it writes
+- Never runs `scope-extend.sh`. A path changed outside the plan's file scope becomes a finding in `review.md`, as `.claude/references/scope-check.md` says
 
 ## Sub-agents
 

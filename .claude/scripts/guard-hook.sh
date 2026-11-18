@@ -94,7 +94,7 @@ field() { awk -F'\t' -v k="$2" '$1 == k { print substr($0, length(k) + 2); exit 
 check() {
 	f=$1
 	parse "$f" > "$TMP/rule" 2>/dev/null || { note "$f: no frontmatter between --- lines, skipped"; return; }
-	bad=$(awk -F'\t' '$1 !~ /^(name|event|action|pattern|field|if_exists|enabled|body)$/ { print $1 }' "$TMP/rule" | head -n 1)
+	bad=$(awk -F'\t' '$1 !~ /^(name|event|action|pattern|unless|field|if_exists|enabled|body)$/ { print $1 }' "$TMP/rule" | head -n 1)
 	[ -z "$bad" ] || { note "$f: unknown key '$bad', skipped"; return; }
 
 	name=$(field "$TMP/rule" name)
@@ -126,6 +126,11 @@ check() {
 	[ -n "$pattern" ] || { note "$f: no pattern, skipped"; return; }
 	printf '' | grep -E -- "$pattern" > /dev/null 2>&1
 	[ $? -le 1 ] || { note "$f: pattern is not a valid extended regex, skipped"; return; }
+	unless=$(field "$TMP/rule" unless)
+	if [ -n "$unless" ]; then
+		printf '' | grep -E -- "$unless" > /dev/null 2>&1
+		[ $? -le 1 ] || { note "$f: unless is not a valid extended regex, skipped"; return; }
+	fi
 	message=$(field "$TMP/rule" body)
 	[ -n "$message" ] || { note "$f: no message after the frontmatter, skipped"; return; }
 
@@ -147,6 +152,10 @@ check() {
 		[ -n "$file_path" ] && { [ -e "$file_path" ] || [ -L "$file_path" ]; } || return
 	fi
 	grep -qE -- "$pattern" "$TMP/$subject" 2>/dev/null || return
+	if [ -n "$unless" ] && [ "$(awk 'END { print NR }' "$TMP/$subject")" -le 1 ] \
+		&& grep -qE -- "$unless" "$TMP/$subject" 2>/dev/null; then
+		return
+	fi
 
 	if [ "$action" = block ]; then
 		if [ "$2" = shipped ]; then

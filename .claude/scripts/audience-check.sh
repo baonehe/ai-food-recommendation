@@ -13,9 +13,9 @@ is_exception() {
 	quick.yml)                 return 0 ;;
 	flow.yml)                  return 0 ;;
 	parallel.yml)              return 0 ;;  # per-project config, deliberately not MANIFEST-owned
-	plane.yml)                 return 0 ;;  # per-project overrides of templates/plane.yml, likewise
+	plane.yml)                 return 0 ;;  # older per-project Plane settings, now plane-* keys of switches.yml, likewise
 	backlog.yml)               return 0 ;;
-	pages.yml)                 return 0 ;;  # the project's HTML pages folder, copied from templates/pages.yml, likewise
+	pages.yml)                 return 0 ;;  # older per-project HTML pages folder, now pages-dir in switches.yml, likewise
 	autonomy.yml)              return 0 ;;  # per-project choice copied from templates/autonomy.yml, likewise
 	switches.yml)              return 0 ;;  # per-project copy of templates/switches.yml, likewise
 	agents/orca-tabs.yml)      return 0 ;;

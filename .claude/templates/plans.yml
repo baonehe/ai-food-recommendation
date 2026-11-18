@@ -1,5 +1,4 @@
 plans:
-  # Paths are relative to this file's own directory.
   - file: 01-example.md
     title: What this plan delivers, in a few words
     created: 2026-01-01

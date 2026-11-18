@@ -28,7 +28,7 @@ Every grade needs evidence, and the score script counts a grade without it as 0.
 - In a run, the command typed and what it printed or wrote.
 - For N/A, the reason in the evidence cell.
 
-A `/baozi-review` question counts as 2 when its domain is selected for the case's change, by the domain's built-in triggers or by a row in the Review triggers table of `knowledge-base/CONVENTIONS.md`, which `skill-select.sh` adds to them. Otherwise it is at most 1. In a downstream project, read its own Review triggers table. A paper pass on Baozi itself has no project knowledge base, so grade the mechanism. There, a stack the built-in triggers miss does not hold a case at 1, because a project on that stack can declare its paths and call style in Review triggers.
+A `/baozi-review` case counts as 2 on paper when the Spec or Standards axis in `.claude/skills/baozi-review/SKILL.md` names it. A case that only the built-in `code-review` or `security-review` covers is at most 1 on paper, because their questions live inside Claude Code, and a run pass settles it. `security-review` runs only in round 1 and only with an `origin` remote, so a case that needs it in a later round is at most 1.
 
 ## Paper pass
 

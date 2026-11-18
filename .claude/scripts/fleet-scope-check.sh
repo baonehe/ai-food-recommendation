@@ -5,6 +5,8 @@ set -f
 usage() {
 	echo "usage: fleet-scope-check.sh <project-dir> <role> <task-name>" >&2
 	echo "       fleet-scope-check.sh snapshot <project-dir> <task-name>" >&2
+	echo "       fleet-scope-check.sh changed <project-dir> <task-name>" >&2
+	echo "  changed prints every path that changed since the snapshot, and exits 1 with no snapshot" >&2
 	echo "  A writes glob may hold {pages}, which becomes the dir pages-config.sh prints" >&2
 	exit 2
 }
@@ -13,8 +15,8 @@ usage() {
 
 SCRIPTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-if [ "$1" = snapshot ]; then
-	MODE=snapshot
+if [ "$1" = snapshot ] || [ "$1" = changed ]; then
+	MODE=$1
 	DIR=$2
 	ROLE=''
 	TASK=$3
@@ -71,6 +73,21 @@ if [ "$MODE" = snapshot ]; then
 	exit 0
 fi
 
+changed_since() {
+	awk -F'\t' '
+		FILENAME == ARGV[1] { before[$1] = $2; next }
+		{ seen[$1] = 1; if (!($1 in before) || before[$1] != $2) print $1 }
+		END { for (p in before) if (!(p in seen)) print p }
+	' "$SNAP" "$TMPD/now" | sort -u
+}
+
+if [ "$MODE" = changed ]; then
+	[ -f "$SNAP" ] || { echo "✗ no scope snapshot for $TASK in $PROJECT" >&2; exit 1; }
+	state_of "$PROJECT" > "$TMPD/now"
+	changed_since
+	exit 0
+fi
+
 writes=$(sh "$SCRIPTS/fleet-agent.sh" "$PROJECT" "$ROLE" writes)
 case "$writes" in
 *'{pages}'*)
@@ -94,11 +111,7 @@ if [ ! -f "$SNAP" ]; then
 	cut -f1 "$TMPD/now" > "$TMPD/changed"
 else
 	state_of "$PROJECT" > "$TMPD/now"
-	awk -F'\t' '
-		FILENAME == ARGV[1] { before[$1] = $2; next }
-		{ seen[$1] = 1; if (!($1 in before) || before[$1] != $2) print $1 }
-		END { for (p in before) if (!(p in seen)) print p }
-	' "$SNAP" "$TMPD/now" | sort -u > "$TMPD/changed"
+	changed_since > "$TMPD/changed"
 	grep -v -x -F -e 'knowledge-base/README.md' -e 'knowledge-base/tasks/README.md' \
 		-e "knowledge-base/tasks/$TASK/flow.md" -e "knowledge-base/tasks/$TASK/steps.yml" "$TMPD/changed" > "$TMPD/judged" || true
 	mv "$TMPD/judged" "$TMPD/changed"
@@ -110,9 +123,15 @@ else
 	fi
 fi
 
+sh "$SCRIPTS/session-paths.sh" outside "$PROJECT" "$TASK" < "$TMPD/changed" > "$TMPD/outside" 2>/dev/null || : > "$TMPD/outside"
+
 stray=""
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
+	if grep -Fxq -- "$path" "$TMPD/outside"; then
+		printf '⚠ Written outside this task, so not checked: %s\n' "$path" >&2
+		continue
+	fi
 	found=0
 	for glob in $writes; do
 		case "$path" in

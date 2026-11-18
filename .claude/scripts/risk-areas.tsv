@@ -1,0 +1,4 @@
+accessibility	/components/ .tsx .jsx .vue .svelte .html .css .scss
+api	/api/ /controllers/ /routes/ /handlers/
+data	migration repositor .sql /models/ /entities/
+security	/api/ auth login password token permission package.json package-lock.json pnpm-lock.yaml .lock go.mod go.sum Cargo.toml requirements.txt pyproject.toml Pipfile Gemfile composer.json pom.xml build.gradle	authori[sz]|authent|permission|\.roles?([^a-z_]|$)|has_?role|is_?admin|\.owner|owner_?id|can_?(access|edit|delete|update|modify|manage|view|write)|access_?token|api_?key|secret|passw|jwt|csrf|session|bearer|forbidden|(^|[^0-9])403([^0-9]|$)|@app\.(route|get|post|put|delete|patch)|@router\.|router\.(get|post|put|delete|patch)\(|login_required|before_action|middleware|\(request[,)]|\(req, *res[,)]|\.(id|uid|user_?id|owner_?id)[[:space:]]*[!=]==?|(user|author|tenant)_?id

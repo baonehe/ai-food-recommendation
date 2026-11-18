@@ -5,8 +5,9 @@ usage() {
 	cat <<'EOF'
 usage: pages-config.sh <project-dir> <key>
 
-Prints one HTML page setting. Reads <project-dir>/.claude/pages.yml first, then
-.claude/templates/pages.yml, key by key. A key the project sets empty stays empty.
+Prints one HTML page setting. Reads pages-<key> in <project-dir>/.claude/switches.yml
+first, then <key> in the older .claude/pages.yml, then the template's switches.yml,
+key by key. A key the project sets empty stays empty.
 Only flat "key: value" lines are read, and a "#" after a space starts a comment.
 
 The dir key is the folder pages are written to. An empty value, an absolute
@@ -38,7 +39,7 @@ KEY=$2
 
 lookup() {
 	[ -f "$1" ] || return 1
-	awk -v key="$KEY" '
+	awk -v key="$2" '
 		index($0, key ":") == 1 {
 			v = $0
 			sub("^[^:]*:[ \t]*", "", v)
@@ -53,8 +54,15 @@ lookup() {
 	' "$1"
 }
 
-if ! value=$(lookup "$PROJECT/.claude/pages.yml" || lookup "$CLAUDE_DIR/templates/pages.yml"); then
-	echo "pages-config.sh: no setting named '$KEY' in .claude/pages.yml or the template" >&2
+NEW=pages-$KEY
+if value=$(lookup "$PROJECT/.claude/switches.yml" "$NEW"); then
+	SOURCE=.claude/switches.yml
+elif value=$(lookup "$PROJECT/.claude/pages.yml" "$KEY"); then
+	SOURCE=.claude/pages.yml
+elif value=$(lookup "$CLAUDE_DIR/templates/switches.yml" "$NEW"); then
+	SOURCE=.claude/templates/switches.yml
+else
+	echo "pages-config.sh: no setting named '$KEY' in .claude/switches.yml or the template" >&2
 	exit 1
 fi
 
@@ -67,7 +75,7 @@ if [ "$KEY" = dir ]; then
 		.claude | .claude/*) refuse="is inside .claude/, which every upgrade replaces" ;;
 	esac
 	if [ -n "$refuse" ]; then
-		echo "pages-config.sh: dir '$value' $refuse. Set a project-relative folder in .claude/pages.yml, such as docs" >&2
+		echo "pages-config.sh: dir '$value' $refuse in $SOURCE. Set a project-relative folder there, such as docs" >&2
 		exit 1
 	fi
 fi
