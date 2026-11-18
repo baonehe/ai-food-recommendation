@@ -45,7 +45,7 @@ class CodedErrors(MaskErrors):
 
 @strawberry.type
 class AppInfo:
-    schema_version: str
+    db_schema_version: str
 
 
 @strawberry.type
@@ -53,7 +53,7 @@ class Query:
     @strawberry.field
     def app_info(self) -> AppInfo:
         try:
-            return AppInfo(schema_version=app_info.get_schema_version())
+            return AppInfo(db_schema_version=app_info.get_schema_version())
         except OperationalError:
             raise GraphQLError(
                 "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
