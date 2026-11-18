@@ -7,7 +7,7 @@ Dispatch: tabs
 - [x] baozi-coder
 - [x] baozi-tester
 - [x] baozi-reviewer
-- [ ] baozi-shipper
+- [x] baozi-shipper
 
 ## Repair rounds
 
@@ -34,3 +34,7 @@ Dispatch: tabs
 - 2026-11-18T03:12:44Z send: baozi-reviewer, next step in flow.md
 - 2026-11-18T03:18:59Z result: baozi-reviewer done, scope check exit 0
 - 2026-11-18T03:18:59Z record: baozi-reviewer ticked
+- 2026-11-18T03:19:05Z checkpoint: baozi-reviewer 0d900a3
+- 2026-11-18T03:19:47Z send: baozi-shipper, next step in flow.md
+- 2026-11-18T03:22:29Z result: baozi-shipper done, scope check exit 0
+- 2026-11-18T03:22:30Z record: baozi-shipper ticked
