@@ -1,0 +1,24 @@
+# Flow for 2026-11-18-graphql-app-meta
+
+Preset: feature
+Dispatch: tabs
+
+- [x] baozi-planner
+- [ ] baozi-coder
+- [ ] baozi-tester
+- [ ] baozi-reviewer
+- [ ] baozi-shipper
+
+## Repair rounds
+
+## Log
+
+- 2026-11-18T02:45:35Z stop: requirement approved by the user before the flow started
+- 2026-11-18T02:45:42Z decide: checkout /home/baotdg/source/workspace/ai-food-recommendation, branch test/c5-live-checks, preset feature, dispatch tabs
+- 2026-11-18T02:45:43Z decide: plan left Draft with the Agreed scope from the accepted requirement, for baozi-planner to finish and ask approval
+- 2026-11-18T02:46:07Z stop: baozi-planner tab be981228-6543-456b-9368-ed289ee8a616 is open, but Orca names no terminal handle for it
+- 2026-11-18T02:56:00Z send: baozi-planner, next step in flow.md
+- 2026-11-18T03:03:05Z result: baozi-planner done, its turn ended on a question for the user
+- 2026-11-18T03:03:05Z stop: baozi-planner done: the plan waits for the user's approval
+- 2026-11-18T03:05:23Z result: baozi-planner done, scope check exit 0
+- 2026-11-18T03:05:23Z record: baozi-planner ticked
