@@ -10,10 +10,14 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { parse, print } from "graphql";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+import type { AppInfoQuery } from "../gql/graphql";
 import Page from "./page";
 import Providers from "./providers";
 
 const API_URL = "http://api.test/graphql";
+const APP_INFO_RESPONSE = {
+  data: { appInfo: { dbSchemaVersion: "1" } },
+} satisfies { data: AppInfoQuery };
 
 function renderPage(queryClient = new QueryClient()) {
   return render(
@@ -48,7 +52,7 @@ afterEach(() => {
 });
 
 test("shows the schema version that appInfo returns", async () => {
-  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const fetchMock = respondWith(APP_INFO_RESPONSE);
 
   renderPage();
 
@@ -65,9 +69,7 @@ test.each([
 ])(
   "shows a generic message and sends no request when NEXT_PUBLIC_API_URL is %s",
   async (_label, value) => {
-    const fetchMock = respondWith({
-      data: { appInfo: { schemaVersion: "1" } },
-    });
+    const fetchMock = respondWith(APP_INFO_RESPONSE);
     vi.stubEnv("NEXT_PUBLIC_API_URL", value);
 
     renderPage();
@@ -80,7 +82,7 @@ test.each([
 );
 
 test("sends the AppInfo document that codegen typed", async () => {
-  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const fetchMock = respondWith(APP_INFO_RESPONSE);
   const document = readFileSync("src/graphql/app-info.graphql", "utf8");
 
   renderPage();
@@ -90,7 +92,7 @@ test("sends the AppInfo document that codegen typed", async () => {
 });
 
 test("keeps the schema version when the window regains focus and the backend is down", async () => {
-  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const fetchMock = respondWith(APP_INFO_RESPONSE);
   renderPage();
   await screen.findByText("Schema version: 1");
   fetchMock.mockRejectedValue(new Error("connection refused"));
@@ -139,7 +141,7 @@ test("announces Loading… as a status while the request is pending", () => {
 });
 
 test("renders the schema version under the app's Providers", async () => {
-  respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  respondWith(APP_INFO_RESPONSE);
 
   render(
     <Providers>
@@ -151,7 +153,7 @@ test("renders the schema version under the app's Providers", async () => {
 });
 
 test("fetches appInfo once when two pages share a query client", async () => {
-  const fetchMock = respondWith({ data: { appInfo: { schemaVersion: "1" } } });
+  const fetchMock = respondWith(APP_INFO_RESPONSE);
   const queryClient = new QueryClient();
 
   renderPage(queryClient);
@@ -205,6 +207,16 @@ test("shows a generic message when the response body is JSON null", async () => 
 
 test("shows a generic message when appInfo is null and no errors come back", async () => {
   respondWith({ data: { appInfo: null } });
+
+  renderPage();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Something went wrong",
+  );
+});
+
+test("shows a generic message when appInfo holds only the old schemaVersion field", async () => {
+  respondWith({ data: { appInfo: { schemaVersion: "1" } } });
 
   renderPage();
 

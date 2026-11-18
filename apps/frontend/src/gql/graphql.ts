@@ -19,14 +19,18 @@ export type Scalars = {
 
 export type AppInfo = {
   __typename?: "AppInfo";
-  schemaVersion: Scalars["String"]["output"];
+  dbSchemaVersion: Scalars["String"]["output"];
 };
 
 export type Query = {
   __typename?: "Query";
   appInfo: AppInfo;
+  health: Scalars["String"]["output"];
+  serverDate: Scalars["String"]["output"];
+  serverTime: Scalars["String"]["output"];
+  serverWeekday: Scalars["String"]["output"];
 };
 
 export type AppInfoQueryVariables = Exact<{ [key: string]: never }>;
 
-export type AppInfoQuery = { appInfo: { schemaVersion: string } };
+export type AppInfoQuery = { appInfo: { dbSchemaVersion: string } };
