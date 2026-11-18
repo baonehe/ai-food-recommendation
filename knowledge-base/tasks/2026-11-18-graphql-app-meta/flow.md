@@ -38,3 +38,5 @@ Dispatch: tabs
 - 2026-11-18T03:19:47Z send: baozi-shipper, next step in flow.md
 - 2026-11-18T03:22:29Z result: baozi-shipper done, scope check exit 0
 - 2026-11-18T03:22:30Z record: baozi-shipper ticked
+- 2026-11-18T03:22:37Z checkpoint: baozi-shipper 8fc5b52
+- 2026-11-18T03:22:40Z done: every step ticked
