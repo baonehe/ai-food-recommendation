@@ -4,7 +4,7 @@ Preset: feature
 Dispatch: tabs
 
 - [x] baozi-planner
-- [ ] baozi-coder
+- [x] baozi-coder
 - [ ] baozi-tester
 - [ ] baozi-reviewer
 - [ ] baozi-shipper
@@ -22,3 +22,7 @@ Dispatch: tabs
 - 2026-11-18T03:03:05Z stop: baozi-planner done: the plan waits for the user's approval
 - 2026-11-18T03:05:23Z result: baozi-planner done, scope check exit 0
 - 2026-11-18T03:05:23Z record: baozi-planner ticked
+- 2026-11-18T03:05:30Z checkpoint: baozi-planner f6249a7
+- 2026-11-18T03:06:14Z send: baozi-coder, next step in flow.md
+- 2026-11-18T03:10:07Z result: baozi-coder done, scope check exit 0
+- 2026-11-18T03:10:07Z record: baozi-coder ticked

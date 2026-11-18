@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 
 import strawberry
@@ -5,6 +6,7 @@ from graphql import GraphQLError
 from sqlalchemy.exc import OperationalError
 from strawberry.extensions import MaskErrors
 
+from app.repositories import app_meta
 from app.services import app_info
 from app.version import PYPROJECT_PATH, read_project_version
 
@@ -18,6 +20,7 @@ WEEKDAY_NAMES = (
     "Sunday",
 )
 APP_VERSION: str = read_project_version(PYPROJECT_PATH)
+APP_META_KEY_PATTERN = re.compile(r"[a-z0-9_]{1,64}")
 
 
 def lacks_code(error: GraphQLError) -> bool:
@@ -78,6 +81,17 @@ class Query:
     @strawberry.field
     def app_version(self) -> str:
         return APP_VERSION
+
+    @strawberry.field
+    def app_meta(self, key: str) -> str | None:
+        if APP_META_KEY_PATTERN.fullmatch(key) is None:
+            raise GraphQLError("Invalid key", extensions={"code": "BAD_REQUEST"})
+        try:
+            return app_meta.get_value(key)
+        except OperationalError:
+            raise GraphQLError(
+                "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
+            ) from None
 
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])
