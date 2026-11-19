@@ -7,7 +7,8 @@ usage: review-delta.sh <project-dir> <task-name> [--paths | --diff | --snapshot 
 
 Prints "<mode><TAB><base>". Mode is delta when the task's review.md records a
 Commit that is an ancestor of HEAD, and the base is that commit. Mode is full
-otherwise, and the base is the one base-ref.sh gives.
+otherwise, and the base is the task's start commit that base-ref.sh --start
+gives when it lies above the fork point base-ref.sh gives, or that fork point.
 
 When that review.md also records a Tree that exists, the base is that tree and
 a third field, tree, follows it. A Tree is a snapshot of the working tree taken
@@ -128,6 +129,11 @@ if [ "$mode" = full ]; then
 		sh "$CLAUDE_DIR/scripts/base-ref.sh" "$PROJECT" "$2" >/dev/null || exit "$?"
 	fi
 	base=$(printf '%s' "$found" | cut -f 1)
+	start=$(sh "$CLAUDE_DIR/scripts/base-ref.sh" --start "$PROJECT" "$2" 2>/dev/null) || start=""
+	if [ -n "$start" ] && [ "$start" != "$base" ] &&
+		git merge-base --is-ancestor "$base" "$start" 2>/dev/null; then
+		base=$start
+	fi
 fi
 
 if [ "$ACTION" = mode ]; then

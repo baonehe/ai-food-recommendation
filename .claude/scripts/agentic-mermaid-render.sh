@@ -27,5 +27,5 @@ else
 	AM="npx --no-install agentic-mermaid"
 fi
 
-$AM render "$INPUT" --format svg --style "architectural-plan,$STYLE" --output "$OUTPUT"
+$AM render "$INPUT" --format svg --security strict --style "$STYLE" --output "$OUTPUT"
 echo "✓ rendered: $OUTPUT"

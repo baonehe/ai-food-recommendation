@@ -71,12 +71,21 @@ if [ -f "$PROGRESS" ]; then
 			while ((getline p < list) > 0) print "- `" p "`: added to the scope after the fact. " reason
 			wrote = 1
 		}
-		/^## / && inside { flush(); print ""; inside = 0 }
+		function blanks() { for (; pending > 0; pending--) print "" }
+		function close_section(last) {
+			if (!content && pending > 0) { print ""; pending-- }
+			flush()
+			if (!last && pending == 0) pending = 1
+			blanks()
+			inside = 0
+		}
+		/^## / && inside { close_section(0) }
 		/^## Scope changes[ \t]*$/ { found = 1; inside = 1; print; next }
-		inside && /^[ \t]*$/ { next }
+		inside && /^[ \t]*$/ { pending++; next }
+		inside { blanks(); content = 1 }
 		{ print }
 		END {
-			if (inside) flush()
+			if (inside) close_section(1)
 			if (!found) { print ""; print "## Scope changes"; print ""; flush() }
 		}
 	' "$PROGRESS" > "$TMP/progress"

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Adapted from hooks/ponytail-map.js in DietrichGebert/ponytail, commit 96608e0 (MIT License, © 2026 DietrichGebert).
 set -eu
 budget=${BAOZI_CODE_MAP_CHARS:-${BAOOS_CODE_MAP_CHARS:-2000}}
 case "$budget" in ''|*[!0-9]*) exit 0 ;; esac

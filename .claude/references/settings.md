@@ -1,7 +1,7 @@
 # Baozi settings
 
 > [!NOTE] Draft
-> Created `2026-11-16` · Updated `2026-11-16`
+> Created `2026-11-16` · Updated `2026-11-17`
 
 <!-- -->
 
@@ -56,7 +56,7 @@ Every yaml file Baozi ships is described here, so none of them carries a comment
 
 ### planner-decides
 
-`yes` lets the planner answer each finding itself and approve its `plan.vN` in a repair round, unless the new plan adds a path to the scope. The first plan always waits for the user's yes.
+`yes` lets the planner answer each finding itself and approve its `plan.vN` in a repair round, unless the new plan adds a path to the scope of the newest `plan.vN` the user approved that `scope-extend.sh` did not record. The first plan always waits for the user's yes.
 
 ### clear-after
 
@@ -176,6 +176,23 @@ A `plans.yml` lists plans under a `plans:` key, copied from `.claude/templates/p
 | `<step>.status` | absent | The Document Status word of the step's file, such as `Agreed`, `Pass`, or `Merged` |
 
 Only `sh .claude/scripts/task-step.sh --set` writes a `<step>.status` line, and Baozi never writes a skip.
+
+## Written paths
+
+`baozi/written-paths.tsv` under the directory `git rev-parse --git-dir` prints lists who wrote each untracked file while a task was active. Each checkout has its own, a linked worktree included, and git never tracks it.
+
+`scope-guard-hook.sh` appends a line before each Write, Edit, or MultiEdit of such a file, and adds no second line for the same path and owner. The file has no header.
+
+| Column | Meaning |
+| --- | --- |
+| 1 | Path relative to the checkout root |
+| 2 | `session_id` of the session that wrote it, or `-` |
+| 3 | The session's task, one line per task, or `-` for a session that is no role of an active task |
+
+The two scope check scripts leave out an untracked path only when a line with owner `-` lists it and no line names the checked task. They print each such path once as `Written outside this task`. Every other path is checked as before.
+
+- A file made with a Bash redirect, `cp`, or `mv` never reaches the hook, so it has no line and is checked.
+- No switch turns the record off. Turning the `scope-guard` hook off stops new lines.
 
 ## Developer feedback
 

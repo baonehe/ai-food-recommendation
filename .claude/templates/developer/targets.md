@@ -20,3 +20,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 ## Retired
 <!-- Targets you decided you had. Keep them here rather than deleting them.
      The history is evidence the loop closes. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

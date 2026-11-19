@@ -151,23 +151,19 @@ set_slot() {
 	fi
 }
 
-orca_state() {
+orca_terms() {
 	orca terminal list --json > "$work/terms.json" 2>/dev/null || return 1
-	orca worktree ps --json > "$work/ps.json" 2>/dev/null || return 1
-	jq -s -e 'all(.[]; .ok == true) and (.[0].result.truncated != true)' "$work/terms.json" "$work/ps.json" >/dev/null 2>&1
+	jq -e '.ok == true and .result.truncated != true' "$work/terms.json" >/dev/null 2>&1
 }
 
 open_handle() {
-	h=$(jq -r --arg i "$1" '[.result.terminals[] | select(.tabId == $i) | .handle][0] // empty' "$work/terms.json")
-	if [ -n "$h" ]; then
-		printf '%s\n' "$h"
-		return 0
+	h=$(jq -r --arg i "$1" '[.result.terminals[] | select(.tabId == $i and .connected != false) | .handle][0] // empty' "$work/terms.json")
+	if [ -z "$h" ]; then
+		h=$(rows | jq -r --arg i "$1" --slurpfile t "$work/terms.json" \
+			'($t[0].result.terminals | map(select(.connected != false) | .handle)) as $live
+			| [.[] | select(.tabId == $i) | .handle | select(. as $h | $live | index($h))][0] // empty')
 	fi
-	n=$(jq --arg i "$1" '[.result.worktrees[].agents[]? | select(.paneKey | startswith($i + ":"))] | length' "$work/ps.json")
-	[ "$n" -gt 0 ] || return 1
-	h=$(rows | jq -r --arg i "$1" --slurpfile t "$work/terms.json" \
-		'[.[] | select(.tabId == $i) | .handle | select(. as $h | $t[0].result.terminals | map(.handle) | index($h))][0] // empty')
-	[ -n "$h" ] || return 2
+	[ -n "$h" ] || return 1
 	printf '%s\n' "$h"
 }
 
@@ -258,6 +254,7 @@ prune)
 	live=$(printf '%s' "$out" | jq -c '[.result.terminals[].handle]')
 	work=$(mktemp -d)
 	trap 'rm -rf "$work"' EXIT
+	printf '%s\n' "$out" > "$work/terms.json"
 	{ physical "$PROJECT"; rows | jq -r '.[].checkout'; } | sort -u > "$work/checkouts"
 	if [ -f "$FILE" ]; then
 		current=$(rows)
@@ -265,25 +262,12 @@ prune)
 			'.[] | select(.handle as $h | $live | index($h) | not) | ["pruned", .handle, .task, .role] | @tsv'
 		save "$(printf '%s' "$current" | jq --argjson live "$live" 'map(select(.handle as $h | $live | index($h)))')"
 	fi
-	filled=0
-	while IFS= read -r c; do
-		[ -f "$(tabfile "$c")" ] || continue
-		for r in $(tab_roles); do
-			[ -z "$(slot_of "$c" "$r")" ] || filled=1
-		done
-	done < "$work/checkouts"
-	[ "$filled" -eq 1 ] || exit 0
-	if ! orca_state; then
-		echo "✗ orca worktree ps failed; no tab slot was emptied" >&2
-		exit 1
-	fi
 	while IFS= read -r c; do
 		[ -f "$(tabfile "$c")" ] || continue
 		for r in $(tab_roles); do
 			id=$(slot_of "$c" "$r")
 			[ -n "$id" ] || continue
-			open_handle "$id" >/dev/null && rc=0 || rc=$?
-			[ "$rc" -eq 1 ] || continue
+			! open_handle "$id" >/dev/null || continue
 			set_slot "$c" "$r" ""
 			printf 'emptied\t%s\t%s\t%s\n' "$c" "$r" "$id"
 		done
@@ -301,22 +285,16 @@ tab)
 	[ -n "$id" ] || exit 0
 	work=$(mktemp -d)
 	trap 'rm -rf "$work"' EXIT
-	if ! orca_state; then
-		echo "✗ orca terminal list or orca worktree ps failed; the slot of $3 is kept" >&2
+	if ! orca_terms; then
+		echo "✗ orca terminal list failed or was truncated; the slot of $3 is kept" >&2
 		exit 1
 	fi
-	h=$(open_handle "$id") && rc=0 || rc=$?
-	case $rc in
-	0) printf '%s\t%s\n' "$id" "$h" ;;
-	2)
-		echo "✗ the tab $id of $3 is open, but Orca names no terminal handle for it" >&2
-		exit 1
-		;;
-	*)
+	if h=$(open_handle "$id"); then
+		printf '%s\t%s\n' "$id" "$h"
+	else
 		set_slot "$2" "$3" ""
 		echo "→ the tab $id of $3 is closed, so its slot is empty now" >&2
-		;;
-	esac
+	fi
 	;;
 set-tab)
 	ensure_tabs "$2"
@@ -324,12 +302,11 @@ set-tab)
 	if [ -n "$cur" ] && [ "$cur" != "$4" ]; then
 		work=$(mktemp -d)
 		trap 'rm -rf "$work"' EXIT
-		if ! orca_state; then
-			echo "✗ orca terminal list or orca worktree ps failed; the slot of $3 is kept" >&2
+		if ! orca_terms; then
+			echo "✗ orca terminal list failed or was truncated; the slot of $3 is kept" >&2
 			exit 1
 		fi
-		open_handle "$cur" >/dev/null && rc=0 || rc=$?
-		if [ "$rc" -ne 1 ]; then
+		if open_handle "$cur" >/dev/null; then
 			echo "✗ $3 already has the open tab $cur in $2. Close that tab, or empty its slot, first" >&2
 			exit 1
 		fi

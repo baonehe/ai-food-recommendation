@@ -24,20 +24,7 @@ if [ ! -s "$LEDGER" ]; then
 	exit 0
 fi
 
-new_name() {
-	case "$1" in
-	security) echo security-review ;;
-	requirement) echo spec ;;
-	convention|design|comments) echo standards ;;
-	correctness|performance|data|api|scripts|accessibility|agent-config) echo code-review ;;
-	*) printf '%s\n' "$1" ;;
-	esac
-}
-[ -z "$DOMAIN" ] || DOMAIN=$(new_name "$DOMAIN")
-
-MAPPED=$(mktemp)
-trap 'rm -f "$MAPPED"' EXIT HUP INT TERM
-awk -F'\t' -v OFS='\t' '
+MAP='
 	function map(d) {
 		if (d == "security") return "security-review"
 		if (d == "requirement") return "spec"
@@ -45,6 +32,13 @@ awk -F'\t' -v OFS='\t' '
 		if (d ~ /^(correctness|performance|data|api|scripts|accessibility|agent-config)$/) return "code-review"
 		return d
 	}
+'
+new_name() { printf '%s\n' "$1" | awk "$MAP"' { print map($0) }'; }
+[ -z "$DOMAIN" ] || DOMAIN=$(new_name "$DOMAIN")
+
+MAPPED=$(mktemp)
+trap 'rm -f "$MAPPED"' EXIT HUP INT TERM
+awk -F'\t' -v OFS='\t' "$MAP"'
 	{ k = $1 OFS $2 OFS $3 OFS map($4); if (!(k in sum)) order[++n] = k; sum[k] += $5 }
 	END { for (i = 1; i <= n; i++) print order[i], sum[order[i]] }
 ' "$LEDGER" > "$MAPPED"

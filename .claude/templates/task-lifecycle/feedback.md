@@ -9,3 +9,9 @@
 
 | Id | Source | From | Where | Kind | Status | Commit | Comment |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

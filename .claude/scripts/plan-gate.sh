@@ -140,6 +140,14 @@ fi
 # approval still allow it.
 approver=$(field 'Approved by')
 tab=$(printf '\t')
+
+user_approved() {
+	case "$(awk -v part=status -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$1")" in
+	"[!SUCCESS] Approved" | "[!QUOTE] Superseded") ;;
+	*) return 1 ;;
+	esac
+	[ -z "$(awk -v part=field -v name='Approved by' -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$1")" ]
+}
 case "$approver" in
 trusted)
 	level=$(sh "$CLAUDE_DIR/scripts/autonomy-level.sh" "$PROJECT")
@@ -169,25 +177,30 @@ flow)
 	if [ ! -f "$FIRST" ]; then
 		add "Approved by is flow, but there is no plan.v1.md the user approved"
 	else
-		first_status=$(awk -v part=status -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$FIRST")
-		first_by=$(awk -v part=field -v name='Approved by' -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$FIRST")
-		case "$first_status" in
-		"[!SUCCESS] Approved" | "[!QUOTE] Superseded") ;;
-		*) first_by="not approved" ;;
-		esac
-		[ -z "$first_by" ] \
+		user_approved "$FIRST" \
 			|| add "Approved by is flow, but plan.v1.md is not a plan the user approved"
-		last=$(cd "$PROJECT/knowledge-base/tasks/$2" && ls plan.v*.md 2>/dev/null |
-			sed -n 's/^plan\.v\([0-9][0-9]*\)\.md$/\1 &/p' | sort -n | tail -n 1 | cut -d' ' -f2)
-		if [ -n "$last" ]; then
-			before=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" "$last" 2>/dev/null) || before=''
-			now=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" 2>/dev/null) || now=''
-			added=$(printf '%s\n' "$now" | BEFORE=$before awk '
-				BEGIN { n = split(ENVIRON["BEFORE"], b, "\n"); for (i = 1; i <= n; i++) seen[b[i]] = 1 }
-				$0 != "" && !($0 in seen) { printf "%s%s", sep, $0; sep = ", " }')
-			[ -z "$added" ] \
-				|| add "Approved by is flow, but plan.md adds $added to the scope of $last, which only the user approves"
+		baseline=plan.v1.md
+		for version in $(cd "$PROJECT/knowledge-base/tasks/$2" && ls plan.v*.md 2>/dev/null |
+			sed -n 's/^plan\.v\([0-9][0-9]*\)\.md$/\1 &/p' | sort -rn | cut -d' ' -f2); do
+			if user_approved "$PROJECT/knowledge-base/tasks/$2/$version"; then baseline=$version; break; fi
+		done
+		before=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" "$baseline" 2>/dev/null) || before=''
+		PROGRESS="$PROJECT/knowledge-base/tasks/$2/progress.md"
+		if [ -f "$PROGRESS" ]; then
+			extended=$(awk '
+				/^## / { inside = ($0 ~ /^## Scope changes[ \t]*$/); next }
+				inside && /^- `[^`]+`: added to the scope after the fact\./ {
+					sub(/^- `/, ""); sub(/`: added to the scope after the fact\..*$/, ""); print
+				}' "$PROGRESS")
+			before="$before
+$extended"
 		fi
+		now=$(sh "$CLAUDE_DIR/scripts/plan-files.sh" "$PROJECT" "$2" 2>/dev/null) || now=''
+		added=$(printf '%s\n' "$now" | BEFORE=$before awk '
+			BEGIN { n = split(ENVIRON["BEFORE"], b, "\n"); for (i = 1; i <= n; i++) seen[b[i]] = 1 }
+			$0 != "" && !($0 in seen) { printf "%s%s", sep, $0; sep = ", " }')
+		[ -z "$added" ] \
+			|| add "Approved by is flow, but plan.md adds $added to the scope of $baseline, which only the user approves"
 	fi
 	;;
 '') ;;

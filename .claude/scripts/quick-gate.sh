@@ -39,7 +39,10 @@ max_files=$(sh "$CLAUDE_DIR/scripts/quick-config.sh" "$PROJECT" max-files) || ex
 domains=$(sh "$CLAUDE_DIR/scripts/quick-config.sh" "$PROJECT" sensitive-domains) || exit 1
 if [ -n "$max_files" ]; then
 	files=$(awk 'NF { n++ } END { print n + 0 }' "$TMP/paths")
-	[ "$files" -le "$max_files" ] || refuse "$files files changed, max-files in .claude/quick.yml is $max_files"
+	if [ "$files" -gt "$max_files" ]; then
+		source=$(sh "$CLAUDE_DIR/scripts/quick-config.sh" --source "$PROJECT" max-files) || exit 1
+		refuse "$files files changed, max-files in $source is $max_files"
+	fi
 fi
 printf '%s\n' "$domains" | tr ' \t' '\n' | sed '/^$/d' > "$TMP/domains"
 

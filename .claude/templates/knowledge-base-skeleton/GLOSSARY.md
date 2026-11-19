@@ -24,3 +24,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 <!-- A term replaced by another, so a search for the old word lands on the
      new one. Example: `order line` now means what `cart item` used to;
      stop using `cart item`. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

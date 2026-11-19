@@ -11,6 +11,11 @@
 # folder only and say so: the plan step is marked skipped in steps.yml, and a
 # baozi-librarian or baozi-planner step that runs before the task has a plan.md.
 #
+# A baozi-librarian step also commits each knowledge-base/ path that changed
+# since the step's scope snapshot, which fleet-scope-check.sh takes. A path in
+# another task's folder under knowledge-base/tasks/ stays out, and so does a
+# path another session wrote. With no snapshot, no such path is added.
+#
 # squash undoes the task's checkpoints with a soft reset to the commit before the
 # oldest one, so the work stays staged for the one commit /baozi-open-mr writes.
 # It rewrites nothing older than the first checkpoint. It refuses, and changes
@@ -88,7 +93,28 @@ if [ "$MODE" = commit ]; then
 			exit 1
 		fi
 	fi
+	pages=''
+	if [ "$ROLE" = baozi-librarian ]; then
+		changed=$(sh "$SCRIPTS/fleet-scope-check.sh" changed "$PROJECT" "$TASK" 2>/dev/null) || changed=''
+		foreign=$(printf '%s\n' "$changed" | sh "$SCRIPTS/session-paths.sh" outside "$PROJECT" "$TASK" 2>/dev/null) || foreign=''
+		pages=$(PAGES_FOREIGN=$foreign awk '
+			BEGIN {
+				n = split(ENVIRON["PAGES_FOREIGN"], f, "\n")
+				for (i = 1; i <= n; i++) if (f[i] != "") skip[f[i]] = 1
+			}
+			index($0, "knowledge-base/") != 1 || ($0 in skip) { next }
+			/^knowledge-base\/tasks\/[^\/]+\// { next }
+			{ print }
+		' <<EOF
+$changed
+EOF
+		)
+		if [ -n "$pages" ] && [ -n "$folder_only" ]; then
+			folder_only="$ROLE runs before the plan, task folder and the knowledge-base/ pages it changed"
+		fi
+	fi
 	candidates="$declared
+$pages
 knowledge-base/tasks/$TASK"
 	set -f
 	set --

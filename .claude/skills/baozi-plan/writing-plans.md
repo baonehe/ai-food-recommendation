@@ -2,7 +2,7 @@
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, and which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, and which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD.
 
 **Announce at start:** "I'm following writing-plans.md to create the implementation plan."
 
@@ -35,7 +35,8 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 - "Run it to make sure it fails" is one step
 - "Implement the minimal code to make the test pass" is one step
 - "Run the tests and make sure they pass" is one step
-- "Commit" is one step
+
+A plan has no Commit step, and whoever executes it never commits. In a flow `/baozi-help` conducts, the conductor commits a checkpoint after each role's step. `/baozi-open-mr` commits the task's work as one commit, and the user commits the work of a freestanding plan.
 
 ## Plan document header
 
@@ -100,13 +101,6 @@ One line on the approach when the signature and the test leave a choice, such as
 
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
-```
 ````
 
 ## What a step contains

@@ -40,3 +40,9 @@ Created: {{DATE}} · Updated: {{DATE}}
      Example: An internal tool used by 20 staff, one process
      Example: A public API at about 50 requests a second at peak, four
               worker processes -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

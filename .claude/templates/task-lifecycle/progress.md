@@ -38,3 +38,9 @@
 
 ## Blocked on
 <!-- Questions waiting on the user or the client. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

@@ -39,3 +39,19 @@
      that did not run, with the reason. review-gate.sh refuses a standards
      review that leaves out CONVENTIONS.md or ARCHITECTURE.md when either
      is unrecorded. -->
+
+## Not checked
+<!-- One line per part the reviewer could not read or run, such as a caller in
+     generated code, a load the repo never states, or a test that needs a
+     service that was down. Leave it empty when everything was read and run.
+     review-gate.sh does not require this section. -->
+
+## Rollout review
+<!-- Use Evidence and Before rollout bullets as /baozi-review describes.
+     Leave empty when rollout does not apply. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

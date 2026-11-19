@@ -3,6 +3,7 @@
 # alone, so a project's own settings.local.json or custom agents survive.
 CLAUDE.md
 MANIFEST
+CHANGELOG.md
 VERSION
 # The install record: every file the last install shipped, the checksum
 # of each as installed, and the checkout commit it came from. install.sh

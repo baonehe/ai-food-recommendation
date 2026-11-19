@@ -17,6 +17,8 @@
 #   OK<TAB>sec<TAB>domain<TAB>ticked<TAB>fp<TAB>text<TAB>raised
 #   BAD<TAB>sec<TAB>line       a finding in any other form, or a non-list line
 #   STD<TAB>line               a non-blank line under Standards not recorded
+#   NCK<TAB>line               a non-blank line under Not checked
+#   ROLLOUT<TAB>line           a non-blank line under Rollout review
 #
 # A severity section starts at an ATX or setext heading whose text contains
 # 🔴, 🟡, or 🟢, or is the template's own words without the emoji: Blocking,
@@ -61,12 +63,14 @@ function heading(text, level,    name, sec) {
 	else if (text ~ /🟡/) sec = "🟡"
 	else if (text ~ /🟢/) sec = "🟢"
 	else if (text ~ /Standards not recorded/) sec = "std"
+	else if (text ~ /Not checked/) sec = "nck"
 	else {
 		name = tolower(text)
 		gsub(/^[ \t]+|[ \t#]+$/, "", name)
 		if      (name == "blocking") sec = "🔴"
 		else if (name == "should fix") sec = "🟡"
 		else if (name == "suggestion" || name == "suggestions") sec = "🟢"
+		else if (name == "rollout review") sec = "rollout"
 		else sec = ""
 	}
 	# A deeper heading with no severity of its own stays in the section.
@@ -146,6 +150,8 @@ END {
 			continue
 		}
 		if (section == "std") { if (line ~ /[^ \t]/) print "STD\t" line; continue }
+		if (section == "nck") { if (line ~ /[^ \t]/) print "NCK\t" line; continue }
+		if (section == "rollout") { if (line ~ /[^ \t]/) print "ROLLOUT\t" line; continue }
 		if (section == "") continue
 		if (!islist(line)) {
 			if (line ~ /[^ \t]/) print "BAD\t" section "\t" line

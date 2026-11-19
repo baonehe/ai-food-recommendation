@@ -98,6 +98,12 @@ if [ "$MODE" = init ]; then
 	tmp=$(mktemp "$FLOW.XXXXXX")
 	printf '# Flow for %s\n\nPreset: %s\nDispatch: %s\n\n%s\n\n%s\n' "$TASK" "$3" "$dispatch" "$steps" "$HEADING" > "$tmp"
 	mv "$tmp" "$FLOW"
+	agreed=$(sh "$CLAUDE_DIR/scripts/task-step.sh" --status "$PROJECT" "$TASK" requirement 2>/dev/null) || agreed=''
+	by=''
+	[ ! -f "$DIR/plan.md" ] || by=$(awk -v part=field -v name='Approved by' -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$DIR/plan.md")
+	if [ "$agreed" = Agreed ] && [ "$by" != continuous ]; then
+		log_line stop "requirement approved by the user before the flow started"
+	fi
 	exit 0
 fi
 

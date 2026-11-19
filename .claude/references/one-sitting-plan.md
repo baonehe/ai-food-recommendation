@@ -13,7 +13,7 @@
 
 `/baozi-hotfix` step 7 and `/baozi-task` step 8 apply this order when one approval covers both the requirement and its plan:
 
-Run `sh .claude/scripts/task-approve.sh both . <task-name>`. When the caller names an autonomy level, pass `--by trusted` or `--by continuous` before `both`. The script agrees the requirement before it approves the plan and runs both gates. On exit 1, both files stay Draft. Fix what the gate names and ask again.
+Run `sh .claude/scripts/task-approve.sh both . <task-name>`. When the caller names an autonomy level, pass `--by trusted` or `--by continuous` before `both`. The script agrees the requirement before it approves the plan and runs both gates. A `baozi-conductor` that runs as a subagent hands this approval back, as What stops the flow in `.claude/skills/baozi-help/conduct.md` says. On exit 1, both files stay Draft. Fix what the gate names and ask again.
 
 ## Related
 

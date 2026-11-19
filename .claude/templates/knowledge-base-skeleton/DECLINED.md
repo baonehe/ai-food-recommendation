@@ -14,3 +14,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 | Request | Why it was declined | Decided on | Source |
 | --- | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

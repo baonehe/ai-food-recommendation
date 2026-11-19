@@ -1,6 +1,7 @@
 .baozi-commit
 .baozi-files
 .baozi-sums
+CHANGELOG.md
 CLAUDE.md
 MANIFEST
 VERSION
@@ -135,6 +136,7 @@ scripts/review-gate.sh
 scripts/review-html.awk
 scripts/review-html.sh
 scripts/review-parse.awk
+scripts/review-sources.sh
 scripts/review-tick.sh
 scripts/risk-areas.sh
 scripts/risk-areas.tsv
@@ -144,6 +146,7 @@ scripts/scope-check.sh
 scripts/scope-extend.sh
 scripts/scope-guard-hook.sh
 scripts/scope-overlap.sh
+scripts/session-paths.sh
 scripts/session-tasks.sh
 scripts/skill-usage-hook.sh
 scripts/skill-usage.sh
@@ -211,6 +214,7 @@ skills/baozi-html-page/assets/md-page/prism.min.js
 skills/baozi-html-page/assets/md-page/template.html
 skills/baozi-html-page/assets/md-page/wordmark.svg
 skills/baozi-html-page/assets/page.css
+skills/baozi-html-page/assets/review-page.css
 skills/baozi-implement/SKILL.md
 skills/baozi-knowledge/SKILL.md
 skills/baozi-learn/SKILL.md
@@ -292,6 +296,7 @@ templates/task-lifecycle/prototype-summary.md
 templates/task-lifecycle/quick-summary.md
 templates/task-lifecycle/requirement.md
 templates/task-lifecycle/resume.md
+templates/task-lifecycle/review-brief.md
 templates/task-lifecycle/review.md
 templates/task-lifecycle/steps.yml
 templates/task-lifecycle/summary.md
