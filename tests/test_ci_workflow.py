@@ -1,0 +1,104 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def command_line(text: str, key: str) -> str:
+    prefix = f"{key}:"
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(prefix):
+            return stripped.split(":", 1)[1].strip()
+    raise AssertionError(f"missing {key} line")
+
+
+def section_line(text: str, heading: str, key: str) -> str:
+    in_section = False
+    prefix = f"{key}:"
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_section = heading in line
+            continue
+        if in_section and line.strip().startswith(prefix):
+            return line.strip().split(":", 1)[1].strip()
+    raise AssertionError(f"missing {key} under {heading}")
+
+
+class CommandLinesTest(unittest.TestCase):
+    def test_build_script_and_recorded_lines(self) -> None:
+        package = json.loads((ROOT / "apps/frontend/package.json").read_text())
+        self.assertEqual(package["scripts"]["build"], "next build")
+        commands = (ROOT / "knowledge-base/operations/commands.md").read_text()
+        check = command_line(commands, "check")
+        suite = command_line(commands, "full suite")
+        self.assertIn("docker compose exec -T", check)
+        self.assertIn("docker compose exec -T", suite)
+        build = section_line(commands, "production build", "command")
+        output = section_line(commands, "production build", "output path")
+        self.assertEqual(build, "docker compose exec -T frontend npm run build")
+        self.assertEqual(output, ".next/")
+
+
+def service_block(text: str, name: str) -> str:
+    lines = text.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line == f"  {name}:":
+            start = index
+            break
+    if start is None:
+        raise AssertionError(f"missing service {name}")
+    block = [lines[start]]
+    for line in lines[start + 1 :]:
+        if line.startswith("  ") and not line.startswith("   ") and line.endswith(":"):
+            break
+        if line and not line.startswith(" "):
+            break
+        block.append(line)
+    return "\n".join(block)
+
+
+class ComposeHealthTest(unittest.TestCase):
+    def test_backend_and_frontend_wait_for_a_listener(self) -> None:
+        text = (ROOT / "docker-compose.yml").read_text()
+        for name in ("backend", "frontend"):
+            self.assertIn("healthcheck:", service_block(text, name))
+
+
+class WorkflowTest(unittest.TestCase):
+    def test_workflow_runs_the_recorded_commands(self) -> None:
+        commands = (ROOT / "knowledge-base/operations/commands.md").read_text()
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        for value in (
+            command_line(commands, "check"),
+            command_line(commands, "full suite"),
+            section_line(commands, "production build", "command"),
+        ):
+            self.assertIn(value, workflow)
+        self.assertIn("pull_request:", workflow)
+        self.assertIn("branches: [main]", workflow)
+        self.assertIn("docker compose up -d --wait", workflow)
+        self.assertIn("cp .env.example .env", workflow)
+        self.assertIn("GRAPHQL_SCHEMA_URL=http://backend:8000/graphql", workflow)
+        self.assertIn("npm run codegen", workflow)
+        self.assertIn(
+            "git diff --exit-code -- apps/frontend/src/gql/graphql.ts",
+            workflow,
+        )
+
+
+class DocsTest(unittest.TestCase):
+    def test_pages_name_the_workflow(self) -> None:
+        conventions = (ROOT / "knowledge-base/CONVENTIONS.md").read_text()
+        testing = (ROOT / "knowledge-base/TESTING.md").read_text()
+        self.assertIn(".github/workflows/ci.yml", conventions)
+        self.assertIn("check:", conventions)
+        self.assertNotIn("nothing runs one", conventions)
+        self.assertIn(".github/workflows/ci.yml", testing)
+        self.assertIn("full suite:", testing)
+
+
+if __name__ == "__main__":
+    unittest.main()

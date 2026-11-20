@@ -22,6 +22,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 - [2026-11-13-graphql-server-weekday](2026-11-13-graphql-server-weekday/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-13-graphql-server-time](2026-11-13-graphql-server-time/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-13-graphql-server-date](2026-11-13-graphql-server-date/requirement.md) · shipped · next `/baozi-learn`
+- [2026-11-11-github-actions-ci](2026-11-11-github-actions-ci/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-05-openapi-version-from-package](2026-11-05-openapi-version-from-package/requirement.md) · shipped
 - [2026-11-05-loading-status-ellipsis](2026-11-05-loading-status-ellipsis/requirement.md) · shipped
 - [2026-11-05-graphql-health-field](2026-11-05-graphql-health-field/requirement.md) · shipped · next `/baozi-learn`

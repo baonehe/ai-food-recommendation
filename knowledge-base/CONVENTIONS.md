@@ -1,12 +1,12 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-11-03
+Created: 2026-11-03 · Updated: 2026-11-11
 
 ## Where the formatter and linter config lives, and what runs it
 
-Source: none yet. The repository has no formatter or linter config on 2026-11-03, and nothing runs one.
+Source: `apps/backend/pyproject.toml` for Ruff and mypy, `apps/frontend/eslint.config.mjs` for ESLint, and `apps/frontend/.prettierrc.json` for Prettier.
 
-The playbook plans ESLint and Prettier for the frontend and Ruff with a Python type checker for the backend (Step 4). GitHub Actions is to run them (Step 7). Replace this line with the config paths when they land.
+The `check:` line in `operations/commands.md` runs them. `.github/workflows/ci.yml` runs that same line on pull requests and on pushes to main.
 
 ## How many files one task may change before it must be split
 

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "build": "next build",
     "lint": "eslint .",
     "format:check": "prettier --check . \"!.next\"",
     "test": "vitest run",
