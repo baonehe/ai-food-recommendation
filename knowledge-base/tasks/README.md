@@ -7,7 +7,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 ## Ongoing
 
 - [2026-11-18-rename-db-schema-version](2026-11-18-rename-db-schema-version/requirement.md) · reviewed · next `/baozi-fix-review`
-- [2026-11-18-frontend-db-schema-version](2026-11-18-frontend-db-schema-version/requirement.md) · implementing · next `/baozi-implement`
+- [2026-11-18-frontend-db-schema-version](2026-11-18-frontend-db-schema-version/requirement.md) · reviewed · next `/baozi-test`
 
 ## Pending
 
@@ -16,6 +16,7 @@ To pause a task, add an `On hold: <reason>` line to its `requirement.md`. Delete
 ## Complete
 
 - [2026-11-18-graphql-app-meta](2026-11-18-graphql-app-meta/requirement.md) · shipped · next `/baozi-learn`
+- [2026-11-17-graphql-server-month](2026-11-17-graphql-server-month/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-17-graphql-db-schema-version](2026-11-17-graphql-db-schema-version/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-17-graphql-app-version](2026-11-17-graphql-app-version/requirement.md) · shipped · next `/baozi-learn`
 - [2026-11-16-graphql-server-year](2026-11-16-graphql-server-year/requirement.md) · shipped · next `/baozi-learn`
