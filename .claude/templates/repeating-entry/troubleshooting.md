@@ -38,3 +38,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 <!-- The specific command, log line, or metric that proves the symptom is
      gone, not "it seems fine now." Without this, the next person repeats
      the fix and cannot tell whether it worked before moving on. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

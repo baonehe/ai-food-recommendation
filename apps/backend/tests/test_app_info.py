@@ -10,7 +10,7 @@ from app.main import app
 from app.repositories import app_meta as app_meta_repository
 from app.services import app_info
 
-APP_INFO_QUERY = "{ appInfo { schemaVersion } }"
+APP_INFO_QUERY = "{ appInfo { dbSchemaVersion } }"
 UNREACHABLE_URL = "postgresql+psycopg://nobody:hunter2@127.0.0.1:1/missing"
 
 
@@ -37,7 +37,17 @@ def test_app_info_returns_the_schema_version_stored_in_app_meta(client: TestClie
     response = client.post("/graphql", json={"query": APP_INFO_QUERY})
 
     assert response.status_code == 200
-    assert response.json() == {"data": {"appInfo": {"schemaVersion": expected}}}
+    assert response.json() == {"data": {"appInfo": {"dbSchemaVersion": expected}}}
+
+
+def test_app_info_reports_bad_request_for_the_old_schema_version_field(
+    client: TestClient,
+) -> None:
+    response = client.post("/graphql", json={"query": "{ appInfo { schemaVersion } }"})
+
+    body = response.json()
+    assert body["data"] is None
+    assert [error["extensions"]["code"] for error in body["errors"]] == ["BAD_REQUEST"]
 
 
 @pytest.mark.usefixtures("unreachable_database")
@@ -87,6 +97,13 @@ def test_app_info_reports_internal_error_without_sql_when_the_table_is_missing(
 
 def test_an_invalid_query_reports_bad_request(client: TestClient) -> None:
     response = client.post("/graphql", json={"query": "{ nope }"})
+
+    body = response.json()
+    assert [error["extensions"]["code"] for error in body["errors"]] == ["BAD_REQUEST"]
+
+
+def test_the_old_schema_version_field_reports_bad_request(client: TestClient) -> None:
+    response = client.post("/graphql", json={"query": "{ appInfo { schemaVersion } }"})
 
     body = response.json()
     assert [error["extensions"]["code"] for error in body["errors"]] == ["BAD_REQUEST"]

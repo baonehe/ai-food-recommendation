@@ -39,3 +39,9 @@ Created: {{DATE}} · Updated: {{DATE}}
      instead of acting while a field has focus, a debounce that needs a wait
      on a condition instead of a fixed sleep, state that one step leaves
      behind for the next. Say what to do instead. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

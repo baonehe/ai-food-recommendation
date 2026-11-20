@@ -43,5 +43,5 @@ The question, the answer, and the evidence for each claim.
 
 ## Related
 
-- [The task command](../commands/baozi-task.md)
+- [The task command](../skills/baozi-task/SKILL.md)
 - [The prototype playbook](prototype.md)

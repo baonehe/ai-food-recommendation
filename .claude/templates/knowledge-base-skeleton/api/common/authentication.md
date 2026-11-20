@@ -40,3 +40,9 @@ Source: ____
 ## What an unauthenticated call returns
 <!-- Exact status code and body. Callers depend on this to decide whether to
      retry or redirect to login. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

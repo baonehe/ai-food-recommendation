@@ -40,3 +40,9 @@ Source: ____
 <!-- Does a forbidden call on a resource that does not exist return the same
      response as one that exists but is off-limits? If not, an attacker can
      enumerate real IDs by watching which ones return a different error. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

@@ -37,16 +37,12 @@ paths=$(printf '%s\n%s\n' "$paths" "$actual" | sed '/^$/d' | sort -u)
 
 for mode in plan diff; do
 	if [ "$mode" = plan ]; then
-		domains=$(BAOZI_HOME=/dev/null sh "$CLAUDE_DIR/scripts/skill-select.sh" --plan "$PROJECT" "$2" 2>/dev/null) || true
+		domains=$(BAOZI_HOME=/dev/null sh "$CLAUDE_DIR/scripts/risk-areas.sh" --plan "$PROJECT" "$2" 2>/dev/null) || true
 	else
-		domains=$(BAOZI_HOME=/dev/null sh "$CLAUDE_DIR/scripts/skill-select.sh" "$PROJECT" "$2" 2>/dev/null) || true
+		domains=$(BAOZI_HOME=/dev/null sh "$CLAUDE_DIR/scripts/risk-areas.sh" "$PROJECT" "$2" 2>/dev/null) || true
 	fi
 	if printf '%s\n' "$domains" | grep -qxFf "$CLAUDE_DIR/scripts/risky-domains.txt"; then high=1; fi
 done
-if [ -f "$TASK/review.md" ]; then
-	domains=$(awk -v part=field -v name=Skills -f "$CLAUDE_DIR/scripts/doc-parse.awk" "$TASK/review.md" | tr ', ' '\n\n')
-	if printf '%s\n' "$domains" | grep -qxFf "$CLAUDE_DIR/scripts/risky-domains.txt"; then high=1; fi
-fi
 
 only_docs_tests=0
 if [ -n "$paths" ]; then

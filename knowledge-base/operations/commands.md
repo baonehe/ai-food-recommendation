@@ -13,19 +13,21 @@ Created: 2026-11-03 · Updated: 2026-11-11
 
 Pytest runs the backend suite. Vitest runs the frontend suite. The lines below run both. Either half runs alone.
 
-    full suite: docker compose exec backend uv run pytest && docker compose exec frontend npm test
+    full suite: docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
     single file or test: docker compose exec backend uv run pytest tests/test_health.py::test_health_returns_ok && docker compose exec frontend npm test -- src/app/page.test.tsx -t "shows the schema version that appInfo returns"
 
 ## The command for a production build, and where the output lands
 
-None yet. The playbook plans Vercel for the frontend and a backend container on Render (Step 7).
+`docker compose exec -T frontend npm run build` writes the Next.js production build. The files land under `apps/frontend/.next/`. Deploy to Vercel and Render is still a later task.
 
-    command: none
-    output path: none
+    command: docker compose exec -T frontend npm run build
+    output path: .next/
 
 ## The commands to apply pending migrations and to create a new one
 
 `alembic upgrade head` applies pending files. The backend container also runs that on start. `alembic revision` writes a new file under `apps/backend/alembic/versions/`. The container runs as root, so that file is owned by root.
+
+The venv volume and the uv cache at `/root/.cache/uv` are root-owned too. The compose file does not set a host user, because a non-root user cannot write those paths.
 
     apply pending: docker compose exec backend uv run alembic upgrade head
     create new: docker compose exec backend uv run alembic revision -m "<message>"
@@ -34,7 +36,7 @@ None yet. The playbook plans Vercel for the frontend and a backend container on 
 
 Ruff checks and formats the backend. mypy checks backend types. ESLint and Prettier check the frontend. `tsc --noEmit` checks frontend types. mypy and `tsc` have no auto-fix. The `check:` line runs all six and needs the containers from `docker compose up`.
 
-    check: docker compose exec backend uv run ruff check && docker compose exec backend uv run ruff format --check && docker compose exec backend uv run mypy app && docker compose exec frontend npm run lint && docker compose exec frontend npm run format:check && docker compose exec frontend npx tsc --noEmit
+    check: docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
     auto-fix (or "none"): docker compose exec backend uv run ruff check --fix && docker compose exec backend uv run ruff format && docker compose exec frontend npm run lint -- --fix && docker compose exec frontend npx prettier --write . "!.next"
 
 ## Related

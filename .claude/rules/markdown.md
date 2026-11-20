@@ -4,7 +4,7 @@ paths: "**/*.md"
 
 # Markdown rules
 
-Created: 2026-08-13 · Updated: 2026-10-15
+Created: 2026-08-13 · Updated: 2026-11-19
 
 ## Principles
 
@@ -46,7 +46,7 @@ Pick the type from what the reader must be able to do once they have read the pa
 
 1. One document, one type. Content of two types becomes two files that link to each other.
 2. What the reader needs most goes first. A report leads with its verdict, an estimate with its total.
-3. No dead ends. Every page except a `README.md` or `index.md` ends with `## Related`.
+3. No dead ends. Every page except a `README.md`, an `index.md`, or a guard file ends with `## Related`. A page with no related page writes None under it.
 
 ### Checked by layout-check.sh
 

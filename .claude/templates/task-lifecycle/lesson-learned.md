@@ -23,3 +23,9 @@
 
 ## Reusable standard?
 <!-- If yes, the /baozi-knowledge command that would record it. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

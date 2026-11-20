@@ -128,3 +128,9 @@ Full system run: ____
      enforce; this section records the team rule
      Example: Push to main, merge, deploy, move a ticket to Done, or
               message the client -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

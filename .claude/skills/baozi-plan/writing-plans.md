@@ -2,7 +2,7 @@
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, and which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, and which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD.
 
 **Announce at start:** "I'm following writing-plans.md to create the implementation plan."
 
@@ -12,7 +12,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 ## Scope check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans, one per subsystem. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs when the requirement was written. If it wasn't, suggest breaking this into separate plans, one per subsystem. Each plan should produce working, testable software on its own.
 
 ## File structure
 
@@ -35,7 +35,8 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 - "Run it to make sure it fails" is one step
 - "Implement the minimal code to make the test pass" is one step
 - "Run the tests and make sure they pass" is one step
-- "Commit" is one step
+
+A plan has no Commit step, and whoever executes it never commits. In a flow `/baozi-help` conducts, the conductor commits a checkpoint after each role's step. `/baozi-open-mr` commits the task's work as one commit, and the user commits the work of a freestanding plan.
 
 ## Plan document header
 
@@ -100,13 +101,6 @@ One line on the approach when the signature and the test leave a choice, such as
 
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
-```
 ````
 
 ## What a step contains
@@ -140,7 +134,7 @@ Fix each issue inline, without a second review, and add a task for any spec requ
 
 After saving the plan, name how it gets executed. Which applies depends on what was written:
 
-**A freestanding multi-task plan.** Use `/baozi-implement-plan docs/plans/<filename>.md`. It works through one task at a time and ticks the plan's own `- [ ]` boxes on disk, so an interrupted session resumes where it stopped.
+**A freestanding multi-task plan.** Use `/baozi-run-plan docs/plans/<filename>.md`. It works through one task at a time and ticks the plan's own `- [ ]` boxes on disk, so an interrupted session resumes where it stopped.
 
 **A task's own `plan.md`.** Use `/baozi-implement`, which refuses to touch a file the plan did not declare. `/baozi-plan` already ends by naming it, so add nothing here.
 

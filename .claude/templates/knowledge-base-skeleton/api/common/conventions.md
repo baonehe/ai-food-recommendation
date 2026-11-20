@@ -49,3 +49,9 @@ Source: ____
 <!-- Does the page shift if a record is inserted or deleted between calls?
      Offset and cursor strategies answer this differently. Say which
      applies here, not just which strategy is in use. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

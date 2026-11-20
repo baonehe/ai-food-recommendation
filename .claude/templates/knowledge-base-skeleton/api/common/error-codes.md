@@ -31,3 +31,9 @@ Source: ____
 ## Where the client-facing list is documented
 <!-- Whether this file is the source of truth for external integrators too,
      or whether they read a separate published list that can drift from it. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

@@ -1,7 +1,7 @@
 # Plan for walking-skeleton
 
 > [!NOTE] Draft
-> Created `2026-11-03` · Updated `2026-11-03` · Kind `feature` · Requirement `3862227494 7712`
+> Created `2026-11-03` · Updated `2026-11-11` · Kind `feature` · Requirement `3862227494 7712`
 
 <!-- Status: Draft until the user approves it · Approved once they do ·
      Superseded when /b-plan renames this file to plan.vN.md and writes a new one.
@@ -108,8 +108,8 @@ None: the repository has no application code yet. A newcomer needs three outside
 
 ## Blast radius
 
-- `.claude/scripts/stop-gate-hook.sh` reads the `check:` line under the lint heading of `knowledge-base/operations/commands.md` and runs it at the end of every turn that changed code, with a 100-second timeout. The new check command must finish within a minute and run from the project root. Checked by reading the script.
-- `.claude/scripts/batch-preflight.sh` reads the `full suite:` line of the same file, and treats only an empty value, `none`, `None`, or `____` as missing. Today the line says `none yet`, which the script would run as a command. This task replaces it with the real suite command. Checked by reading the script.
+- `.claude/scripts/final-check.sh` reads the `check:` line under the lint heading of `knowledge-base/operations/commands.md` and runs it, with a 100 second timeout. An empty value, `none`, `None`, or `____` is skipped. The check command must finish within a minute and run from the project root. Checked by reading the script.
+- No script reads the `full suite:` line. `batch-preflight.sh` is not in `.claude/scripts`.
 - No application code exists, so nothing else depends on the files in scope.
 
 ## Answered up front

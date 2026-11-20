@@ -33,3 +33,9 @@
 
 ## Gotchas
 <!-- Anything that cost time and is not yet in progress.md or the knowledge base. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

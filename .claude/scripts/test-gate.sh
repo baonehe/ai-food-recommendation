@@ -5,7 +5,7 @@ set -eu
 
 case "$2" in
 	*/*|*..*)
-		echo "✗ /baozi-ship cannot run." >&2
+		echo "✗ /baozi-handover cannot run." >&2
 		echo >&2
 		echo "Task name must not contain '/' or '..': $2" >&2
 		exit 2
@@ -23,7 +23,7 @@ if [ ! -f "$REPORT" ]; then
 		echo "✓ The test step is skipped by the user: $reason"
 		exit 0
 	fi
-	echo "✗ /baozi-ship cannot run." >&2
+	echo "✗ /baozi-handover cannot run." >&2
 	echo >&2
 	echo "This task has no test-report.md." >&2
 	echo >&2
@@ -191,7 +191,7 @@ EOF
 esac
 
 if [ -n "$problems" ]; then
-	echo "✗ /baozi-ship cannot run."
+	echo "✗ /baozi-handover cannot run."
 	echo
 	echo "test-report.md does not show a passing run of the code as it stands:"
 	printf '%s' "$problems"
@@ -215,7 +215,7 @@ if [ -n "$problems" ]; then
 fi
 
 if [ "$scope_rc" != 0 ]; then
-	echo "✗ /baozi-ship cannot run."
+	echo "✗ /baozi-handover cannot run."
 	echo
 	cat "$ERR"
 	exit 3

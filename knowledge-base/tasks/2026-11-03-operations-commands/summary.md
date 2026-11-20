@@ -53,8 +53,8 @@ None recorded.
 
 ## Merge danger
 
-- `.claude/scripts/stop-gate-hook.sh` runs the new `check:` line after every turn that changed code, with a 100-second timeout. Checked by reading the script.
-- `.claude/scripts/batch-preflight.sh` runs the new `full suite:` line before a batch. Today it would run `none yet` as a command. Checked by reading the script.
+- `.claude/scripts/final-check.sh` reads the `check:` line under the lint heading and runs it, with a 100 second timeout. An empty value, `none`, `None`, or `____` is skipped. Checked by reading the script.
+- No script reads the `full suite:` line. `batch-preflight.sh` is not in `.claude/scripts`. `/b-test` reads the suite command from this plan, and `/b-ship` reads it from `operations/commands.md`.
 
 ## Handover checklist
 
@@ -76,10 +76,10 @@ None recorded.
 
 ## Knowledge base updates
 
-Deferred to `/b-knowledge`. None applied.
+Applied in the follow-up after the merge of pull request 15.
 
-1. `knowledge-base/CONVENTIONS.md`, heading "Where the formatter and linter config lives, and what runs it". The page says no config exists. Proposed text: `Source: apps/backend/pyproject.toml tables [tool.ruff] and [tool.mypy], apps/frontend/eslint.config.mjs, and apps/frontend/.prettierrc.json. The commands are the check: line in operations/commands.md.`
-2. `knowledge-base/TESTING.md`, the line "No test exists yet." Proposed text: `Backend tests live in apps/backend/tests/ and run with Pytest. Frontend tests live beside the page, such as apps/frontend/src/app/page.test.tsx, and run with Vitest. The commands are the full suite: line in operations/commands.md.`
+1. `knowledge-base/CONVENTIONS.md` now points at the Ruff, mypy, ESLint, and Prettier config files, and at the `check:` line in `operations/commands.md`.
+2. `knowledge-base/TESTING.md` now names the Pytest and Vitest suites and the `full suite:` line. It also says no workflow file runs them.
 
 `sh .claude/scripts/kb-pointer-check.sh .` printed no broken pointer.
 
@@ -93,6 +93,4 @@ None.
 
 ## Open items
 
-- Danger: a revision whose parent is None renders `Revises:` with a trailing space, so `ruff format --check` fails on that file. The next revision in this repo has parent `0001` and passes. This is the open yellow in `review.md`.
 - Test Result: the production build was not run. `commands.md` sets that command to `none`.
-- Test Result: the plan's blast radius names `stop-gate-hook.sh` and `batch-preflight.sh`. Reading the scripts shows `final-check.sh` runs the `check:` line, and `batch-preflight.sh` is not in `.claude/scripts`.

@@ -17,7 +17,7 @@ The plan critique of `/baozi-plan` always uses a fresh `baozi-reviewer` through 
 2. Print this session's handle with `printf '%s\n' "${ORCA_TERMINAL_HANDLE:-none}"`. `none` means this session is not inside Orca. Dispatch the role through the Agent tool as the calling command says, and stop reading. Claude Code shows a `test` or `[` that exits 1 with no output as a success, so read the printed handle, never the exit code of a test.
 3. Run `sh .claude/scripts/orca-tabs.sh prune .`.
 4. Run `sh .claude/scripts/orca-tabs.sh tab . <checkout> <role>`.
-   - Exit 1. Orca failed, or it names no handle for an open tab. Report its stderr, give the role nothing, and stop.
+   - Exit 1. Orca failed. Report its stderr, give the role nothing, and stop.
    - A `<tab-id><TAB><handle>` line. The role's tab is open. When `<handle>` is the handle step 2 printed, this session is the role, so do the work here. Otherwise go to Record the tab.
    - Nothing. The slot is empty, or its tab was closed and the script emptied it. Go to Open a tab.
 
@@ -34,7 +34,7 @@ Under `tabs`, every session opens the tab without asking, because the dispatch s
    orca terminal create --worktree "path:<checkout>" --title <role> --command "<kind from above> --agent <role> --permission-mode auto" --json
    ```
 
-   The title is the role name exactly, such as `baozi-planner` and never `planner`, so the developer can tell the tabs apart. Every role gets its own tab, never a split pane. Keep the handle and the tab id the command returns.
+   `<checkout>` is the checkout's absolute path, such as the one `git rev-parse --show-toplevel` prints, because Orca refuses `path:.`. The title is the role name exactly, such as `baozi-planner` and never `planner`, so the developer can tell the tabs apart. Every role gets its own tab, never a split pane. Keep the handle and the tab id the command returns.
 3. Write the tab id into the role's slot with `sh .claude/scripts/orca-tabs.sh set-tab . <checkout> <role> <tab-id>`.
 
 `--agent <role>` loads the role's system prompt, tools, and model. `--permission-mode auto` lets the role run its commands without a permission prompt in each step, and the `deny` rules in `settings.local.json` still apply.
@@ -72,7 +72,7 @@ When it prints a handle other than this session's, send the request there with `
 
 ## Related
 
-- [The conduct guide](../skills/baozi-assistant/conduct.md)
+- [The conduct guide](../skills/baozi-help/conduct.md)
 - [The tab registry script](../scripts/orca-tabs.sh)
 - [The scope check of a role](../scripts/fleet-scope-check.sh)
 - [The autonomy rule](../rules/autonomy.md)

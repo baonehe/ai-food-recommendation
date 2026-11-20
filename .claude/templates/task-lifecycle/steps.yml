@@ -1,6 +1,3 @@
-# The user marks a step skipped: set <step>.skipped to yes and write <step>.reason.
-# Baozi never sets a mark. A mark with no reason does not count.
-# <step>.status holds a step's Document Status word. Only task-step.sh --set writes it.
 requirement.skipped: no
 requirement.reason:
 plan.skipped: no

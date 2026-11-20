@@ -19,7 +19,7 @@ Source: ____
 
 ## Which changes the quick lane may take
 <!-- kb:optional -->
-<!-- Optional. quick-gate.sh already refuses any security, api, or data
+<!-- Optional. quick-gate.sh already refuses any security or data
      path. These two fields narrow it further. A blank
      field means no limit.
      Quick max lines: added plus removed lines in the whole diff, not counting
@@ -92,25 +92,25 @@ Module boundary check: ____
 
 ## Review triggers
 <!-- kb:optional -->
-<!-- Optional. /baozi-review picks its review domains from the changed paths and
-     lines. Each domain has built-in triggers, listed in the registry of review
-     domains, and they know common folder names, not every stack. Add a row
-     when this project keeps a kind of code where no built-in trigger looks.
-     A row adds to the built-ins and never removes one. An empty table means
-     the built-ins alone, and this section may stay empty.
+<!-- Optional. risk-areas.sh names the risk areas a change touches, from the
+     changed paths and lines. The quick-lane gate, task-size.sh, the summary
+     check, and the browser check in /baozi-test read those areas. Each area
+     has built-in triggers in .claude/scripts/risk-areas.tsv, and they know
+     common folder names, not every stack. Add a row when this project keeps
+     a kind of code where no built-in trigger looks. A row adds to the
+     built-ins and never removes one. An empty table means the built-ins
+     alone, and this section may stay empty.
      /baozi-knowledge looks in the code for these facts and proposes one row for
      each that no built-in trigger already matches:
        the folder migrations live in                          -> data
        UI template extensions, UI code outside /components/   -> accessibility
-       how the code calls an HTTP client and the ORM          -> performance
        how a route or handler is declared                     -> security, api
-       where scripts live when they have no .sh extension     -> scripts
-     Domain: data, api, security, performance, scripts, accessibility, or
-     agent-config. A row naming anything else is ignored.
+     Domain: data, api, security, or accessibility. A row naming anything
+     else is ignored.
      Paths: parts of a path, separated by spaces. A changed path that contains
-     one selects the domain.
+     one selects the area.
      Content: one extended regular expression, or blank. A changed line that
-     matches it selects the domain. Write a pipe inside it as \|.
+     matches it selects the area. Write a pipe inside it as \|.
      Examples, one stack per row:
      | data | db/migrate/ db/schema.rb | |                      (Rails)
      | data | alembic/versions/ | |                             (Alembic)
@@ -125,3 +125,9 @@ Module boundary check: ____
 
 | Domain | Paths | Content |
 | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

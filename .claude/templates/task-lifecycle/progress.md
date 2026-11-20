@@ -19,7 +19,7 @@
 ## Decisions made without asking
 <!-- One line per reversible execution decision taken without asking: what
      was decided, why, and how to undo it. See .claude/rules/autonomy.md.
-     /baozi-review reads this section, and /baozi-ship copies it into the summary. -->
+     /baozi-review reads this section, and /baozi-handover copies it into the summary. -->
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
@@ -38,3 +38,9 @@
 
 ## Blocked on
 <!-- Questions waiting on the user or the client. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

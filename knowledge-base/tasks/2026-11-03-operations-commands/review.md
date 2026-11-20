@@ -1,7 +1,7 @@
 # Review of 2026-11-03-operations-commands
 
 > [!SUCCESS] Cleared
-> Created `2026-11-11` · Updated `2026-11-11` · Skills `comments · convention · correctness · design · requirement` · Reviewer `bao-reviewer` · Round `2` · Commit `7b582024416b3f6319de20f9ac1e0a806ab15100`
+> Created `2026-11-11` · Updated `2026-11-11` · Skills `comments · convention · correctness · design · requirement` · Reviewer `bao-reviewer` · Round `3` · Commit `c03b428197076b23b0671440b2cebf22c2e9871e`
 
 <!-- Status: Findings open while any 🔴 below is unticked · Cleared once none
      is · Not applicable when nothing changed. review-gate.sh reads the
@@ -29,7 +29,7 @@ Comments: 0 read, 0 decision, 0 code, 0 contract
 ## 🟡 Should fix
 <!-- The user decides. Not a blocker. -->
 
-- [ ] (correctness) apps/backend/alembic/script.py.mako:8: a revision with no parent leaves a trailing space on the Revises line, so `ruff format --check` fails on that file and the `check:` line in `knowledge-base/operations/commands.md:37` fails with it. `down_revision` None renders as `Revises: ` with a space after the colon. A file generated from this template in an empty versions directory failed `ruff format --check` on that line. The next revision in this repo has parent `0001`, renders `Revises: 0001`, and passes the same check.
+- [x] (correctness) apps/backend/alembic/script.py.mako:11: a revision with no parent leaves a trailing space on the Revises line, so `ruff format --check` fails on that file and the `check:` line in `knowledge-base/operations/commands.md:37` fails with it. `down_revision` None renders as `Revises: ` with a space after the colon. A file generated from this template in an empty versions directory failed `ruff format --check` on that line. The next revision in this repo has parent `0001`, renders `Revises: 0001`, and passes the same check. · fixed in round 3
 
 ## 🟢 Suggestion
 <!-- Optional. -->

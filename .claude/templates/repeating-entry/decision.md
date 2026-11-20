@@ -43,3 +43,9 @@ Created: {{DATE}} · Updated: {{DATE}}
      undone, such as a data migration that already ran, a public API contract, or a
      vendor lock-in. Leaving this blank is what lets a costly decision get
      revisited as if it were still cheap to change. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

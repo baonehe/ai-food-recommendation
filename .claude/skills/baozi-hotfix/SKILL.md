@@ -6,7 +6,7 @@ argument-hint: "[\"what is broken\"]"
 
 # /baozi-hotfix ["what is broken"]
 
-The short path for an urgent bug. It asks three questions, writes `requirement.md` and `plan.md` together, and takes one explicit yes for both. `/baozi-implement`, `/baozi-test`, `/baozi-review`, and `/baozi-ship` still run after it, with every gate. When the argument names an existing task that `task-list.sh` routes to `/baozi-hotfix`, it finishes that task and skips step 4.
+The short path for an urgent bug. It asks three questions, writes `requirement.md` and `plan.md` together, and takes one explicit yes for both. `/baozi-implement`, `/baozi-test`, `/baozi-review`, and `/baozi-handover` still run after it, with every gate. When the argument names an existing task that `task-list.sh` routes to `/baozi-hotfix`, it finishes that task and skips step 4.
 
 ## Steps
 
