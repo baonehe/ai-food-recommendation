@@ -1,0 +1,20 @@
+requirement.skipped: no
+requirement.reason:
+plan.skipped: no
+plan.reason:
+implement.skipped: no
+implement.reason:
+debug.skipped: no
+debug.reason:
+test.skipped: no
+test.reason:
+review.skipped: no
+review.reason:
+ship.skipped: no
+ship.reason:
+learn.skipped: no
+learn.reason:
+requirement.status: Agreed
+plan.status: Approved
+implement.status: In progress
+review.status: Cleared

@@ -102,6 +102,13 @@ def test_an_invalid_query_reports_bad_request(client: TestClient) -> None:
     assert [error["extensions"]["code"] for error in body["errors"]] == ["BAD_REQUEST"]
 
 
+def test_the_old_schema_version_field_reports_bad_request(client: TestClient) -> None:
+    response = client.post("/graphql", json={"query": "{ appInfo { schemaVersion } }"})
+
+    body = response.json()
+    assert [error["extensions"]["code"] for error in body["errors"]] == ["BAD_REQUEST"]
+
+
 def test_app_info_survives_a_dropped_pooled_connection(client: TestClient) -> None:
     assert client.post("/graphql", json={"query": APP_INFO_QUERY}).status_code == 200
     admin = create_engine(get_database_url(), isolation_level="AUTOCOMMIT")
