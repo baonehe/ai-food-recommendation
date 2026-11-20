@@ -5,7 +5,11 @@ def dq(value: object) -> str:
 """${message}
 
 Revision ID: ${up_revision}
+% if down_revision is not None:
 Revises: ${down_revision | comma,n}
+% else:
+Revises:
+% endif
 Create Date: ${create_date}
 
 """

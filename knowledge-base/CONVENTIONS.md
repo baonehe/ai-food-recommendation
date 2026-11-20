@@ -2,11 +2,14 @@
 
 Created: 2026-11-03 · Updated: 2026-11-11
 
+> [!SUMMARY]
+> Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
+
 ## Where the formatter and linter config lives, and what runs it
 
 Source: `apps/backend/pyproject.toml` for Ruff and mypy, `apps/frontend/eslint.config.mjs` for ESLint, and `apps/frontend/.prettierrc.json` for Prettier.
 
-The `check:` line in `operations/commands.md` runs them. `.github/workflows/ci.yml` runs that same line on pull requests and on pushes to main.
+The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main.
 
 ## How many files one task may change before it must be split
 
@@ -62,7 +65,7 @@ None. The project has no on-call, so no log level pages anyone.
 
 ## Where migrations live, and which environments they may run in without asking
 
-Source: `apps/backend/alembic/versions/`, planned and not created yet.
+Source: `apps/backend/alembic/versions/`.
 
 Local runs migrations freely. Production runs them only through the deploy step on Render, never by hand.
 
@@ -114,3 +117,8 @@ Module boundary check: ____
 | api | /graphql/ | @strawberry\. |
 | security | /graphql/ | @strawberry\. |
 | performance | /ai/ | \.chat\.completions\.\|\.responses\.(create\|parse)\(\|session\.(execute\|scalars?\|get)\( |
+
+## Related
+
+- [Commands](operations/commands.md)
+- [Testing](TESTING.md)

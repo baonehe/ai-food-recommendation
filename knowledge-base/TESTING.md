@@ -24,7 +24,7 @@ Real OpenAI calls. Every test mocks the AI provider, because a real call costs m
 
 `.github/workflows/ci.yml` runs the `full suite:` line from `operations/commands.md` on pull requests and on pushes to main. The same commands run locally. Nobody may merge while a required check fails. No required check is configured in GitHub.
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6
+Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6.
 
 ## Handover checklist
 
@@ -45,3 +45,8 @@ None agreed. The project does not measure performance.
 
 | Scenario | Target | Agreed where |
 | --- | --- | --- |
+
+## Related
+
+- [Commands](operations/commands.md)
+- [Conventions](CONVENTIONS.md)

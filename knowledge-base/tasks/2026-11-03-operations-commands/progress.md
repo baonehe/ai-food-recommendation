@@ -29,6 +29,8 @@
 - No new test module. The plan's test seam is running the `check:` and `full suite:` lines. Undo by adding a test and recording its path under Scope changes.
 - The `full suite:` and `single file or test:` lines chain the backend and frontend commands with `&&`, so one parsed line runs both. Undo by leaving only the backend command on each key line.
 - The `check:` line runs Ruff, Ruff format, mypy, ESLint, Prettier, and `tsc --noEmit`. All six finished in 3.63 seconds with the containers up. Undo by leaving a shorter chain on that line.
+- A revision with no parent emits `Revises:` with no trailing space. The stock line always wrote a space after the colon. Undo by restoring `Revises: ${down_revision | comma,n}` for both cases.
+- The backend container stays root. The venv volume and `/root/.cache/uv` are root-owned, so a host user cannot write them without moving those paths. Undo by setting `user` in `docker-compose.yml` after those paths are writable. The known issue is in `operations/commands.md` and `operations/setup.md`.
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
@@ -41,8 +43,8 @@
 <!-- Anything found that contradicts the knowledge base, plus the
      /b-knowledge command that would fix it. Do not fix it inline. -->
 
-- `knowledge-base/CONVENTIONS.md` still says the repository has no formatter or linter config. Ruff, mypy, ESLint, and Prettier are configured. `/b-knowledge conventions` would record the paths and the commands now in `operations/commands.md`.
-- `knowledge-base/TESTING.md` still says no test exists. Pytest and Vitest both have suites. `/b-knowledge testing` would replace that sentence.
+- `knowledge-base/CONVENTIONS.md` said the repository had no formatter or linter config. The follow-up `/b-knowledge conventions` run pointed that heading at the config files and at `operations/commands.md`.
+- `knowledge-base/TESTING.md` said no test exists. The follow-up `/b-knowledge testing` run named the Pytest and Vitest suites.
 
 ## Noticed
 <!-- Anything worth improving that this task's scope doesn't cover, such as an
@@ -50,8 +52,8 @@
      code you didn't touch. List it, don't fix it here and don't stay
      silent about it either. -->
 
-- The plan says `.claude/scripts/stop-gate-hook.sh` runs the `check:` line and `.claude/scripts/batch-preflight.sh` reads `full suite:`. `stop-gate-hook.sh` does not run that line. `final-check.sh` does, with a 100 second timeout. `batch-preflight.sh` is not in `.claude/scripts`.
-- A revision created with `docker compose exec` is owned by root, because the backend container has no user set.
+- The plan used to name `stop-gate-hook.sh` and `batch-preflight.sh`. The follow-up points the blast radius at `final-check.sh`. `batch-preflight.sh` is not in `.claude/scripts`.
+- A revision created with `docker compose exec` is owned by root. The follow-up documents that in the operations pages and leaves the container user unchanged.
 
 ## Blocked on
 <!-- Questions waiting on the user or the client. -->

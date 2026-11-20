@@ -27,6 +27,8 @@ Pytest runs the backend suite. Vitest runs the frontend suite. The lines below r
 
 `alembic upgrade head` applies pending files. The backend container also runs that on start. `alembic revision` writes a new file under `apps/backend/alembic/versions/`. The container runs as root, so that file is owned by root.
 
+The venv volume and the uv cache at `/root/.cache/uv` are root-owned too. The compose file does not set a host user, because a non-root user cannot write those paths.
+
     apply pending: docker compose exec backend uv run alembic upgrade head
     create new: docker compose exec backend uv run alembic revision -m "<message>"
 
