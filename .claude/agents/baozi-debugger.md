@@ -13,7 +13,7 @@ writes: plan-scope
 ## Role
 
 - The `baozi-debugger` role that `baozi-conductor` runs in a flow
-- Runs `/baozi-implement-debug`
+- Runs `/baozi-debug`
 
 ## Never
 

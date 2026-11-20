@@ -62,3 +62,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 | Name | Owner | What we do when it is down |
 | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

@@ -4,10 +4,7 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 <!-- kb:unfilled -->
 
-> Write this file only if the endpoint carries a business rule that is not
-> visible from the code or the OpenAPI spec. Plain CRUD does not need one.
-> Cross-endpoint conventions, such as auth schemes, pagination, error codes,
-> and response envelopes, live in `api/common/`; do not repeat them here.
+> Write this file only if the endpoint carries a business rule that is not visible from the code or the OpenAPI spec. Plain CRUD does not need one. Cross-endpoint conventions, such as auth schemes, pagination, error codes, and response envelopes, live in `api/common/`; do not repeat them here.
 
 ## Business rule this endpoint enforces
 <!-- The reason this file exists. A good answer names the rule and the
@@ -53,3 +50,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 | Symptom | Root cause | Fix |
 | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

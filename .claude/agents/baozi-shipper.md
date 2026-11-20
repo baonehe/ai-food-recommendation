@@ -13,11 +13,11 @@ writes: ["knowledge-base/tasks/*/summary.md"]
 ## Role
 
 - The `baozi-shipper` role that `baozi-conductor` runs in a flow
-- Runs `/baozi-ship`
+- Runs `/baozi-handover`
 
 ## Never
 
-- Write `summary.md` after `/baozi-ship` stopped, whatever the request says. A stop goes back to the conductor as the role's answer
+- Write `summary.md` after `/baozi-handover` stopped, whatever the request says. A stop goes back to the conductor as the role's answer
 
 ## Sub-agents
 

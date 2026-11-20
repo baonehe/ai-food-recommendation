@@ -120,23 +120,23 @@ find "$TASKS" -mindepth 1 -maxdepth 1 -type d | sort -r | while IFS= read -r dir
 		case $rc in
 		0)
 			if failed "$dir"; then
-				next="/baozi-implement-debug"
+				next="/baozi-debug"
 			else
 				rc=0
 				sh "$CLAUDE_DIR/scripts/test-gate.sh" "$PROJECT" "$name" >/dev/null 2>&1 || rc=$?
 				case $rc in
 				1|3) next="/baozi-test" ;;
-				*) next="/baozi-ship" ;;
+				*) next="/baozi-handover" ;;
 				esac
 			fi
 			;;
 		3) next="/baozi-review" ;;
-		*) next="/baozi-implement-review-fix" ;;
+		*) next="/baozi-fix-review" ;;
 		esac
 	elif [ -f "$dir/test-report.md" ];  then
 		state=tested
 		if failed "$dir"
-		then next="/baozi-implement-debug"
+		then next="/baozi-debug"
 		else next="/baozi-review"
 		fi
 	elif [ -f "$dir/progress.md" ];     then

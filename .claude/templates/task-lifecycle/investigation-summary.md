@@ -35,3 +35,9 @@
 <!-- summary:optional -->
 <!-- Architecture scans only: the strongest candidate and the evidence that
      puts it first. Other investigations leave this empty. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

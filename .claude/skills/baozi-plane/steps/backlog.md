@@ -1,10 +1,10 @@
 # `/baozi-plane backlog`
 
-Imports open issues from the source in `.claude/backlog.yml`. Each task keeps the issue URL as its `Source:`, so another pull finds it after its title changes. Requirements stay Draft until `/baozi-task` clarifies them with the user.
+Imports open issues from the source in `backlog-kind` and `backlog-location` of `.claude/switches.yml`. Each task keeps the issue URL as its `Source:`, so another pull finds it after its title changes. Requirements stay Draft until `/baozi-task` clarifies them with the user.
 
 ## Setup
 
-Copy `.claude/templates/backlog.yml` to `.claude/backlog.yml`. Set `kind` to `github` or `gitlab`, and `location` to `owner/repo` or a GitLab group/project path. Both keys are unquoted scalar values. The source needs an authenticated `gh` or `glab` CLI and `jq`.
+Set `backlog-kind` to `github` or `gitlab`, and `backlog-location` to `owner/repo` or a GitLab group/project path, in `.claude/switches.yml`. Run `sh .claude/scripts/switches-init.sh .` first when that file is absent. Both keys are unquoted scalar values. The source needs an authenticated `gh` or `glab` CLI and `jq`.
 
 GitHub uses `GH_HOST` when set. GitLab uses the host of the project's git remote, or `gitlab.com` outside a repository.
 
@@ -25,5 +25,5 @@ WBS import waits for a real file and its column format. Do not infer a schema or
 
 ## Related
 
-- [Task clarification](../../../commands/baozi-task.md)
+- [Task clarification](../../../skills/baozi-task/SKILL.md)
 - [Plane sync](../baozi-plane sync/SKILL.md)

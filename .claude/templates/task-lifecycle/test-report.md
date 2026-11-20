@@ -9,7 +9,7 @@
      Tests run: how many tests the command ran, read from its own output.
      test-gate.sh refuses to ship a report that is not Pass or that ran 0
      tests, unless the user waived tests for this task. To record that, add a
-     line here that starts with "Waived:" and gives the user's reason. /baozi-ship
+     line here that starts with "Waived:" and gives the user's reason. /baozi-handover
      copies it into the PR text. -->
 
 ## Result
@@ -72,3 +72,9 @@
      row. /baozi-test step 8 says how to record a drive. Empty otherwise. -->
 <!-- live:begin -->
 <!-- live:end -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

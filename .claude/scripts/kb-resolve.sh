@@ -10,11 +10,11 @@ PROJECT=$(CDPATH= cd -- "$1" && pwd)
 KB="$PROJECT/knowledge-base"
 shift
 
-# make_entry calls mkdir -p, so before /baozi-onboard an entry form would build a
+# make_entry calls mkdir -p, so before /baozi-setup-knowledgebase an entry form would build a
 # lone folder no dashboard row knows about, and report success.
 [ -d "$KB" ] || {
 	echo "✗ no knowledge-base/ in $PROJECT" >&2
-	echo "  run /baozi-onboard first. It creates the structure this fills" >&2
+	echo "  run /baozi-setup-knowledgebase first. It creates the structure this fills" >&2
 	exit 1
 }
 

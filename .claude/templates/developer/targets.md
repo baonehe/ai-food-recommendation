@@ -9,13 +9,20 @@ Created: {{DATE}} · Updated: {{DATE}}
      that protects every endpoint I touch, before /baozi-review tells me" is. -->
 
 ## Active
-<!-- Start each line with the skill it names in parentheses, e.g.
-     "- (security) I can name the authorisation check that protects every
-     endpoint I touch, before /baozi-review tells me." skill-select.sh loads that
-     skill on every review while the target is active, even when the diff
-     does not trigger it. A name that is not a registered skill is
-     ignored silently. -->
+<!-- Start each line with the review domain it names in parentheses, one of
+     code-review, security-review, spec, and standards, e.g.
+     "- (security-review) I can name the authorisation check that protects
+     every endpoint I touch, before /baozi-review tells me." The Standards
+     axis of /baozi-review reads every active target, and reports each one
+     the diff touches. growth-report.sh counts an old domain name, such as
+     security, under its new one. -->
 
 ## Retired
 <!-- Targets you decided you had. Keep them here rather than deleting them.
      The history is evidence the loop closes. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

@@ -4,10 +4,7 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 <!-- kb:unfilled -->
 
-> The columns, keys and the project's default soft-delete and timestamp
-> rules live in the schema and models themselves, and migration policy in
-> `CONVENTIONS.md`. Say here only what the code cannot say about this one
-> table.
+> The columns, keys and the project's default soft-delete and timestamp rules live in the schema and models themselves, and migration policy in `CONVENTIONS.md`. Say here only what the code cannot say about this one table.
 
 ## What this row represents in the business
 <!-- What it means to the business, not what the columns are. A good answer
@@ -54,3 +51,9 @@ Created: {{DATE}} · Updated: {{DATE}}
 
 | Convention | How this table differs | Why |
 | --- | --- | --- |
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

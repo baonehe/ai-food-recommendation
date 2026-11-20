@@ -6,103 +6,178 @@ function esc(s) {
 	return s
 }
 
+function bold(s,   out) {
+	out = ""
+	while (match(s, /\*\*[^*]+\*\*/)) {
+		out = out substr(s, 1, RSTART - 1) "<b>" substr(s, RSTART + 2, RLENGTH - 4) "</b>"
+		s = substr(s, RSTART + RLENGTH)
+	}
+	return out s
+}
+
+function md(s,   n, part, i, out) {
+	n = split(s, part, "`")
+	if (n % 2 == 0) {
+		part[n - 1] = part[n - 1] "`" part[n]
+		n--
+	}
+	out = ""
+	for (i = 1; i <= n; i++) {
+		if (i % 2 == 0) out = out "<code>" esc(part[i]) "</code>"
+		else out = out bold(esc(part[i]))
+	}
+	return out
+}
+
+function plural(n, word) { return n " " word (n == 1 ? "" : "s") }
+
 function gradeof(sec) { return sec == "🔴" ? "red" : (sec == "🟡" ? "yellow" : "green") }
 function clsof(g) { return g == "red" ? "danger" : (g == "yellow" ? "warning" : "success") }
 function labelof(g) { return g == "red" ? "Blocking" : (g == "yellow" ? "Should fix" : "Suggestion") }
 
-function describe(i, mode,   t, loc) {
-	t = esc(ftext[i])
-	if (fstate[i] != "open") t = "<span class=\"done\">" t "</span> <span class=\"meta\">" (fstate[i] == "resolved" ? "Resolved" : "False positive") "</span>"
-	loc = ""
-	if (mode == 1) loc = " <a href=\"#d" i "\">" esc(floc[i]) "</a>"
-	if (mode == 2) loc = " " esc(floc[i])
-	return "<span class=\"dot " clsof(fg[i]) "\"></span>" labelof(fg[i]) " <span class=\"tag\">" esc(fdom[i]) "</span>" loc " " t
+function h2(title) {
+	secno++
+	print "<h2><span class=\"num\">" secno "</span>" title "</h2>"
 }
 
-function join(a, b, d) { return a == "" ? b : a d b }
-
-function emit(s) { fbuf[fi] = fbuf[fi] s "\n" }
-
-function note(i) {
-	emit("<tr class=\"note " clsof(fg[i]) "\" id=\"d" i "\"><td colspan=\"2\">" describe(i, 0) "</td></tr>")
+function row(state, label, body) {
+	print "<div class=\"trust-row\"><span class=\"state " state "\"><span class=\"dot " state "\"></span>" label "</span><div>" body "</div></div>"
 }
 
-function row(kind, n, text,   list, m, a, j, idx) {
-	if (frows[fi] >= filecap || total >= totalcap) {
-		omit[fi]++
-		if (n != "" && omitfrom[fi] == "") omitfrom[fi] = n
-		return
+function catfile(f,   line) {
+	while ((getline line < f) > 0) {
+		if (line ~ /^[ \t]*<\?xml/ || line ~ /^[ \t]*<!DOCTYPE/) continue
+		print line
 	}
-	frows[fi]++
-	total++
-	if (kind == "hunk" || kind == "del") {
-		emit("<tr class=\"" kind "\"><td class=\"ln\"></td><td>" esc(text) "</td></tr>")
-		return
-	}
-	emit("<tr class=\"" kind "\" data-line=\"" n "\"><td class=\"ln\">" n "</td><td>" esc(text) "</td></tr>")
-	list = want[fpathv[fi] SUBSEP n]
-	if (list == "") return
-	m = split(list, a, " ")
-	for (j = 1; j <= m; j++) {
-		idx = a[j]
-		if (placed[idx]) continue
-		placed[idx] = 1
-		hasf[fi] = 1
-		note(idx)
-	}
+	close(f)
 }
 
-function startfile(line,   rest, k) {
-	nfiles++
-	fi = nfiles
-	rest = line
-	sub(/^diff --git a\//, "", rest)
-	k = index(rest, " b/")
-	if (k > 0) rest = substr(rest, k + 3)
-	fpathv[fi] = rest
-	oldleft = 0
-	newleft = 0
-}
-
-function starthunk(line,   s, p, o, nn, na, nb) {
-	s = line
-	sub(/^@@ -/, "", s)
-	split(s, p, " ")
-	o = p[1]
-	nn = p[2]
-	sub(/^\+/, "", nn)
-	na = split(o, ob, ",")
-	oldleft = (na > 1) ? ob[2] + 0 : 1
-	nb = split(nn, nb2, ",")
-	newln = nb2[1] + 0
-	newleft = (nb > 1) ? nb2[2] + 0 : 1
-	row("hunk", "", line)
-}
-
-function sectionhtml(i,   path, summary, cmd, out) {
-	path = fpathv[i]
-	out = "<section class=\"file\" data-file=\"" esc(path) "\">\n"
-	if (hasf[i]) out = out "<details open>\n"
-	else out = out "<details>\n"
-	out = out "<summary><code>" esc(path) "</code> <span class=\"meta\">+" (adds[i] + 0) " -" (dels[i] + 0) "</span></summary>\n"
-	out = out "<div class=\"diff scroll\"><table>\n"
-	out = out fbuf[i]
-	if (frows[i] == 0 && omit[i] == 0)
-		out = out "<tr class=\"hunk\"><td class=\"ln\"></td><td>No line changes to show: a binary file, a mode change, or a rename.</td></tr>\n"
-	if (omit[i] > 0) {
-		cmd = (path in untracked) ? "git diff --no-index -- /dev/null " path : "git diff " base " -- " path
-		out = out "<tr class=\"truncated\"><td class=\"ln\"></td><td>" omit[i] " more rows are not shown"
-		if (omitfrom[i] != "") out = out ", from line " omitfrom[i]
-		out = out ". Run <code>" esc(cmd) "</code> to see them.</td></tr>\n"
+function diagram(n, title,   svg, src, line, ok, code) {
+	svg = work "/d" n ".svg"
+	src = work "/d" n ".mmd"
+	print "<div class=\"win\">"
+	print "<div class=\"win-bar\"><span class=\"dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span><span class=\"win-title\">" esc(title) "</span></div>"
+	print "<div class=\"diagram\">"
+	ok = (getline line < svg) > 0
+	close(svg)
+	if (ok) catfile(svg)
+	else {
+		code = ""
+		while ((getline line < src) > 0) code = code esc(line) "\n"
+		close(src)
+		print "<pre><code>" code "</code></pre>"
 	}
-	out = out "</table></div>\n</details>\n</section>"
-	return out
+	print "</div>"
+	print "</div>"
+}
+
+function flushpara(cls) {
+	if (para == "") return
+	print "<p" (cls != "" ? " class=\"" cls "\"" : "") ">" md(para) "</p>"
+	para = ""
+	nparas++
+}
+
+function flushlist() {
+	if (!inlist) return
+	print "</ul>"
+	inlist = 0
+}
+
+function render(key, title, mode,   i, line, item, when, k, kw, intech, pcls) {
+	para = ""
+	inlist = 0
+	nparas = 0
+	intech = 0
+	for (i = 1; i <= bn[key]; i++) {
+		line = bl[key, i]
+		pcls = ""
+		if (mode == "lead" && nparas == 0) pcls = "lead"
+		if (mode == "tech" && intech && nparas == 0) pcls = "what"
+		if (line ~ /^[ \t]*$/) { flushpara(pcls); continue }
+		if (line ~ /^###[ \t]/) {
+			flushpara(pcls); flushlist()
+			if (intech) print "</div>"
+			sub(/^###[ \t]+/, "", line)
+			print "<div class=\"tech\">"
+			print "<h3>" md(line) "</h3>"
+			intech = 1
+			nparas = 0
+			continue
+		}
+		if (line ~ /^\001MERMAID\t/) {
+			flushpara(pcls); flushlist()
+			diagram(substr(line, 10), title)
+			continue
+		}
+		if (mode == "learn" && line ~ /^Keywords:/) {
+			flushpara(pcls); flushlist()
+			sub(/^Keywords:[ \t]*/, "", line)
+			k = split(line, kw, /[ \t]*·[ \t]*/)
+			print "<p class=\"meta\">Keywords to look up:</p>"
+			print "<ul class=\"keywords\">"
+			for (item = 1; item <= k; item++) {
+				gsub(/`/, "", kw[item])
+				if (kw[item] != "") print "<li>" esc(kw[item]) "</li>"
+			}
+			print "</ul>"
+			continue
+		}
+		if (line ~ /^[ \t]*[-*+][ \t]+/) {
+			flushpara(pcls)
+			item = line
+			sub(/^[ \t]*[-*+][ \t]+/, "", item)
+			if (mode == "decisions") {
+				flushlist()
+				when = ""
+				if (match(item, /^[^:]+:[ \t]+/) && RLENGTH <= 40) {
+					when = substr(item, 1, RLENGTH)
+					item = substr(item, RLENGTH + 1)
+					sub(/:[ \t]+$/, "", when)
+				}
+				print "<div class=\"decision\">" (when != "" ? "<p class=\"when\">" md(when) "</p>" : "") "<p>" md(item) "</p></div>"
+				continue
+			}
+			if (!inlist) { print "<ul class=\"plain\">"; inlist = 1 }
+			print "<li>" md(item) "</li>"
+			continue
+		}
+		flushlist()
+		para = para (para == "" ? "" : " ") line
+	}
+	flushpara(pcls)
+	flushlist()
+	if (intech) print "</div>"
+}
+
+function has(key,   i) {
+	for (i = 1; i <= bn[key]; i++) if (bl[key, i] ~ /[^ \t]/) return 1
+	return 0
+}
+
+function brief(key, title, mode) {
+	if (!has(key)) return
+	h2(title)
+	render(key, title, mode)
+}
+
+function firstsentence(s,   cut) {
+	if (match(s, /[.!?][ \t]/)) s = substr(s, 1, RSTART)
+	if (length(s) > 140) {
+		cut = substr(s, 1, 140)
+		sub(/[ \t]+[^ \t]*$/, "", cut)
+		s = cut "…"
+	}
+	return s
+}
+
+function stripmarks(s) {
+	sub(/[ \t]+·[ \t]+(fixed in round|raised in round|false positive:|accepted:).*$/, "", s)
+	return s
 }
 
 BEGIN {
 	FS = "\t"
-	filecap = 400
-	totalcap = 3000
 }
 
 FILENAME == pfile {
@@ -110,19 +185,29 @@ FILENAME == pfile {
 	if (kind == "ROUND") round = $2
 	else if (kind == "UPDATED") updated = $2
 	else if (kind == "REVIEWER") reviewer = $2
-	else if (kind == "DOMAIN") skills = join(skills, $2, ", ")
 	else if (kind == "STD") {
 		s = $0
 		sub(/^STD\t/, "", s)
 		sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", s)
-		std[++nstd] = s
+		if (s ~ /^Comments:/) comments = s
+		else std[++nstd] = s
+	} else if (kind == "NCK") {
+		s = $0
+		sub(/^NCK\t/, "", s)
+		sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", s)
+		nck[++nnck] = s
+	} else if (kind == "ROLLOUT") {
+		s = $0
+		sub(/^ROLLOUT\t/, "", s)
+		sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", s)
+		rollout[++nrollout] = s
 	} else if (kind == "OK") {
-		item = $0
-		for (k = 0; k < 5; k++) sub(/^[^\t]*\t/, "", item)
+		item = $6
 		nf++
 		fg[nf] = gradeof($2)
 		fdom[nf] = $3
 		fstate[nf] = ($4 == 1) ? (($5 == 1) ? "false-positive" : "resolved") : "open"
+		fraised[nf] = $7
 		sub(/^\([^)]*\)[ \t]+/, "", item)
 		if (match(item, /^[^ \t]+:[0-9]+(-[0-9]+)?:[ \t]+/)) {
 			loc = substr(item, 1, RLENGTH)
@@ -133,12 +218,6 @@ FILENAME == pfile {
 			ftext[nf] = item
 		}
 		floc[nf] = loc
-		path = loc
-		sub(/:[0-9]+(-[0-9]+)?$/, "", path)
-		first = loc
-		sub(/^.*:/, "", first)
-		sub(/-.*/, "", first)
-		want[path SUBSEP first] = want[path SUBSEP first] " " nf
 		if ($4 == 0) opencount[fg[nf]]++
 		else {
 			resolved++
@@ -148,111 +227,181 @@ FILENAME == pfile {
 	next
 }
 
-FILENAME == ufile {
-	untracked[$0] = 1
+FILENAME == bfile {
+	if ($0 ~ /^##[ \t]/ && $0 !~ /^###/) {
+		bkey = tolower($0)
+		sub(/^##[ \t]+/, "", bkey)
+		gsub(/[ \t]+$/, "", bkey)
+		hasbrief = 1
+		next
+	}
+	if ($0 ~ /^#[ \t]/ || bkey == "") next
+	bl[bkey, ++bn[bkey]] = $0
 	next
 }
 
-{
-	line = $0
-	if (oldleft > 0 || newleft > 0) {
-		c = substr(line, 1, 1)
-		if (c == "\\") next
-		if (c == "+") {
-			newleft--
-			adds[fi]++
-			row("add", newln, line)
-			newln++
-		} else if (c == "-") {
-			oldleft--
-			dels[fi]++
-			row("del", "", line)
-		} else {
-			oldleft--
-			newleft--
-			row("ctx", newln, line)
-			newln++
-		}
-		next
+FILENAME == nfile {
+	nfiles++
+	fadd[nfiles] = $1
+	fdel[nfiles] = $2
+	fpath[nfiles] = $3
+	next
+}
+
+FILENAME == sfile { inscope[$0] = 1; scoped = 1; next }
+
+FILENAME == afile { if ($0 != "") { after[$0] = 1; nafter++ } next }
+
+FILENAME == cfile { if ($0 != "") commits[++ncommits] = $0; next }
+
+FILENAME == tfile {
+	if (!tstatus && $0 ~ /^>[ \t]*\[![A-Z]+\][ \t]+[^ \t]/) {
+		tstatus = $0
+		sub(/^>[ \t]*\[![A-Z]+\][ \t]+/, "", tstatus)
+		sub(/[ \t]+$/, "", tstatus)
 	}
-	if (line ~ /^diff --git /) { startfile(line); next }
-	if (fi == 0) next
-	if (line ~ /^\+\+\+ /) {
-		p = line
-		sub(/^\+\+\+ /, "", p)
-		if (p != "/dev/null") {
-			sub(/^b\//, "", p)
-			sub(/[ \t]+$/, "", p)
-			fpathv[fi] = p
-		}
-		next
-	}
-	if (line ~ /^@@ -/) starthunk(line)
+	if (truns == "" && match($0, /Tests run `[0-9]+`/)) truns = substr($0, RSTART + 11, RLENGTH - 12)
+	if (tupdated == "" && match($0, /Updated `[^`]+`/)) tupdated = substr($0, RSTART + 9, RLENGTH - 10)
+	if ($0 ~ /^## /) incases = ($0 ~ /^## Cases/)
+	if (incases && $0 ~ /^- \[[xX]\]/) { tpass++; tcases++ }
+	else if (incases && $0 ~ /^- \[ \]/) tcases++
+	next
 }
 
 END {
 	print "<body data-round=\"" esc(round) "\">"
-	print "<div class=\"page wide\">"
+	print "<header class=\"topbar\">"
+	print "<div class=\"topbar-inner\">"
+	print "<span class=\"wordmark\">"
+	catfile(wordmark)
+	print "</span>"
+	print "<a class=\"brand\" href=\"#\" aria-label=\"Back to top\">"
+	print "<svg width=\"24\" height=\"24\" viewBox=\"0 0 32 32\" role=\"img\" aria-label=\"Baozi\"><path d=\"M4 21.5C4 14 9.4 8.5 16 8.5S28 14 28 21.5c0 1.9-1.4 3.3-3.3 3.3H7.3C5.4 24.8 4 23.4 4 21.5z\" fill=\"rgb(11,110,153)\"/><path d=\"M16 9.5c-.6 3.6-.6 7.2 0 10.5M16 9.5c-2.6 2-4.4 5-5.2 9M16 9.5c2.6 2 4.4 5 5.2 9M16 9.5c-4.6 1.6-7.6 4.4-9 7.6M16 9.5c4.6 1.6 7.6 4.4 9 7.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".9\"/><ellipse cx=\"16\" cy=\"8.6\" rx=\"2.4\" ry=\"1.5\" fill=\"rgb(11,110,153)\" stroke=\"#fff\" stroke-width=\"1.3\"/></svg>"
+	print "</a>"
+	print "</div>"
+	print "</header>"
+	print "<div class=\"page rv\">"
 	print "<header>"
 	print "<h1>Review of " esc(task) "</h1>"
 	meta = ""
-	if (round != "") meta = join(meta, "Round " esc(round), " · ")
-	if (reviewer != "") meta = join(meta, "Reviewer " esc(reviewer), " · ")
-	if (updated != "") meta = join(meta, "Updated " esc(updated), " · ")
-	if (skills != "") meta = join(meta, "Skills " esc(skills), " · ")
-	if (meta != "") print "<p class=\"meta\">" meta "</p>"
+	if (branch != "") meta = "Branch <code>" esc(branch) "</code> into <code>" esc(baseref) "</code>"
+	else meta = "Base <code>" esc(baseref) "</code>"
+	print "<p class=\"meta\">" meta "</p>"
 	print "</header>"
 
 	nopen = opencount["red"] + 0
-	if (nopen > 0)
-		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-ship is blocked.</p>"
-	else
-		print "<p class=\"verdict\" data-open-blocking=\"0\">No blocking finding is open.</p>"
+	nyellow = opencount["yellow"] + 0
+	ngreen = opencount["green"] + 0
+	counts = plural(nyellow, "should-fix finding") " and " plural(ngreen, "suggestion") " open."
+	if (nopen > 0) {
+		print "<p class=\"verdict danger\" data-open-blocking=\"" nopen "\" data-changed-after=\"" (nafter + 0) "\">" nopen " open blocking finding" (nopen == 1 ? "" : "s") ". /baozi-handover is blocked.<small>" counts "</small></p>"
+	} else if (nafter > 0) {
+		print "<div class=\"verdict warning\" data-open-blocking=\"0\" data-changed-after=\"" nafter "\">No blocking finding is open, but the review is out of date"
+		print "<small>" plural(nafter, "file") " changed after round " esc(round) ", and no round has read them. Run <code>/baozi-review</code> again before <code>/baozi-handover</code>.</small>"
+		if (ncommits > 0) {
+			print "<ul>"
+			for (i = 1; i <= ncommits; i++) {
+				split(commits[i], c, "\t")
+				print "<li><code>" esc(c[1]) "</code> " esc(c[2]) " " md(c[3]) "</li>"
+			}
+			print "</ul>"
+		}
+		print "</div>"
+	} else {
+		print "<p class=\"verdict\" data-open-blocking=\"0\" data-changed-after=\"0\">No blocking finding is open.<small>" counts "</small></p>"
+	}
+	if (!hasbrief) print "<p class=\"meta\">No <code>review-brief.md</code> yet. <code>/baozi-review</code> writes it in its next round.</p>"
 
-	print "<div class=\"stats\">"
-	print "<div class=\"stat\"><b>" nopen "</b><span>Open blocking</span></div>"
-	print "<div class=\"stat\"><b>" (opencount["yellow"] + 0) "</b><span>Open should fix</span></div>"
-	print "<div class=\"stat\"><b>" (opencount["green"] + 0) "</b><span>Open suggestions</span></div>"
-	print "<div class=\"stat\"><b>" (resolved + 0) "</b><span>Resolved, " (fpcount + 0) " false positive" ((fpcount + 0) == 1 ? "" : "s") "</span></div>"
+	brief("what this pr does", "What this PR does", "lead")
+	brief("techniques", "Solution and techniques", "tech")
+	brief("business flow", "Business flow, before and after", "lead")
+
+	h2("How far to trust it")
+	print "<div class=\"trust\">"
+	if (nafter > 0) {
+		body = "<p>" plural(nafter, "file") " changed after round " esc(round) ":</p><ul>"
+		for (f in after) body = body "<li><code>" esc(f) "</code></li>"
+		row("danger", "Review", body "</ul>")
+	} else row("success", "Review", "<p>Round " esc(round) (reviewer != "" ? " by " esc(reviewer) : "") (updated != "" ? " on " esc(updated) : "") " read the change as it stands.</p>")
+	if (tstatus == "") row("warning", "Tests", "<p>No <code>test-report.md</code> yet.</p>")
+	else {
+		st = (tstatus ~ /^Pass/) ? "success" : "danger"
+		body = "<p>" esc(tstatus) (tupdated != "" ? " on " esc(tupdated) : "") (truns != "" ? ", " plural(truns, "test") " run" : "") "."
+		if (nafter > 0 && tstatus ~ /^Pass/) { st = "warning"; body = body " The run came before the files above changed." }
+		body = body "</p>"
+		if (tcases > 0) {
+			body = body "<p>" tpass " of " tcases " acceptance criteria have a passing test.</p>"
+			if (tpass < tcases && st == "success") st = "warning"
+		}
+		row(st, "Tests", body)
+	}
+	if (nnck > 0) {
+		body = "<ul>"
+		for (i = 1; i <= nnck; i++) body = body "<li>" md(nck[i]) "</li>"
+		row("warning", "Not checked", body "</ul>")
+	}
+	if (nstd > 0) {
+		body = "<ul>"
+		for (i = 1; i <= nstd; i++) body = body "<li>" md(std[i]) "</li>"
+		row("warning", "Standards not recorded", body "</ul>")
+	}
+	if (comments != "") row("success", "Comments", "<p>" md(comments) "</p>")
+	if (nrollout > 0) {
+		body = "<ul>"
+		for (i = 1; i <= nrollout; i++) body = body "<li>" md(rollout[i]) "</li>"
+		row("warning", "Rollout review", body "</ul>")
+	}
 	print "</div>"
 
-	print "<h2>Findings</h2>"
+	brief("trade-offs", "Trade-offs", "")
+	brief("developer decisions", "Developer decisions", "decisions")
+
+	nopenall = nopen + nyellow + ngreen
+	h2("Findings")
 	if (nf == 0) print "<p>No findings are recorded.</p>"
+	else if (nopenall == 0) print "<p>No finding is open.</p>"
 	ngr = split("red yellow green", grades, " ")
 	for (gi = 1; gi <= ngr; gi++) {
-		g = grades[gi]
-		cnt = 0
-		for (i = 1; i <= nf; i++) if (fg[i] == g) cnt++
-		if (cnt == 0) continue
-		print "<h3>" labelof(g) " (" cnt ")</h3>"
-		print "<ul>"
 		for (i = 1; i <= nf; i++) {
-			if (fg[i] != g) continue
-			print "<li class=\"finding\" data-grade=\"" g "\" data-state=\"" fstate[i] "\" data-loc=\"" esc(floc[i]) "\">" describe(i, 1) "</li>"
+			if (fg[i] != grades[gi] || fstate[i] != "open") continue
+			print "<div class=\"card " clsof(fg[i]) " finding\" data-grade=\"" fg[i] "\" data-state=\"open\" data-loc=\"" esc(floc[i]) "\">"
+			print "<div class=\"card-head\"><span class=\"grade\"><span class=\"dot " clsof(fg[i]) "\"></span>" labelof(fg[i]) "</span><span class=\"tag\">" esc(fdom[i]) "</span><span class=\"loc\">" esc(floc[i]) "</span><span class=\"round\">raised in round " esc(fraised[i]) "</span></div>"
+			print "<p>" md(stripmarks(ftext[i])) "</p>"
+			print "</div>"
 		}
-		print "</ul>"
 	}
-
-	print "<h2>Changes</h2>"
-	if (nfiles == 0) print "<p>The diff against " esc(base) " shows no changed file.</p>"
-	for (i = 1; i <= nfiles; i++) print sectionhtml(i)
-
-	hdr = 0
-	for (i = 1; i <= nf; i++) {
-		if (placed[i]) continue
-		if (!hdr) {
-			print "<h2>Not shown in the diff</h2>"
-			print "<ul>"
-			hdr = 1
+	if (resolved > 0) {
+		print "<details class=\"fixed\">"
+		print "<summary>" plural(resolved, "closed finding") (fpcount > 0 ? ", " fpcount " of them false positive" (fpcount == 1 ? "" : "s") : "") "</summary>"
+		for (gi = 1; gi <= ngr; gi++) {
+			for (i = 1; i <= nf; i++) {
+				if (fg[i] != grades[gi] || fstate[i] == "open") continue
+				when = fstate[i] == "false-positive" ? "false positive" : "fixed"
+				if (fstate[i] == "resolved" && match(ftext[i], /fixed in round [0-9]+/)) when = substr(ftext[i], RSTART, RLENGTH)
+				print "<details class=\"fixed-item finding\" data-grade=\"" fg[i] "\" data-state=\"" fstate[i] "\" data-loc=\"" esc(floc[i]) "\">"
+				print "<summary><span class=\"dot " clsof(fg[i]) "\"></span><span class=\"loc\">" esc(fdom[i]) " · " esc(floc[i]) "</span><span class=\"when\">" esc(when) "</span><span class=\"first\">" md(firstsentence(stripmarks(ftext[i]))) "</span></summary>"
+				print "<div class=\"body\"><p>" md(ftext[i]) "</p><p class=\"meta\">" labelof(fg[i]) " · raised in round " esc(fraised[i]) "</p></div>"
+				print "</details>"
+			}
 		}
-		print "<li id=\"d" i "\">" describe(i, 2) "</li>"
+		print "</details>"
 	}
-	if (hdr) print "</ul>"
 
-	if (nstd > 0) {
-		print "<h2>Standards not recorded</h2>"
-		print "<ul>"
-		for (i = 1; i <= nstd; i++) print "<li>" esc(std[i]) "</li>"
-		print "</ul>"
+	h2("Files changed (" (nfiles + 0) ")")
+	if (nfiles == 0) print "<p>The diff against <code>" esc(baseref) "</code> changes no file.</p>"
+	else {
+		print "<div class=\"scroll\"><table class=\"files\">"
+		print "<thead><tr><th>File</th><th>Lines</th>" (scoped ? "<th>In plan scope</th>" : "") (nafter > 0 ? "<th>After the review</th>" : "") "</tr></thead>"
+		print "<tbody>"
+		for (i = 1; i <= nfiles; i++) {
+			lines = (fadd[i] == "-") ? "binary" : "<span class=\"add\">+" fadd[i] "</span>" (fdel[i] > 0 ? " <span class=\"del\">−" fdel[i] "</span>" : "")
+			cells = "<td class=\"path\">" esc(fpath[i]) "</td><td class=\"num\">" lines "</td>"
+			if (scoped) cells = cells "<td>" (fpath[i] in inscope ? "<span class=\"dot success\"></span>Yes" : "<span class=\"dot danger\"></span>No") "</td>"
+			if (nafter > 0) cells = cells "<td>" (fpath[i] in after ? "<span class=\"dot warning\"></span>Changed" : "") "</td>"
+			print "<tr data-file=\"" esc(fpath[i]) "\">" cells "</tr>"
+		}
+		print "</tbody></table></div>"
 	}
+
+	brief("what to learn", "What to learn from it", "learn")
 }

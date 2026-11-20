@@ -3,21 +3,31 @@ set -eu
 [ $# -eq 1 ] || { echo 'usage: backlog-pull.sh <project-dir>' >&2; exit 2; }
 CLAUDE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 PROJECT=$(CDPATH= cd -- "$1" && pwd)
-CONFIG="$PROJECT/.claude/backlog.yml"
 fail_config() { printf 'backlog-pull.sh: %s\n' "$1" >&2; exit 2; }
-[ -f "$CONFIG" ] || fail_config 'copy .claude/templates/backlog.yml to .claude/backlog.yml and set kind and location'
 lookup() {
-	awk -v key="$1" '
-	$0 ~ "^" key ":[ \t]*" {
-		sub("^" key ":[ \t]*", "")
-		sub(/[ \t]+#.*$/, "")
-		sub(/[ \t]+$/, "")
-		print
+	[ -f "$1" ] || return 1
+	awk -v key="$2" '
+	index($0, key ":") == 1 {
+		v = $0
+		sub("^[^:]*:[ \t]*", "", v)
+		sub(/^#.*$/, "", v)
+		sub(/[ \t]+#.*$/, "", v)
+		sub(/[ \t]+$/, "", v)
+		print v
+		found = 1
 		exit
-	}' "$CONFIG"
+	}
+	END { exit !found }' "$1"
 }
-kind=$(lookup kind)
-location=$(lookup location)
+setting() {
+	lookup "$PROJECT/.claude/switches.yml" "backlog-$1" \
+		|| lookup "$PROJECT/.claude/backlog.yml" "$1" \
+		|| lookup "$CLAUDE_DIR/templates/switches.yml" "backlog-$1" \
+		|| true
+}
+kind=$(setting kind)
+location=$(setting location)
+[ -n "$location" ] || fail_config 'set backlog-kind and backlog-location in .claude/switches.yml'
 case "$kind" in
 	github|gitlab) ;;
 	*) fail_config 'kind must be github or gitlab; WBS waits for a real file and its column format' ;;

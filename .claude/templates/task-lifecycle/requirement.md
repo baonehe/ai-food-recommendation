@@ -56,3 +56,9 @@
 <!-- Each domain/ page read for this request, the rule in it that applies,
      and whether the request conflicts with it. Write `None:` and the reason
      when no page applies. requirement-gate.sh refuses an empty section. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None

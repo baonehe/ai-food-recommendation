@@ -73,5 +73,9 @@ class Query:
     def server_weekday(self) -> str:
         return WEEKDAY_NAMES[datetime.now(UTC).weekday()]
 
+    @strawberry.field
+    def server_year(self) -> int:
+        return datetime.now(UTC).year
+
 
 schema = strawberry.Schema(query=Query, extensions=[CodedErrors])

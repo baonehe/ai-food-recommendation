@@ -25,3 +25,9 @@
 <!-- The option chosen and why, or the reason none was. A decision to build
      names the feature task that starts from it and says its plan points to the
      pure module under Patterns to mirror. -->
+
+## Related
+
+<!-- Link each page a reader goes to next. Keep None when no page is related. -->
+
+None
