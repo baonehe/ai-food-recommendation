@@ -25,10 +25,18 @@ export type AppInfo = {
 export type Query = {
   __typename?: "Query";
   appInfo: AppInfo;
+  appMeta?: Maybe<Scalars["String"]["output"]>;
+  appVersion: Scalars["String"]["output"];
   health: Scalars["String"]["output"];
   serverDate: Scalars["String"]["output"];
+  serverMonth: Scalars["String"]["output"];
   serverTime: Scalars["String"]["output"];
   serverWeekday: Scalars["String"]["output"];
+  serverYear: Scalars["Int"]["output"];
+};
+
+export type QueryAppMetaArgs = {
+  key: Scalars["String"]["input"];
 };
 
 export type AppInfoQueryVariables = Exact<{ [key: string]: never }>;
