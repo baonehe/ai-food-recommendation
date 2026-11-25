@@ -20,8 +20,6 @@ The product recommends dishes with AI. It is a mini project for learning and dem
 
 The backend owns the dish and price data. The LLM turns a free-text question into filters and writes a friendly explanation, and it may pick only dishes from the candidate list that the service returns. A dish or a price comes only from the database. Allergy and diet are hard filters in the service, so a dish with the user's allergen is never recommended and the LLM never states that a dish is free of an allergen.
 
-Source: `knowledge-base/ARCHITECTURE.md`, `knowledge-base/GLOSSARY.md`.
-
 ## Operating Context
 
 Local development runs through Docker Compose. The planned deployment is the frontend on Vercel and the backend on Render, and no deployment exists yet. Login is planned through Supabase Auth with email and password. The profile is planned as required at the first login and editable at any time.
@@ -30,7 +28,7 @@ Local development runs through Docker Compose. The planned deployment is the fro
 
 - The interface copy is Vietnamese. The page copy that exists today is English placeholder text and has not been translated.
 - A price belongs to one dish at one restaurant. A dish has no price on its own.
-- Terms with a fixed meaning are Profile, Hard filter, Candidate list, and Price. `knowledge-base/GLOSSARY.md` defines them.
+- Terms with a fixed meaning are Profile, Hard filter, Candidate list, and Price.
 - Each engineering phase adds at most one or two new technologies, because the purpose is learning.
 - Undecided: the primary user and success criteria (Step 1), the AI agent's name and voice, and the design system (Step 2).
 
@@ -55,4 +53,4 @@ Local development runs through Docker Compose. The planned deployment is the fro
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA is the recorded standard, from `knowledge-base/CONVENTIONS.md`. Users with allergies depend on clear and exact information about what a dish contains.
+WCAG 2.2 AA is the recorded standard. Users with allergies depend on clear and exact information about what a dish contains.
