@@ -33,6 +33,7 @@ MONTH_NAMES = (
     "November",
     "December",
 )
+APP_NAME: str = "AI Food Recommendation"
 APP_VERSION: str = read_project_version(PYPROJECT_PATH)
 APP_META_KEY_PATTERN = re.compile(r"[a-z0-9_]{1,64}")
 
@@ -99,6 +100,10 @@ class Query:
     @strawberry.field
     def server_month(self) -> str:
         return MONTH_NAMES[datetime.now(UTC).month - 1]
+
+    @strawberry.field
+    def app_name(self) -> str:
+        return APP_NAME
 
     @strawberry.field
     def app_version(self) -> str:

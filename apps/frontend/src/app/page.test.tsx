@@ -16,7 +16,10 @@ import Providers from "./providers";
 
 const API_URL = "http://api.test/graphql";
 const APP_INFO_RESPONSE = {
-  data: { appInfo: { dbSchemaVersion: "1" } },
+  data: {
+    appInfo: { dbSchemaVersion: "1" },
+    appName: "AI Food Recommendation",
+  },
 } satisfies { data: AppInfoQuery };
 
 function renderPage(queryClient = new QueryClient()) {
@@ -61,6 +64,37 @@ test("shows the schema version that appInfo returns", async () => {
     API_URL,
     expect.objectContaining({ method: "POST" }),
   );
+});
+
+test("shows the app name directly above the schema version", async () => {
+  respondWith(APP_INFO_RESPONSE);
+
+  renderPage();
+
+  const appName = await screen.findByText("App name: AI Food Recommendation");
+  expect(appName.nextElementSibling).toBe(
+    screen.getByText("Schema version: 1"),
+  );
+});
+
+test("shows no app name while loading", () => {
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  renderPage();
+
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(screen.queryByText(/App name/)).not.toBeInTheDocument();
+});
+
+test("shows no app name and a generic message when the response has no appName", async () => {
+  respondWith({ data: { appInfo: { dbSchemaVersion: "1" } } });
+
+  renderPage();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Something went wrong",
+  );
+  expect(screen.queryByText(/App name/)).not.toBeInTheDocument();
 });
 
 test.each([
@@ -162,6 +196,9 @@ test("fetches appInfo once when two pages share a query client", async () => {
   await waitFor(() =>
     expect(screen.getAllByText("Schema version: 1")).toHaveLength(2),
   );
+  expect(screen.getAllByText("App name: AI Food Recommendation")).toHaveLength(
+    2,
+  );
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
@@ -179,6 +216,7 @@ test("shows a message written from the error code and no raw error text", async 
     "The database is unavailable",
   );
   expect(screen.queryByText(/raw detail/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/App name/)).not.toBeInTheDocument();
 });
 
 test("shows a generic message when the request itself fails", async () => {

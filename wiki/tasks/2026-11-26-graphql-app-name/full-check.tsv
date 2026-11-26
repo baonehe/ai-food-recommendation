@@ -1,0 +1,17 @@
+run	fingerprint	stage	status	command
+1795684511-666071	2378036389	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
+1795684511-666071	2378036389	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
+1795684511-666071	2378036389	typecheck	not-recorded	-
+1795684511-666071	2378036389	build	pass	docker compose exec -T frontend npm run build
+1795684915-815181	2378036389	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
+1795684915-815181	2378036389	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
+1795684915-815181	2378036389	typecheck	not-recorded	-
+1795684915-815181	2378036389	build	pass	docker compose exec -T frontend npm run build
+1795685079-1042209	1682389453	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
+1795685079-1042209	1682389453	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
+1795685079-1042209	1682389453	typecheck	not-recorded	-
+1795685079-1042209	1682389453	build	pass	docker compose exec -T frontend npm run build
+1795685108-1076642	1682389453	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test
+1795685108-1076642	1682389453	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
+1795685108-1076642	1682389453	typecheck	not-recorded	-
+1795685108-1076642	1682389453	build	pass	docker compose exec -T frontend npm run build

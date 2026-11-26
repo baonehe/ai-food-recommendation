@@ -8,4 +8,5 @@ __pycache__/
 .pytest_cache/
 .claude/plane.yml
 docs/review/
+.verify/
 .claude/skills/impeccable/scripts/bin/
