@@ -18,6 +18,11 @@ jobs:
       - name: Recorded commands
         run: python3 tests/test_ci_workflow.py
 
+      - name: Deliberate red
+        run: |
+          echo "deliberate failure for the CI watch testbed run"
+          exit 1
+
       - name: Environment
         run: cp .env.example .env
 

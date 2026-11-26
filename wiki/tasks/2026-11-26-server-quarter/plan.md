@@ -31,6 +31,7 @@ Option A, because every other server date field is computed in its resolver.
 <!-- scope:begin -->
 - apps/backend/app/graphql/schema.py
 - apps/backend/tests/test_server_quarter.py
+- `.github/workflows/ci.yml`
 <!-- scope:end -->
 
 ## Patterns to mirror

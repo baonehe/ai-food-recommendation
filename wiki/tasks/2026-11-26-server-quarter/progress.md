@@ -18,6 +18,7 @@
      the scope after the fact, a reverted path, or a test path
      scope-check.sh allowed. See ${CLAUDE_PLUGIN_ROOT}/references/scope-check.md. An empty
      section here means the plan was accurate. -->
+- `.github/workflows/ci.yml`: added to the scope after the fact. testbed run for CI_WATCH: a deliberately red CI step
 
 ## Decisions made without asking
 <!-- One line per reversible execution decision taken without asking: what
