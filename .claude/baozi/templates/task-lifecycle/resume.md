@@ -26,7 +26,7 @@
      every line here with the tree. -->
 
 ## Next action
-<!-- Exactly one command, such as /baozi-implement. Never a list. -->
+<!-- Exactly one command, such as /baozi-build. Never a list. -->
 
 ## Key files
 <!-- The few paths a new session reads first, each with the reason. -->

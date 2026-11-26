@@ -9,8 +9,8 @@
      Tests run: how many tests the command ran, read from its own output.
      test-gate.sh refuses to ship a report that is not Pass or that ran 0
      tests, unless the user waived tests for this task. To record that, add a
-     line here that starts with "Waived:" and gives the user's reason. /baozi-handover
-     copies it into the PR text. -->
+     line here that starts with "Waived:" and gives the user's reason. The
+     handover step of /baozi-build copies it into the PR text. -->
 
 ## Result
 <!-- Pass/fail counts. -->
@@ -62,14 +62,15 @@
 ## Browser check
 <!-- First line `Reached: browser`, `Reached: screenshot`, or
      `Reached: code only`, then one line per page: what was checked and what
-     it showed. /baozi-test step 7 says when and how to fill it. Empty
-     otherwise. -->
+     it showed. Step 6 of the test step of /baozi-build says when and how
+     to fill it. Empty otherwise. -->
 
 ## Live check
 <!-- One line per feature and case, which live-check.sh render writes
      between the two markers below. Type nothing here. test-gate.sh refuses
      a listed feature that lacks a passing success row or a passing failure
-     row. /baozi-test step 8 says how to record a drive. Empty otherwise. -->
+     row. Step 7 of the test step of /baozi-build says how to record a
+     drive. Empty otherwise. -->
 <!-- live:begin -->
 <!-- live:end -->
 

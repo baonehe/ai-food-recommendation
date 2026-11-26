@@ -17,8 +17,9 @@
      no Tree diffs from Commit. -->
 
 ## 🔴 Blocking
-<!-- Must be fixed before /baozi-handover. One task-list item per finding, each
-     starting with the domain in parentheses, then file:line, e.g.
+<!-- Must be fixed before the handover step of /baozi-build. One task-list
+     item per finding, each starting with the domain in parentheses, then
+     file:line, e.g.
      `- [ ] (security-review) file:line: finding`. Tick to
      `- [x] (security-review) file:line: finding` once resolved: review-gate.sh
      only recognizes this exact checkbox form as done. The domain is the

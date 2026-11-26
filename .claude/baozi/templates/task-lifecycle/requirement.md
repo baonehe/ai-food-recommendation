@@ -35,7 +35,8 @@
      "Works well" is not a criterion. "Export of 10k rows finishes under
      30s and opens in Excel 2016" is. Include at least one criterion on how
      the change fails, such as "a save the server refuses shows an error and
-     never Saved", because /baozi-test drives a failure case for each feature. -->
+     never Saved", because the test step of /baozi-build drives a failure
+     case for each feature. -->
 
 - [ ]
 

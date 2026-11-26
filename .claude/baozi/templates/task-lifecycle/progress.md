@@ -5,7 +5,8 @@
 
 <!-- Status: In progress while any breakdown item is unticked · Complete once
      every one is. Set Updated each time an item is ticked. Started at is the
-     commit /baozi-implement began from; scope-check.sh reads it, so never edit it. -->
+     commit the implement step of /baozi-build began from; scope-check.sh
+     reads it, so never edit it. -->
 
 ## Breakdown
 <!-- Copied from plan.md. Tick as each item is finished and verified. -->
@@ -19,7 +20,8 @@
 ## Decisions made without asking
 <!-- One line per reversible execution decision taken without asking: what
      was decided, why, and how to undo it. See .claude/rules/autonomy.md.
-     /baozi-review reads this section, and /baozi-handover copies it into the summary. -->
+     /baozi-review reads this section, and the handover step of /baozi-build
+     copies it into the summary. -->
 
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it

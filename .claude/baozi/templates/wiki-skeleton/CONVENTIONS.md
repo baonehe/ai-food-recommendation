@@ -94,8 +94,8 @@ Module boundary check: ____
 <!-- kb:optional -->
 <!-- Optional. risk-areas.sh names the risk areas a change touches, from the
      changed paths and lines. The quick-lane gate, task-size.sh, the summary
-     check, and the browser check in /baozi-test read those areas. Each area
-     has built-in triggers in ${CLAUDE_PLUGIN_ROOT}/scripts/risk-areas.tsv, and they know
+     check, and the browser check in the test step of /baozi-build read those
+     areas. Each area has built-in triggers in ${CLAUDE_PLUGIN_ROOT}/scripts/risk-areas.tsv, and they know
      common folder names, not every stack. Add a row when this project keeps
      a kind of code where no built-in trigger looks. A row adds to the
      built-ins and never removes one. An empty table means the built-ins

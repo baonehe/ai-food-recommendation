@@ -32,7 +32,8 @@ Created: {{DATE}} · Updated: {{DATE}}
 ## Failure cases
 <!-- One line per way the feature must fail safely, with the result a user
      sees, such as a save the server refuses, which must show an error and
-     never Saved. /baozi-test drives at least one of them. -->
+     never Saved. The test step of /baozi-build drives at least one of
+     them. -->
 
 ## Gotchas
 <!-- Traps that waste or invalidate a verification run: a key that types

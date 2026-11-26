@@ -26,9 +26,10 @@ Created: {{DATE}} · Updated: {{DATE}}
      that may merge on red, and what they must write down when they do. -->
 
 ## Handover checklist
-<!-- `/baozi-handover` walks this table row by row. A row with no pass condition is one
-     it cannot verify and has to ask you about. "Blocks" separates a
-     stop-ship reason from advice. Without it, `/baozi-handover` either blocks on
+<!-- The handover step of `/baozi-build` walks this table row by row. A row
+     with no pass condition is one it cannot verify and has to ask you about.
+     "Blocks" separates a stop-ship reason from advice. Without it, the
+     handover step either blocks on
      something trivial or waves through something that should have stopped
      it. The commands live in `operations/commands.md`; name the step.
      Example: run the suite | before PR | all green, none skipped | yes

@@ -12,12 +12,10 @@
      refuses the plan until /baozi-plan plans it again.
      Approved by: absent unless /baozi-task or /baozi-plan approved the plan without
      asking. It is `trusted` for a trivial or small plan at the trusted level,
-     `continuous` for a plan of a task a map approved for a continuous
-     run links, and `flow` for a repair plan the planner approved after a
-     review round. plan-gate.sh refuses `trusted` unless autonomy-level.sh and
-     task-size.sh agree, `continuous` unless autonomy-level.sh and
-     continuous-approval.sh agree, and `flow` unless .claude/flow.yml sets
-     planner-decides: yes and the user approved plan.v1.md. -->
+     and `continuous` for a plan of a task a map approved for a continuous
+     run links. plan-gate.sh refuses `trusted` unless autonomy-level.sh and
+     task-size.sh agree, and `continuous` unless autonomy-level.sh and
+     continuous-approval.sh agree. -->
 
 ## Agreed scope
 <!-- What the user agreed to in /baozi-plan step 5, before any plan text:
@@ -79,15 +77,15 @@
 
 ## Measurement
 <!-- Only when Kind is perf: the command that measures the slowness, what
-     number it prints, and the number it must reach. /baozi-test runs it on the
-     base commit and on the branch. plan-gate.sh refuses a perf plan while
+     number it prints, and the number it must reach. The test step of
+     /baozi-build runs it on the base commit and on the branch. plan-gate.sh refuses a perf plan while
      this is empty. Leave it empty otherwise. -->
 
 ## Screens
 <!-- Only when Kind is visual-parity: one line per screen that must look the
      same after the change, with its viewport size, such as
-     `- /checkout at 1280x800`. /baozi-test captures each on the base commit and
-     on the branch. plan-gate.sh refuses a visual-parity plan while this is
+     `- /checkout at 1280x800`. The test step of /baozi-build captures each on
+     the base commit and on the branch. plan-gate.sh refuses a visual-parity plan while this is
      empty. Leave it empty otherwise. -->
 
 ## Features to verify
