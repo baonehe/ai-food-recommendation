@@ -11,6 +11,8 @@ from app.repositories import app_meta as app_meta_repository
 from app.services import app_info
 
 APP_INFO_QUERY = "{ appInfo { dbSchemaVersion } }"
+APP_NAME_QUERY = "{ appInfo { appName } }"
+APP_NAME_AND_VERSION_QUERY = "{ appInfo { appName dbSchemaVersion } }"
 UNREACHABLE_URL = "postgresql+psycopg://nobody:hunter2@127.0.0.1:1/missing"
 
 
@@ -40,6 +42,27 @@ def test_app_info_returns_the_schema_version_stored_in_app_meta(client: TestClie
     assert response.json() == {"data": {"appInfo": {"dbSchemaVersion": expected}}}
 
 
+def test_app_info_returns_the_app_name(client: TestClient) -> None:
+    response = client.post("/graphql", json={"query": APP_NAME_QUERY})
+
+    assert response.status_code == 200
+    assert response.json() == {"data": {"appInfo": {"appName": "AI Food Recommendation"}}}
+
+
+def test_app_info_returns_the_app_name_with_the_schema_version(client: TestClient) -> None:
+    with get_engine().connect() as connection:
+        expected = connection.execute(
+            text("select value from app_meta where key = 'schema_version'")
+        ).scalar_one()
+
+    response = client.post("/graphql", json={"query": APP_NAME_AND_VERSION_QUERY})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "data": {"appInfo": {"appName": "AI Food Recommendation", "dbSchemaVersion": expected}}
+    }
+
+
 def test_app_info_reports_bad_request_for_the_old_schema_version_field(
     client: TestClient,
 ) -> None:
@@ -55,6 +78,19 @@ def test_app_info_reports_database_unavailable_without_exception_text(
     client: TestClient,
 ) -> None:
     response = client.post("/graphql", json={"query": APP_INFO_QUERY})
+
+    body = response.json()
+    assert body["data"] is None
+    assert [error["extensions"]["code"] for error in body["errors"]] == ["DATABASE_UNAVAILABLE"]
+    assert "hunter2" not in response.text
+    assert "127.0.0.1" not in response.text
+
+
+@pytest.mark.usefixtures("unreachable_database")
+def test_app_name_query_reports_database_unavailable_when_the_database_is_down(
+    client: TestClient,
+) -> None:
+    response = client.post("/graphql", json={"query": APP_NAME_QUERY})
 
     body = response.json()
     assert body["data"] is None

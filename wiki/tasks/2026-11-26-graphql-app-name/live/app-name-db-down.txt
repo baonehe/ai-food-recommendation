@@ -1,0 +1,4 @@
+url: http://localhost:13000/ (db stopped)
+innerText: 'The database is unavailable. Try again in a moment.'
+paragraphs: ["The database is unavailable. Try again in a moment."]
+role=alert: ["P:The database is unavailable. Try again in a moment."]

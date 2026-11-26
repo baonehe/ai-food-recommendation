@@ -1,0 +1,1 @@
+{"data":null,"errors":[{"message":"Database unavailable","locations":[{"line":1,"column":3}],"path":["appInfo"],"extensions":{"code":"DATABASE_UNAVAILABLE"}}]}

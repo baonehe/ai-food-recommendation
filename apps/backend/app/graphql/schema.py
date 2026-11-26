@@ -34,6 +34,7 @@ MONTH_NAMES = (
     "December",
 )
 APP_VERSION: str = read_project_version(PYPROJECT_PATH)
+APP_NAME = "AI Food Recommendation"
 APP_META_KEY_PATTERN = re.compile(r"[a-z0-9_]{1,64}")
 
 
@@ -62,6 +63,7 @@ class CodedErrors(MaskErrors):
 
 @strawberry.type
 class AppInfo:
+    app_name: str
     db_schema_version: str
 
 
@@ -70,7 +72,7 @@ class Query:
     @strawberry.field
     def app_info(self) -> AppInfo:
         try:
-            return AppInfo(db_schema_version=app_info.get_schema_version())
+            return AppInfo(app_name=APP_NAME, db_schema_version=app_info.get_schema_version())
         except OperationalError:
             raise GraphQLError(
                 "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}

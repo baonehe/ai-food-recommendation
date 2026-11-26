@@ -1,0 +1,17 @@
+Web drives could not run. Missing prerequisite: a frontend answering on http://localhost:13000/.
+
+docker compose (COMPOSE_PROJECT_NAME=verify-food) up -d --wait: db and backend healthy, verify-food-frontend-1 exited with code 1, on the first start and again on the restore start.
+curl http://localhost:13000/: exit 7 (connection refused).
+
+verify-food-frontend-1 log:
+  Another next dev server is already running.
+  Local: http://localhost:3000
+  PID: 152
+  Dir: /app
+  Log: .next/dev/logs/next-development.log
+
+Cause: ./apps/frontend is bind-mounted into the verify-food frontend and into the running dev stack frontend (ai-food-recommendation-frontend-1, host port 1001). The dev server holds apps/frontend/.next/dev/lock, so a second next dev in the same directory refuses to start. The dev stack was left untouched as instructed.
+
+Not driven: case 3 (page text with App name and Schema version in two p elements) and case 5 (database-unavailable alert on the page).
+Browser tool: browser-use was planned; Chrome on 19222 was not started because there was no page to open. mcp__chrome-devtools__* was not used.
+Full Doctor results and the revision are in /home/baotdg/.cache/verify-ai-food-recommendation/evidence/schema-version-page/run.txt.

@@ -16,7 +16,9 @@ import Providers from "./providers";
 
 const API_URL = "http://api.test/graphql";
 const APP_INFO_RESPONSE = {
-  data: { appInfo: { dbSchemaVersion: "1" } },
+  data: {
+    appInfo: { appName: "AI Food Recommendation", dbSchemaVersion: "1" },
+  },
 } satisfies { data: AppInfoQuery };
 
 function renderPage(queryClient = new QueryClient()) {
@@ -61,6 +63,20 @@ test("shows the schema version that appInfo returns", async () => {
     API_URL,
     expect.objectContaining({ method: "POST" }),
   );
+});
+
+test("shows the app name above the schema version as two paragraphs", async () => {
+  respondWith(APP_INFO_RESPONSE);
+
+  const { container } = renderPage();
+
+  await screen.findByText("Schema version: 1");
+  expect(
+    Array.from(
+      container.querySelectorAll("p"),
+      (paragraph) => paragraph.textContent,
+    ),
+  ).toEqual(["App name: AI Food Recommendation", "Schema version: 1"]);
 });
 
 test.each([
@@ -224,6 +240,24 @@ test("shows a generic message when appInfo holds only the old schemaVersion fiel
     "Something went wrong",
   );
 });
+
+test.each([
+  ["appName", { dbSchemaVersion: "1" }],
+  ["dbSchemaVersion", { appName: "AI Food Recommendation" }],
+])(
+  "shows a generic message and no app info when appInfo lacks %s",
+  async (_missing, appInfo) => {
+    respondWith({ data: { appInfo } });
+
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Something went wrong",
+    );
+    expect(screen.queryByText(/App name:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Schema version:/)).not.toBeInTheDocument();
+  },
+);
 
 test("shows the generic message for an error code that is an object property name", async () => {
   respondWith({

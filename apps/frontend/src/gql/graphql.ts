@@ -19,6 +19,7 @@ export type Scalars = {
 
 export type AppInfo = {
   __typename?: "AppInfo";
+  appName: Scalars["String"]["output"];
   dbSchemaVersion: Scalars["String"]["output"];
 };
 
@@ -41,4 +42,6 @@ export type QueryAppMetaArgs = {
 
 export type AppInfoQueryVariables = Exact<{ [key: string]: never }>;
 
-export type AppInfoQuery = { appInfo: { dbSchemaVersion: string } };
+export type AppInfoQuery = {
+  appInfo: { appName: string; dbSchemaVersion: string };
+};

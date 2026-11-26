@@ -5,11 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import type { AppInfoQuery } from "../gql/graphql";
 import { postQuery, type QueryResult } from "../lib/graphql-client";
 
-const APP_INFO_QUERY = "query AppInfo { appInfo { dbSchemaVersion } }";
+const APP_INFO_QUERY = "query AppInfo { appInfo { appName dbSchemaVersion } }";
 
 type State =
   | { status: "loading" }
-  | { status: "value"; dbSchemaVersion: string }
+  | { status: "value"; appName: string; dbSchemaVersion: string }
   | { status: "error"; code: string };
 
 const ERROR_MESSAGES = new Map([
@@ -28,11 +28,12 @@ function toState(result: QueryResult<AppInfoQuery> | undefined): State {
   if ("code" in result) {
     return { status: "error", code: result.code };
   }
+  const appName = result.data.appInfo?.appName;
   const dbSchemaVersion = result.data.appInfo?.dbSchemaVersion;
-  if (dbSchemaVersion == null) {
+  if (appName == null || dbSchemaVersion == null) {
     return { status: "error", code: "UNKNOWN_ERROR" };
   }
-  return { status: "value", dbSchemaVersion };
+  return { status: "value", appName, dbSchemaVersion };
 }
 
 export default function Page() {
@@ -51,5 +52,10 @@ export default function Page() {
       <p role="alert">{ERROR_MESSAGES.get(state.code) ?? FALLBACK_MESSAGE}</p>
     );
   }
-  return <p>Schema version: {state.dbSchemaVersion}</p>;
+  return (
+    <>
+      <p>App name: {state.appName}</p>
+      <p>Schema version: {state.dbSchemaVersion}</p>
+    </>
+  );
 }
