@@ -16,3 +16,7 @@ learn.skipped: no
 learn.reason:
 requirement.status: Agreed
 plan.status: Approved
+implement.status: In progress
+test.status: Pass
+review.status: Cleared
+ship.status: Draft

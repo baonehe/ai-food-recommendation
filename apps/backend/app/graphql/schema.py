@@ -101,6 +101,10 @@ class Query:
         return MONTH_NAMES[datetime.now(UTC).month - 1]
 
     @strawberry.field
+    def server_quarter(self) -> int:
+        return (datetime.now(UTC).month - 1) // 3 + 1
+
+    @strawberry.field
     def app_version(self) -> str:
         return APP_VERSION
 
