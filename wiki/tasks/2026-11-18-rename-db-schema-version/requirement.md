@@ -37,3 +37,5 @@ None.
 ## Recorded rules checked
 
 None: `knowledge-base/domain/` does not exist, so no domain page applies. `knowledge-base/decisions/2026-11-03-use-graphql.md` says the app API is GraphQL served by Strawberry, and a renamed field on `AppInfo` is consistent with it.
+
+On hold: old test task

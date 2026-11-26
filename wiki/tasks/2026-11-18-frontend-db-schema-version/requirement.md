@@ -45,3 +45,5 @@ None.
 ## Recorded rules checked
 
 None from `domain/`, because `knowledge-base/domain/` does not exist. `decisions/2026-11-03-use-graphql.md` says the frontend gets its types from GraphQL Code Generator, which matches regenerating `graphql.ts` instead of editing it by hand. No conflict.
+
+On hold: old test task
