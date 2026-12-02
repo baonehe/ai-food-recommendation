@@ -30,7 +30,7 @@ class CommandLinesTest(unittest.TestCase):
     def test_build_script_and_recorded_lines(self) -> None:
         package = json.loads((ROOT / "apps/frontend/package.json").read_text())
         self.assertEqual(package["scripts"]["build"], "next build")
-        commands = (ROOT / "knowledge-base/operations/commands.md").read_text()
+        commands = (ROOT / "wiki/operations/commands.md").read_text()
         check = command_line(commands, "check")
         suite = command_line(commands, "full suite")
         self.assertIn("docker compose exec -T", check)
@@ -69,7 +69,7 @@ class ComposeHealthTest(unittest.TestCase):
 
 class WorkflowTest(unittest.TestCase):
     def test_workflow_runs_the_recorded_commands(self) -> None:
-        commands = (ROOT / "knowledge-base/operations/commands.md").read_text()
+        commands = (ROOT / "wiki/operations/commands.md").read_text()
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         for value in (
             command_line(commands, "check"),
@@ -91,8 +91,8 @@ class WorkflowTest(unittest.TestCase):
 
 class DocsTest(unittest.TestCase):
     def test_pages_name_the_workflow(self) -> None:
-        conventions = (ROOT / "knowledge-base/CONVENTIONS.md").read_text()
-        testing = (ROOT / "knowledge-base/TESTING.md").read_text()
+        conventions = (ROOT / "wiki/CONVENTIONS.md").read_text()
+        testing = (ROOT / "wiki/TESTING.md").read_text()
         self.assertIn(".github/workflows/ci.yml", conventions)
         self.assertIn("check:", conventions)
         self.assertNotIn("nothing runs one", conventions)

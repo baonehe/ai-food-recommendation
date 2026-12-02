@@ -77,7 +77,7 @@
 - [ ] Thiết kế database ERD.
 - [ ] Định nghĩa GraphQL schema và error format.
 - [ ] Thiết kế AI recommendation flow.
-- [ ] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `knowledge-base/decisions/`.
+- [ ] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `wiki/decisions/`.
 
 **Rules:**
 - Modular monolith; chưa dùng microservices.
