@@ -19,7 +19,9 @@ jobs:
         run: python3 tests/test_ci_workflow.py
 
       - name: Environment
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          sed -i -e 's/^POSTGRES_USER=$/POSTGRES_USER=ci/' -e 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci/' -e 's/^POSTGRES_DB=$/POSTGRES_DB=ci/' .env
 
       - name: Start
         run: docker compose up -d --wait

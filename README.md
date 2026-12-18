@@ -11,6 +11,8 @@ Requires Docker with Compose.
     cp .env.example .env
     docker compose up
 
+Before starting, fill in `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in `.env` with any local values. They only reach the Postgres container, which listens on 127.0.0.1.
+
 The frontend is on http://localhost:3000 and GraphQL on http://localhost:8000/graphql. The first start installs dependencies inside the containers, and the backend applies migrations before it serves.
 
 Check that it works:
