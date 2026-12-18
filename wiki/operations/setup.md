@@ -28,8 +28,8 @@ The backend service runs as root. A file it writes into `apps/backend/`, includi
 
 The host port in this URL is `BACKEND_PORT` from `.env`. A clean clone copies that value from `.env.example`.
 
-    command: curl -s -X POST http://localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ appInfo { schemaVersion } }"}'
-    expected output: {"data":{"appInfo":{"schemaVersion":"1"}}}
+    command: curl -s -X POST http://localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ appInfo { dbSchemaVersion } }"}'
+    expected output: {"data":{"appInfo":{"dbSchemaVersion":"1"}}}
 
 ## Related
 

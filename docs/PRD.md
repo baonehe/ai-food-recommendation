@@ -85,7 +85,7 @@ Time defaults to now. A time in the message, such as "tối nay", replaces it. A
 
 ## Dish card
 
-The UI builds every card from the database by dish ID: dish name, restaurant name, address, price range or "chưa rõ giá", opening hours or "chưa rõ giờ", distance when known, the note, an "Mở Google Maps" link that searches the address, and the "Chọn" button. The agent returns only dish IDs and its explanation. An ID that the search tool did not return in this session is dropped.
+The UI builds every card from the database by dish ID: dish name, restaurant name, address, price range or "chưa rõ giá", opening hours or "chưa rõ giờ", distance when known, the note, an "Mở Google Maps" link that searches the address, and the "Chọn" button. The agent returns only dish IDs and its explanation. An ID that the search tool did not return in this session is dropped. A reply with no dish ID is valid when the agent asks a question or says nothing fits.
 
 ## Data
 
@@ -126,7 +126,7 @@ In the MVP a dish exists only at a restaurant. A price is the range of one dish 
 
 | Situation | Behaviour |
 | --- | --- |
-| OpenAI error, invalid output, or no valid dish ID | Fallback |
+| OpenAI error, invalid output, or the agent gave dish IDs and none is valid | Fallback |
 | A turn takes more than 20 seconds | Fallback |
 | OpenAI spend reaches $5 in the calendar month | Fallback for every account until the month ends |
 | An account reaches 30 agent replies in a day | Fallback for that account until the day ends |
@@ -258,5 +258,5 @@ As the owner, I import a cleaned file, so that the database matches the sheet.
 
 ## Open items
 
-1. **OpenAI model.** Chosen in Step 3 against the speed and cost criteria.
-2. **Architecture page.** `wiki/ARCHITECTURE.md` is empty since #25, although `PRODUCT.md` cites it.
+1. **OpenAI model.** `docs/technical-design.md` sets how it is chosen: the cheapest model that passes the quality eval.
+2. **Cold starts on Render's free plan.** See the risks in `docs/technical-design.md`.

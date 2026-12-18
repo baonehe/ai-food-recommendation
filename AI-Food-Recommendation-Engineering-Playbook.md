@@ -48,10 +48,10 @@ Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18
 
 ## Step 1.5. Walking skeleton
 
-- [ ] Một trang frontend gọi một GraphQL query.
-- [ ] Query đọc một bảng qua repository.
-- [ ] CI chạy lint, type check, test và build.
-- [ ] Deploy frontend lên Vercel và backend lên Render.
+- [x] Một trang frontend gọi một GraphQL query.
+- [x] Query đọc một bảng qua repository.
+- [x] CI chạy lint, type check, test và build.
+- [ ] Deploy frontend lên Vercel và backend lên Render. Repo đã sẵn `render.yaml` và Dockerfile; các bước trong tài khoản ở `docs/deploy.md`.
 
 **DoD:** Một thay đổi nhỏ đi được từ commit tới production qua CI.
 
@@ -74,12 +74,14 @@ Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18
 
 ## Step 3 — Architecture & Technical Design
 
-- [ ] Chốt monorepo structure: `apps/frontend`, `apps/backend`, `docs`.
-- [ ] Vẽ system architecture.
-- [ ] Thiết kế database ERD.
-- [ ] Định nghĩa GraphQL schema và error format.
-- [ ] Thiết kế AI recommendation flow.
-- [ ] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `wiki/decisions/`.
+- [x] Chốt monorepo structure: `apps/frontend`, `apps/backend`, `docs`.
+- [x] Vẽ system architecture.
+- [x] Thiết kế database ERD.
+- [x] Định nghĩa GraphQL schema và error format.
+- [x] Thiết kế AI recommendation flow.
+- [x] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `wiki/decisions/`.
+
+Kết quả: `wiki/ARCHITECTURE.md`, `docs/technical-design.md`, `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
 
 **Rules:**
 - Modular monolith; chưa dùng microservices.
@@ -92,13 +94,13 @@ Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18
 
 ## Step 4 — Project Setup & Engineering Rules
 
-- [ ] Khởi tạo frontend và backend.
-- [ ] Cấu hình TypeScript strict mode.
-- [ ] Cấu hình ESLint + Prettier cho frontend.
-- [ ] Cấu hình Ruff và type checking cho Python.
-- [ ] Cấu hình environment variables và `.env.example`.
-- [ ] Cấu hình Docker Compose cho local development.
-- [ ] Thiết lập Git workflow và Conventional Commits.
+- [x] Khởi tạo frontend và backend.
+- [x] Cấu hình TypeScript strict mode.
+- [x] Cấu hình ESLint + Prettier cho frontend.
+- [x] Cấu hình Ruff và type checking cho Python.
+- [x] Cấu hình environment variables và `.env.example`.
+- [x] Cấu hình Docker Compose cho local development.
+- [x] Thiết lập Git workflow và Conventional Commits.
 
 **Rules:**
 - Không commit secrets hoặc `.env`.
