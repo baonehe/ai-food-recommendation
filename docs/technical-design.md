@@ -249,7 +249,7 @@ Forms use React Hook Form and Zod. The GraphQL client adds the Supabase access t
 | `SUPABASE_URL` | Backend | Where the backend fetches the JWT signing keys |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` | Backend | Agent provider and cost |
 | `NEXT_PUBLIC_API_URL` | Frontend | GraphQL endpoint |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend | Supabase Auth in the browser |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Frontend | Supabase Auth in the browser. The publishable key is public by design |
 
 ## New dependencies in Step 5
 

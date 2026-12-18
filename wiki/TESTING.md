@@ -22,7 +22,7 @@ Real OpenAI calls. Every test mocks the AI provider, because a real call costs m
 
 ## Where the suite runs, and who can waive a failing check
 
-`.github/workflows/ci.yml` runs the `full suite:` line from `operations/commands.md` on pull requests and on pushes to main. The same commands run locally. Nobody may merge while a required check fails. No required check is configured in GitHub.
+`.github/workflows/ci.yml` runs the `full suite:` line from `operations/commands.md` on pull requests and on pushes to main and dev. The same commands run locally. Nobody may merge while a required check fails. GitHub branch protection on `main` requires the `ci` check, also for admins, and blocks force pushes and deletion.
 
 Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6.
 

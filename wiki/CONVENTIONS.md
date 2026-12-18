@@ -9,7 +9,7 @@ Created: 2026-11-03 · Updated: 2026-11-11
 
 Source: `apps/backend/pyproject.toml` for Ruff and mypy, `apps/frontend/eslint.config.mjs` for ESLint, and `apps/frontend/.prettierrc.json` for Prettier.
 
-The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main.
+The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main and dev.
 
 ## How many files one task may change before it must be split
 

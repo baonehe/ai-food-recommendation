@@ -51,7 +51,7 @@ Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18
 - [x] Một trang frontend gọi một GraphQL query.
 - [x] Query đọc một bảng qua repository.
 - [x] CI chạy lint, type check, test và build.
-- [ ] Deploy frontend lên Vercel và backend lên Render. Repo đã sẵn `render.yaml` và Dockerfile; các bước trong tài khoản ở `docs/deploy.md`.
+- [x] Deploy frontend lên Vercel và backend lên Render. Xem `docs/deploy.md`.
 
 **DoD:** Một thay đổi nhỏ đi được từ commit tới production qua CI.
 

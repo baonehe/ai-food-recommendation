@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
-  title: "AI Food Recommendation",
+  title: "baozi-food",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

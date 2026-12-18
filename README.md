@@ -27,7 +27,9 @@ With the containers running:
 
 ## Workflow
 
-Work on a branch, open a pull request into `main`, and merge only when CI passes. Commit messages follow Conventional Commits. Never commit `.env` or a key.
+Work happens on `dev`, and CI runs on every push to it. To release, open a pull request from `dev` into `main` and merge it with a merge commit, not a squash, so `dev` and `main` keep the same history. `main` is protected: the `ci` check must pass, also for admins. Production deploys from `main`. Commit messages follow Conventional Commits. Never commit `.env` or a key.
+
+Production: https://ai-food-recommendation-sigma.vercel.app. `docs/deploy.md` describes the setup.
 
 ## Documents
 
