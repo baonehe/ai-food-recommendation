@@ -24,7 +24,8 @@ FIRST = Restaurant(
     code="quan-thu-nghiem-01",
     name="Quán Thử Nghiệm 01",
     address="1 Đường Thử Nghiệm",
-    district="Quận 3",
+    ward="Phường Xuân Hòa",
+    old_district="Quận 3",
     lat=10.78,
     lng=106.69,
     shifts=(Shift(360, 600), Shift(960, 1260)),
@@ -51,8 +52,8 @@ class RecordingGeocoder:
         self.answer = answer
         self.calls: list[tuple[str, str]] = []
 
-    def __call__(self, address: str, district: str) -> tuple[float, float] | None:
-        self.calls.append((address, district))
+    def __call__(self, address: str, ward: str) -> tuple[float, float] | None:
+        self.calls.append((address, ward))
         return self.answer
 
 
@@ -108,7 +109,7 @@ def test_geocoding_runs_only_for_restaurants_without_any_coordinates() -> None:
         lambda done, total: progress.append((done, total)),
     )
 
-    assert geocoder.calls == [("3 Đường Thử Nghiệm", "Quận 3")]
+    assert geocoder.calls == [("3 Đường Thử Nghiệm", "Phường Xuân Hòa")]
     assert progress == [(1, 1)]
     assert [(item.lat, item.lng) for item in resolution.restaurants] == [
         (10.78, 106.69),

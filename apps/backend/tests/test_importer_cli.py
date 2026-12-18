@@ -30,7 +30,7 @@ class FakeGeocoder:
     def __init__(self, user_agent: str) -> None:
         FakeGeocoder.agents.append(user_agent)
 
-    def __call__(self, address: str, district: str) -> None:
+    def __call__(self, address: str, ward: str) -> None:
         return None
 
 
@@ -56,12 +56,12 @@ def test_an_invalid_file_imports_nothing(
     write_workbook: WorkbookWriter,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    path = write_workbook([header, make_row(quan="Quận 13"), make_row(chay="yes")])
+    path = write_workbook([header, make_row(phuong="Quận 13"), make_row(chay="yes")])
 
     assert importer.main([str(path)]) == 1
 
     error = capsys.readouterr().err
-    assert "row 2, quan: must be one of the districts" in error
+    assert "row 2, phuong: must be one of the wards" in error
     assert "row 3, chay: must be co or khong" in error
     assert "Nothing was imported." in error
     assert written == []

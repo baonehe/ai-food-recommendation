@@ -21,7 +21,8 @@ class Restaurant:
     code: str
     name: str
     address: str
-    district: str
+    ward: str
+    old_district: str | None
     lat: float | None
     lng: float | None
     shifts: tuple[Shift, ...] | None
@@ -29,33 +30,6 @@ class Restaurant:
     note: str | None
     dishes: tuple[Dish, ...]
 
-
-DISTRICTS: tuple[str, ...] = (
-    "Quận 1",
-    "Quận 2",
-    "Quận 3",
-    "Quận 4",
-    "Quận 5",
-    "Quận 6",
-    "Quận 7",
-    "Quận 8",
-    "Quận 9",
-    "Quận 10",
-    "Quận 11",
-    "Quận 12",
-    "Quận Bình Thạnh",
-    "Quận Bình Tân",
-    "Quận Gò Vấp",
-    "Quận Phú Nhuận",
-    "Quận Tân Bình",
-    "Quận Tân Phú",
-    "Thủ Đức",
-    "Huyện Bình Chánh",
-    "Huyện Cần Giờ",
-    "Huyện Củ Chi",
-    "Huyện Hóc Môn",
-    "Huyện Nhà Bè",
-)
 
 DISH_TYPES: tuple[str, ...] = (
     "Món nước",
@@ -76,8 +50,8 @@ RESTAURANT_STYLES: tuple[str, ...] = (
     "Nhậu",
 )
 
-LAT_RANGE = (10.3, 11.2)
-LNG_RANGE = (106.3, 107.1)
+LAT_RANGE = (8.5, 11.6)
+LNG_RANGE = (106.2, 107.7)
 
 
 def in_city(lat: float, lng: float) -> bool:

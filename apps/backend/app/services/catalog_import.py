@@ -40,7 +40,7 @@ def resolve_coordinates(
     found: dict[str, tuple[float, float]] = {}
     missing: list[str] = []
     for done, item in enumerate(pending, start=1):
-        coordinates = geocoder(item.address, item.district) if geocoder is not None else None
+        coordinates = geocoder(item.address, item.ward) if geocoder is not None else None
         if coordinates is None:
             missing.append(item.code)
         else:

@@ -26,7 +26,7 @@ def test_rows_with_the_same_code_form_one_restaurant(
     assert sheet.errors == ()
     [restaurant] = sheet.restaurants
     assert restaurant.code == "quan-thu-nghiem-01"
-    assert restaurant.district == "Quận 3"
+    assert (restaurant.ward, restaurant.old_district) == ("Phường Xuân Hòa", "Quận 3")
     assert (restaurant.lat, restaurant.lng) == (10.78, 106.69)
     assert restaurant.shifts == (Shift(360, 600), Shift(960, 1260))
     assert restaurant.note is None
@@ -44,11 +44,14 @@ def test_numbers_written_as_text_are_read(header: list[str], make_row: RowFactor
 
 
 def test_empty_hours_and_prices_mean_unknown(header: list[str], make_row: RowFactory) -> None:
-    sheet = parse_sheet([header, make_row(gio_mo_cua=None, gia_min=None, gia_max=None)])
+    sheet = parse_sheet(
+        [header, make_row(gio_mo_cua=None, gia_min=None, gia_max=None, quan_cu=None)]
+    )
 
     assert sheet.errors == ()
     restaurant = sheet.restaurants[0]
     assert restaurant.shifts is None
+    assert restaurant.old_district is None
     assert (restaurant.dishes[0].price_min, restaurant.dishes[0].price_max) == (None, None)
 
 
@@ -100,7 +103,10 @@ def test_parse_hours_rejects_other_formats(text: str) -> None:
         ({"ma_quan": "quan--thu"}, "ma_quan"),
         ({"ten_quan": " "}, "ten_quan"),
         ({"dia_chi": None}, "dia_chi"),
-        ({"quan": "Quận 13"}, "quan"),
+        ({"phuong": "Phường 13"}, "phuong"),
+        ({"phuong": "Quận 3"}, "phuong"),
+        ({"phuong": None}, "phuong"),
+        ({"quan_cu": "Quận 13"}, "quan_cu"),
         ({"lat": None}, "lat"),
         ({"lng": None}, "lng"),
         ({"lat": 21.03, "lng": 105.85}, "lat"),
@@ -131,13 +137,13 @@ def test_every_invalid_row_is_reported(header: list[str], make_row: RowFactory) 
     errors = errors_of(
         [
             header,
-            make_row(quan="Quận 13"),
+            make_row(phuong="Quận 13"),
             make_row(ma_quan="quan-thu-nghiem-02"),
             make_row(ma_quan="quan-thu-nghiem-03", chay="yes", gia_min=10),
         ]
     )
 
-    assert errors == [(2, "quan"), (4, "chay"), (4, "gia_min")]
+    assert errors == [(2, "phuong"), (4, "chay"), (4, "gia_min")]
 
 
 def test_restaurant_fields_must_match_across_rows_of_one_code(

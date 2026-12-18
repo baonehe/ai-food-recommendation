@@ -39,12 +39,12 @@ def test_a_result_inside_the_city_is_returned() -> None:
     seen: list[urllib.request.Request] = []
     geocoder = geocoder_returning(json.dumps([{"lat": "10.78", "lon": "106.69"}]).encode(), seen)
 
-    assert geocoder("1 Đường Thử Nghiệm", "Quận 3") == (10.78, 106.69)
+    assert geocoder("1 Đường Thử Nghiệm", "Phường Xuân Hòa") == (10.78, 106.69)
     [request] = seen
     assert request.get_header("User-agent") == "test-agent/1"
     query = urllib.parse.parse_qs(urllib.parse.urlsplit(request.full_url).query)
     assert query == {
-        "q": ["1 Đường Thử Nghiệm, Quận 3, Thành phố Hồ Chí Minh, Việt Nam"],
+        "q": ["1 Đường Thử Nghiệm, Phường Xuân Hòa, Thành phố Hồ Chí Minh, Việt Nam"],
         "format": ["jsonv2"],
         "limit": ["1"],
         "countrycodes": ["vn"],

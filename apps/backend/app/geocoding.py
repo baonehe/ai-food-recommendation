@@ -17,7 +17,7 @@ CITY = "Thành phố Hồ Chí Minh, Việt Nam"
 
 
 class Geocoder(Protocol):
-    def __call__(self, address: str, district: str) -> Coordinates | None: ...
+    def __call__(self, address: str, ward: str) -> Coordinates | None: ...
 
 
 def fetch_url(request: urllib.request.Request, timeout: float) -> bytes:
@@ -45,11 +45,11 @@ class NominatimGeocoder:
         self._sleep = sleep
         self._last_request: float | None = None
 
-    def __call__(self, address: str, district: str) -> Coordinates | None:
+    def __call__(self, address: str, ward: str) -> Coordinates | None:
         self._wait()
         query = urllib.parse.urlencode(
             {
-                "q": f"{address}, {district}, {CITY}",
+                "q": f"{address}, {ward}, {CITY}",
                 "format": "jsonv2",
                 "limit": "1",
                 "countrycodes": "vn",

@@ -4,9 +4,9 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import TypeVar
 
+from app.areas import OLD_DISTRICTS, WARDS
 from app.catalog import (
     DISH_TYPES,
-    DISTRICTS,
     RESTAURANT_STYLES,
     Dish,
     Restaurant,
@@ -18,7 +18,8 @@ COLUMNS: tuple[str, ...] = (
     "ma_quan",
     "ten_quan",
     "dia_chi",
-    "quan",
+    "phuong",
+    "quan_cu",
     "lat",
     "lng",
     "gio_mo_cua",
@@ -56,7 +57,8 @@ class ParsedSheet:
 class _RestaurantFields:
     ten_quan: str
     dia_chi: str
-    quan: str
+    phuong: str
+    quan_cu: str | None
     lat: float | None
     lng: float | None
     gio_mo_cua: tuple[Shift, ...] | None
@@ -119,6 +121,15 @@ def choice(options: tuple[str, ...], label: str) -> Callable[[object], str]:
         if result not in options:
             raise ValueError(f"must be one of the {label}, got {result!r}")
         return result
+
+    return parse
+
+
+def optional_choice(options: tuple[str, ...], label: str) -> Callable[[object], str | None]:
+    def parse(value: object) -> str | None:
+        if is_blank(value):
+            return None
+        return choice(options, label)(value)
 
     return parse
 
@@ -239,7 +250,10 @@ def _read_row(reader: _RowReader) -> tuple[str, _RestaurantFields, Dish] | None:
     restaurant = _RestaurantFields(
         ten_quan=reader.read("ten_quan", required_text(200), ""),
         dia_chi=reader.read("dia_chi", required_text(300), ""),
-        quan=reader.read("quan", choice(DISTRICTS, "districts in app/catalog.py"), ""),
+        phuong=reader.read("phuong", choice(WARDS, "wards in app/areas.py"), ""),
+        quan_cu=reader.read(
+            "quan_cu", optional_choice(OLD_DISTRICTS, "old districts in app/areas.py"), None
+        ),
         lat=reader.read("lat", number_of, None),
         lng=reader.read("lng", number_of, None),
         gio_mo_cua=reader.read("gio_mo_cua", hours_of, None),
@@ -345,7 +359,8 @@ def parse_sheet(rows: Iterable[Sequence[object]]) -> ParsedSheet:
             code=group.code,
             name=group.restaurant.ten_quan,
             address=group.restaurant.dia_chi,
-            district=group.restaurant.quan,
+            ward=group.restaurant.phuong,
+            old_district=group.restaurant.quan_cu,
             lat=group.restaurant.lat,
             lng=group.restaurant.lng,
             shifts=group.restaurant.gio_mo_cua,
