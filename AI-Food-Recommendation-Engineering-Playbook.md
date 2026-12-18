@@ -32,15 +32,17 @@
 
 ## Step 1 — Requirements & Scope
 
-- [ ] Xác định problem statement và target users.
-- [ ] Viết PRD ngắn gọn.
-- [ ] Xác định MVP features và out-of-scope.
-- [ ] Viết user stories và acceptance criteria.
-- [ ] Xác định success criteria.
-- [ ] Định nghĩa profile người dùng theo account: bắt buộc điền ở lần đăng nhập đầu, sửa được bất cứ lúc nào.
-- [ ] Định nghĩa mô hình dữ liệu quán, món, giá (giá gắn với cặp quán và món) và file Excel mẫu để import.
-- [ ] Định nghĩa vai trò của AI: đổi câu hỏi tự do thành filter, backend chọn món, LLM giải thích thân thiện.
-- [ ] Viết bộ 20 đến 30 câu hỏi mẫu kèm kết quả mong đợi để đánh giá recommendation.
+- [x] Xác định problem statement và target users.
+- [x] Viết PRD ngắn gọn.
+- [x] Xác định MVP features và out-of-scope.
+- [x] Viết user stories và acceptance criteria.
+- [x] Xác định success criteria.
+- [x] Định nghĩa profile người dùng theo account: bắt buộc điền ở lần đăng nhập đầu, sửa được bất cứ lúc nào.
+- [x] Định nghĩa mô hình dữ liệu quán, món, giá (giá gắn với cặp quán và món) và file Excel mẫu để import.
+- [x] Định nghĩa vai trò của AI: agent Baozi gọi tool backend, tool áp dụng mọi ràng buộc và chỉ trả món trong DB, agent hỏi lại, thử lại và giải thích thân thiện.
+- [x] Viết bộ 20 đến 30 câu hỏi mẫu kèm kết quả mong đợi để đánh giá recommendation.
+
+Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18-recommend-through-an-agent.md`.
 
 **DoD:** Scope MVP và acceptance criteria được duyệt; không còn requirement mơ hồ cho các luồng chính.
 

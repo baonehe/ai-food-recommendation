@@ -8,51 +8,53 @@ web
 
 ## Users
 
-People who choose what to eat and give the product a profile: area, budget per meal, cuisines, spice level, diet, allergies, foods they avoid, meal times, dining mode, and nutrition goal. The profile is tied to an account.
+People in Ho Chi Minh City who decide where to eat. Each account has its own profile, history, and conversations. The owner is the first user, and sample scenarios come from the owner's real meals. The owner builds the project to learn.
 
-The owner has not yet confirmed who the primary user is, in what situation they use the product, or what job they are doing. Step 1 of `AI-Food-Recommendation-Engineering-Playbook.md` ("define the problem statement and target users") is still open. The owner builds the project to learn.
+Source: `docs/PRD.md`.
 
 ## Product Purpose
 
-The product recommends dishes with AI. It is a mini project for learning and demos, with a few concurrent users and one backend process. Success criteria are not defined yet and belong to Step 1 of the playbook.
+Baozi, a chat agent, suggests one to three dishes that are open, nearby, and within budget, says why, and refines the suggestion as the user talks. It is a mini project for learning and demos, with a few concurrent users and one backend process. Success criteria are in `docs/PRD.md`: zero hard-constraint violations, at least 80% of quality scenarios met, a first suggestion within 10 seconds at p95, OpenAI spend at most $5 a month, and real use by the owner.
 
 ## Positioning
 
-The backend owns the dish and price data. The LLM turns a free-text question into filters and writes a friendly explanation, and it may pick only dishes from the candidate list that the service returns. A dish or a price comes only from the database. Allergy and diet are hard filters in the service, so a dish with the user's allergen is never recommended and the LLM never states that a dish is free of an allergen.
+The backend owns the dish and price data. The agent sees dishes only through backend tools, and the tools apply every hard constraint and every relaxation cap. The agent returns dish IDs and an explanation, and the UI builds each dish card from the database. A dish or a price comes only from the database, and the agent never states a price or says that a dish lacks an ingredient.
 
-Source: `wiki/ARCHITECTURE.md`, `wiki/GLOSSARY.md`.
+Source: `docs/PRD.md`, `wiki/decisions/2026-12-18-recommend-through-an-agent.md`, `wiki/GLOSSARY.md`.
 
 ## Operating Context
 
-Local development runs through Docker Compose. The planned deployment is the frontend on Vercel and the backend on Render, and no deployment exists yet. Login is planned through Supabase Auth with email and password. The profile is planned as required at the first login and editable at any time.
+Local development runs through Docker Compose. The planned deployment is the frontend on Vercel and the backend on Render, and no deployment exists yet. Login is planned through Supabase Auth with email and password. The profile is required at first login and editable at any time. The app uses the browser location when the user allows it, and default districts otherwise. When the AI fails or a spend limit is reached, the backend answers without the LLM.
 
 ## Capabilities and Constraints
 
 - The interface copy is Vietnamese. The page copy that exists today is English placeholder text and has not been translated.
-- A price belongs to one dish at one restaurant. A dish has no price on its own.
-- Terms with a fixed meaning are Profile, Hard filter, Candidate list, and Price. `wiki/GLOSSARY.md` defines them.
+- A price is the range of one dish at one restaurant. A dish has no price on its own.
+- Terms with a fixed meaning are defined in `wiki/GLOSSARY.md`, including Profile, Hard constraint, Limited constraint, Preference, Candidate list, Price, Session, Choice, and Fallback.
+- The data has no ingredients, so the MVP has no allergy, spice, or nutrition settings.
 - Each engineering phase adds at most one or two new technologies, because the purpose is learning.
-- Undecided: the primary user and success criteria (Step 1), the AI agent's name and voice, and the design system (Step 2).
+- Undecided: the design system (Step 2) and the OpenAI model (Step 3).
 
 ## Brand Commitments
 
-- "AI Food Recommendation" is the working name of the repository. It is not a binding brand name.
-- The AI agent will get a personal profile that the owner writes and hard-codes later. The profile sets the agent's name, its tone of voice, and related traits. None of it is defined yet.
+- The product is named baozi-food, written in lowercase. The repository keeps its name `ai-food-recommendation`.
+- The agent inside the product is named Baozi. It calls itself "tui", calls the user "bạn", and speaks cheerfully, in at most three sentences per reply.
+- Whatever the voice, Baozi never states a price, never says a dish lacks an ingredient, never promises a restaurant is open, and never claims to be a person.
 
 ## Evidence on Hand
 
-- An Excel file of restaurants, dishes, and prices exists with the owner. It is not in the repository, and its path and columns are not recorded here.
-- The repository holds no real restaurant, dish, price, user, or testimonial data. Future work must not invent any of them.
-- The set of 20 to 30 sample questions with expected results, planned in Step 1 of the playbook, does not exist yet.
+- The owner keeps the link to a public Google Sheet of Ho Chi Minh City restaurants compiled by a third party. On 2026-12-18 it had 445 rows, about 434 restaurants in 18 districts, one signature dish per row, and no coordinates. It is not in the repository and must not be.
+- The repository holds no real restaurant, dish, price, user, or testimonial data. Future work must not invent any of them. Test fixtures use restaurants with plainly fake names.
+- 27 quality eval scenarios, approved by the owner, are in `docs/eval-scenarios.md`.
 
 ## Product Principles
 
-- The database is the only source of dishes and prices, and the AI never adds one.
-- A user's allergy or diet is never traded for relevance.
-- The backend chooses the dishes and the AI explains the choice.
-- The interface speaks Vietnamese and, once the owner defines it, in the voice of the AI agent's profile.
+- The database is the only source of dishes and prices, and the agent never adds one.
+- Safety lives in the backend tools, not in the prompt. The agent cannot turn off a hard constraint.
+- The product never claims to know what a dish contains. Every result tells the user to ask the restaurant about allergies.
+- The interface speaks Vietnamese, in Baozi's voice.
 - The product stays small enough to learn from, with at most one or two new technologies per phase.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA is the recorded standard, from `wiki/CONVENTIONS.md`. Users with allergies depend on clear and exact information about what a dish contains.
+WCAG 2.2 AA is the recorded standard, from `wiki/CONVENTIONS.md`. Users with allergies depend on the product being honest that it does not know what a dish contains.
