@@ -224,7 +224,7 @@ sequenceDiagram
 `uv run python -m app.importer <file.xlsx>` with `DATABASE_URL` pointing at the target database.
 
 1. Read with `openpyxl` and validate every row against the template in `docs/PRD.md`. Any invalid row: print all of them and stop.
-2. Geocode each new restaurant without coordinates through Nominatim, one request per second, with a User-Agent naming the app. Uses the standard library HTTP client, so no new dependency. See `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
+2. Geocode each restaurant that has coordinates neither in the file nor in the database, which includes one whose earlier geocoding failed, through Nominatim, one request per second, with a User-Agent naming the app. Uses the standard library HTTP client, so no new dependency. `--no-geocode` skips this step. See `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
 3. In one transaction: upsert restaurants by `code`, replace their shifts, upsert dishes by restaurant and name, and set `hidden` on restaurants and dishes missing from the file.
 4. Print counts: added, updated, hidden, geocoded, not geocoded.
 
