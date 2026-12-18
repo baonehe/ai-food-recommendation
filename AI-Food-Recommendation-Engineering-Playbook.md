@@ -32,24 +32,26 @@
 
 ## Step 1 — Requirements & Scope
 
-- [ ] Xác định problem statement và target users.
-- [ ] Viết PRD ngắn gọn.
-- [ ] Xác định MVP features và out-of-scope.
-- [ ] Viết user stories và acceptance criteria.
-- [ ] Xác định success criteria.
-- [ ] Định nghĩa profile người dùng theo account: bắt buộc điền ở lần đăng nhập đầu, sửa được bất cứ lúc nào.
-- [ ] Định nghĩa mô hình dữ liệu quán, món, giá (giá gắn với cặp quán và món) và file Excel mẫu để import.
-- [ ] Định nghĩa vai trò của AI: đổi câu hỏi tự do thành filter, backend chọn món, LLM giải thích thân thiện.
-- [ ] Viết bộ 20 đến 30 câu hỏi mẫu kèm kết quả mong đợi để đánh giá recommendation.
+- [x] Xác định problem statement và target users.
+- [x] Viết PRD ngắn gọn.
+- [x] Xác định MVP features và out-of-scope.
+- [x] Viết user stories và acceptance criteria.
+- [x] Xác định success criteria.
+- [x] Định nghĩa profile người dùng theo account: bắt buộc điền ở lần đăng nhập đầu, sửa được bất cứ lúc nào.
+- [x] Định nghĩa mô hình dữ liệu quán, món, giá (giá gắn với cặp quán và món) và file Excel mẫu để import.
+- [x] Định nghĩa vai trò của AI: agent Baozi gọi tool backend, tool áp dụng mọi ràng buộc và chỉ trả món trong DB, agent hỏi lại, thử lại và giải thích thân thiện.
+- [x] Viết bộ 20 đến 30 câu hỏi mẫu kèm kết quả mong đợi để đánh giá recommendation.
+
+Kết quả: `docs/PRD.md`, `docs/eval-scenarios.md`, `wiki/decisions/2026-12-18-recommend-through-an-agent.md`.
 
 **DoD:** Scope MVP và acceptance criteria được duyệt; không còn requirement mơ hồ cho các luồng chính.
 
 ## Step 1.5. Walking skeleton
 
-- [ ] Một trang frontend gọi một GraphQL query.
-- [ ] Query đọc một bảng qua repository.
-- [ ] CI chạy lint, type check, test và build.
-- [ ] Deploy frontend lên Vercel và backend lên Render.
+- [x] Một trang frontend gọi một GraphQL query.
+- [x] Query đọc một bảng qua repository.
+- [x] CI chạy lint, type check, test và build.
+- [ ] Deploy frontend lên Vercel và backend lên Render. Repo đã sẵn `render.yaml` và Dockerfile; các bước trong tài khoản ở `docs/deploy.md`.
 
 **DoD:** Một thay đổi nhỏ đi được từ commit tới production qua CI.
 
@@ -72,12 +74,14 @@
 
 ## Step 3 — Architecture & Technical Design
 
-- [ ] Chốt monorepo structure: `apps/frontend`, `apps/backend`, `docs`.
-- [ ] Vẽ system architecture.
-- [ ] Thiết kế database ERD.
-- [ ] Định nghĩa GraphQL schema và error format.
-- [ ] Thiết kế AI recommendation flow.
-- [ ] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `wiki/decisions/`.
+- [x] Chốt monorepo structure: `apps/frontend`, `apps/backend`, `docs`.
+- [x] Vẽ system architecture.
+- [x] Thiết kế database ERD.
+- [x] Định nghĩa GraphQL schema và error format.
+- [x] Thiết kế AI recommendation flow.
+- [x] Ghi quyết định kỹ thuật quan trọng bằng ADR trong `wiki/decisions/`.
+
+Kết quả: `wiki/ARCHITECTURE.md`, `docs/technical-design.md`, `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
 
 **Rules:**
 - Modular monolith; chưa dùng microservices.
@@ -90,13 +94,13 @@
 
 ## Step 4 — Project Setup & Engineering Rules
 
-- [ ] Khởi tạo frontend và backend.
-- [ ] Cấu hình TypeScript strict mode.
-- [ ] Cấu hình ESLint + Prettier cho frontend.
-- [ ] Cấu hình Ruff và type checking cho Python.
-- [ ] Cấu hình environment variables và `.env.example`.
-- [ ] Cấu hình Docker Compose cho local development.
-- [ ] Thiết lập Git workflow và Conventional Commits.
+- [x] Khởi tạo frontend và backend.
+- [x] Cấu hình TypeScript strict mode.
+- [x] Cấu hình ESLint + Prettier cho frontend.
+- [x] Cấu hình Ruff và type checking cho Python.
+- [x] Cấu hình environment variables và `.env.example`.
+- [x] Cấu hình Docker Compose cho local development.
+- [x] Thiết lập Git workflow và Conventional Commits.
 
 **Rules:**
 - Không commit secrets hoặc `.env`.

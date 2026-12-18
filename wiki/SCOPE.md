@@ -1,13 +1,13 @@
 # Scope
 
-Created: 2026-11-03 · Updated: 2026-11-03
+Created: 2026-11-03 · Updated: 2026-12-18
 
 ## What this product does
 <!-- kb:optional -->
 
-A mini project that recommends dishes with AI. The backend owns the dish and price data, and the LLM may not invent a dish or a price. The problem statement, target users, and MVP features are not written yet, because Step 1 of the playbook is still open.
+baozi-food, a mini project where Baozi, a chat agent, suggests dishes in Ho Chi Minh City from the user's profile, location, and time. The backend owns the dish and price data, and the agent may not invent a dish or a price.
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`
+Source: `docs/PRD.md`
 
 ## Our part of the work
 
