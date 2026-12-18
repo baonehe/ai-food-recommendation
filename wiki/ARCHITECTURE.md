@@ -53,3 +53,4 @@ Source: `wiki/decisions/2026-12-18-recommend-through-an-agent.md`
 - [Use GraphQL](decisions/2026-11-03-use-graphql.md)
 - [Recommend through an agent](decisions/2026-12-18-recommend-through-an-agent.md)
 - [Geocode with Nominatim](decisions/2026-12-18-geocode-with-nominatim.md)
+- [Locate by new ward](decisions/2026-12-18-locate-by-new-ward.md)

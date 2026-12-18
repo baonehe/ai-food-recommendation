@@ -6,7 +6,7 @@ Created: 2026-11-03 · Updated: 2026-12-18
 
 | Term | Meaning here | Source |
 | --- | --- | --- |
-| Profile | One account's food settings: max radius, default districts, budget per meal, preferred dish types, preferred restaurant styles, avoided foods, vegetarian | `docs/PRD.md`, agreed with the project owner on 2026-12-18 |
+| Profile | One account's food settings: max radius, default areas, budget per meal, preferred dish types, preferred restaurant styles, avoided foods, vegetarian | `docs/PRD.md`, agreed with the project owner on 2026-12-18 |
 | Hard constraint | A constraint the search tool always applies and the agent can never relax: vegetarian, avoided foods, and a restaurant known to be closed at the requested time | `docs/PRD.md` |
 | Limited constraint | A constraint the agent may relax when nothing fits, up to a cap the tool enforces: radius up to ×2, budget up to +30% | `docs/PRD.md` |
 | Preference | A profile or history signal that only changes ranking and never removes a dish | `docs/PRD.md` |
@@ -19,6 +19,9 @@ Created: 2026-11-03 · Updated: 2026-12-18
 | Choice | A dish the user marked with "Chọn" | `docs/PRD.md` |
 | Fallback | The answer the backend gives without the LLM: the top three dishes from the search tool and a fixed text | `docs/PRD.md` |
 | Restaurant code | `ma_quan`, the stable key that identifies a restaurant across imports | `docs/PRD.md` |
+| Ward | One of Ho Chi Minh City's 168 commune-level units since 1 July 2025: a phường, a xã, or the Côn Đảo special zone | Resolution 1685/NQ-UBTVQH15, `apps/backend/app/areas.py` |
+| Old district | The district a restaurant was in before 1 July 2025, such as Quận 3. Kept so people can search by the old name | `wiki/decisions/2026-12-18-locate-by-new-ward.md` |
+| Area | A ward or an old district, as used in the profile's default areas and in messages | `docs/PRD.md` |
 
 ## Words we stopped using
 

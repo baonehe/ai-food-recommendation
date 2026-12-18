@@ -10,6 +10,8 @@ At meal time, choosing where to eat in Ho Chi Minh City takes effort. A list of 
 
 ## Users
 
+Areas follow the two-level administration in force since 1 July 2025: Ho Chi Minh City has 168 wards, communes, and one special zone, and no districts. People still use old district names, so both work. See `wiki/decisions/2026-12-18-locate-by-new-ward.md`.
+
 - Every account has its own profile, its own history, and its own conversations. No account reads another account's data.
 - The owner is the first user. Sample scenarios and the usage criterion come from the owner's real meals.
 - The area is Ho Chi Minh City only.
@@ -44,12 +46,12 @@ The "never" row outranks the voice.
 
 ## Profile
 
-A profile is required at first login. Budget and at least one default district are required; the other fields are optional. The user can edit the profile at any time.
+A profile is required at first login. Budget and at least one default area are required; the other fields are optional. The user can edit the profile at any time.
 
 | Field | Value | Tier |
 | --- | --- | --- |
 | Max radius | Kilometres, default 3, used when the browser gives a location | Limited |
-| Default districts | One or more districts, used when the user denies location or a restaurant has no coordinates. The agent never adds a district on its own and asks instead. A district named in the message replaces them for that turn | Hard for the agent |
+| Default areas | One or more new wards or communes, old districts, or both, used when the user denies location or a restaurant has no coordinates. A ward matches a restaurant's ward and an old district matches its old district. The agent never adds an area on its own and asks instead. An area named in the message, new or old, replaces them for that turn | Hard for the agent |
 | Budget per meal | VND. A dish passes when its lowest price is at most the budget. A dish with no known price passes with the label "chưa rõ giá" | Limited |
 | Preferred dish types | From the `loai_mon` list | Preference |
 | Preferred restaurant styles | From the `kieu_quan` list | Preference |
@@ -91,7 +93,7 @@ The UI builds every card from the database by dish ID: dish name, restaurant nam
 
 ### Source
 
-A public Google Sheet of Ho Chi Minh City restaurants compiled by a third party. The owner keeps the link. On 2026-12-18 it had 445 rows, about 434 restaurants in 18 districts, one signature dish per row, and no coordinates. The data never enters the repository, raw or cleaned.
+A public Google Sheet of Ho Chi Minh City restaurants compiled by a third party. The owner keeps the link. On 2026-12-18 it had 445 rows, about 434 restaurants in 18 old districts, one signature dish per row, and no coordinates. The data never enters the repository, raw or cleaned.
 
 ### Import template
 
@@ -102,7 +104,8 @@ One row is one dish at one restaurant.
 | `ma_quan` | Stable restaurant code, such as `banh-mi-hoang-oanh-binh-thanh`. Rows with the same code are one restaurant |
 | `ten_quan` | Text |
 | `dia_chi` | House number, street, ward |
-| `quan` | One district from a fixed list of Ho Chi Minh City districts |
+| `phuong` | The new ward, commune, or special zone, one of the 168 in `apps/backend/app/areas.py` from Resolution 1685/NQ-UBTVQH15 |
+| `quan_cu` | The old district, one of the old names in `apps/backend/app/areas.py`, may be empty |
 | `lat`, `lng` | Decimal degrees, may be empty |
 | `gio_mo_cua` | `HH:MM-HH:MM`, shifts joined by ` \| `, closing time may pass midnight. Empty means unknown |
 | `ten_mon` | One dish |
@@ -119,7 +122,7 @@ In the MVP a dish exists only at a restaurant. A price is the range of one dish 
 1. Before each import the owner hands the sheet to Claude, which cleans it into the template and writes an `.xlsx` file outside the repository.
 2. The import script reads the file with `openpyxl` and validates every row. One invalid row rejects the whole import and prints every invalid row. Nothing is written on a rejected import.
 3. A restaurant code already in the database keeps its stored coordinates unless the file gives new ones.
-4. A new restaurant without coordinates is geocoded with Nominatim, at most one request per second. When geocoding fails, the restaurant has no coordinates and is found by district only.
+4. A new restaurant without coordinates is geocoded with Nominatim, at most one request per second. When geocoding fails, the restaurant has no coordinates and is found by area only.
 5. A restaurant code or a dish (restaurant code and dish name) missing from the new file is hidden, not deleted. It no longer appears in suggestions, and the history of users who chose it still shows it. It reappears when a later file has it again.
 
 ## AI failure and limits
@@ -197,7 +200,7 @@ As a user, I sign up and log in with email and password, so that my profile and 
 As a new user, I fill in my profile before my first chat, so that suggestions fit me from the start.
 
 - After the first login the app shows the profile form before the chat.
-- The form cannot be saved without a budget and at least one district.
+- The form cannot be saved without a budget and at least one area.
 - The user can edit the profile at any time, and the next turn uses the new values.
 - A request for another account's profile fails.
 
@@ -207,7 +210,7 @@ As a user, I tell Baozi what I feel like eating, so that I get one to three dish
 
 - Baozi replies in at most three sentences and shows one to three dish cards.
 - Every card passes every hard constraint and is built from the database.
-- With location permission, the radius applies from the current position. Without it, the default districts apply.
+- With location permission, the radius applies from the current position. Without it, the default areas apply.
 - The time is now unless the message names another time.
 - Every result shows the line "Không có thông tin thành phần, nếu dị ứng hãy hỏi quán".
 
