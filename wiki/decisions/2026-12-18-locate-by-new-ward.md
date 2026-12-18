@@ -36,6 +36,17 @@ A restaurant added without an old district cannot be found by an old district na
 
 The ward and old district columns and the profile's area fields.
 
+## Sources
+
+The 168 names in `apps/backend/app/areas.py` were extracted on 2026-12-18 from the official text of the resolution: the 162 units formed in Điều 1, the Côn Đảo special zone, and the five units left unchanged that Điều 1, khoản 164 names.
+
+- Resolution 1685/NQ-UBTVQH15, official text (PDF): https://cdn.nhandan.vn/files/e70845a880b345e63e238f69b14c96bc3640cce9213bbb6831432538bafffd2498597e32782383224d0302abaa9e78b6/1685-tp-hcm.pdf
+- VOV, full text and summary, 113 wards, 54 communes, 1 special zone: https://vov.vn/chinh-tri/tphcm-co-168-dvhc-cap-xa-gom-113-phuong-54-xa-va-1-dac-khu-sau-khi-sap-xep-post1207660.vov
+- Thư viện Pháp luật, the resolution and its effective date: https://thuvienphapluat.vn/banan/tin-tuc/nghi-quyet-1685-nq-ubtvqh-15-chinh-thuc-168-don-vi-hanh-chinh-cap-xa-cua-tphcm-16568.html
+- Ho Chi Minh City government portal, addresses of the 168 new units from 1 July 2025: https://tphcm.chinhphu.vn/dia-chi-tru-so-168-phuong-xa-moi-o-tphcm-tu-ngay-1-7-101250626094828113.htm
+
+OpenStreetMap already returning the new wards was checked on 2026-12-18 by reverse geocoding three points through Nominatim, which gave Phường Bến Thành, Phường Xuân Hòa, and Phường Bình Thạnh with no district level.
+
 ## Related
 
 - [Geocode with Nominatim](2026-12-18-geocode-with-nominatim.md)
