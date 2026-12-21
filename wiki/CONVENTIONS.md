@@ -1,6 +1,6 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-11-11
+Created: 2026-11-03 · Updated: 2026-12-18
 
 > [!SUMMARY]
 > Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
@@ -9,7 +9,7 @@ Created: 2026-11-03 · Updated: 2026-11-11
 
 Source: `apps/backend/pyproject.toml` for Ruff and mypy, `apps/frontend/eslint.config.mjs` for ESLint, and `apps/frontend/.prettierrc.json` for Prettier.
 
-The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main.
+The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main and dev.
 
 ## How many files one task may change before it must be split
 
@@ -43,7 +43,7 @@ Quick paths: ____
 - A commit message follows Conventional Commits.
 - No secret and no `.env` file is committed.
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Steps 2 and 4 and the project-wide rules
+Source: `docs/engineering-playbook.md`, Steps 2 and 4 and the project-wide rules
 
 ## Where an internal error becomes a response, and whether its message reaches the user
 
@@ -116,7 +116,7 @@ Module boundary check: ____
 | data | alembic/versions/ | |
 | api | /graphql/ | @strawberry\. |
 | security | /graphql/ | @strawberry\. |
-| performance | /ai/ | \.chat\.completions\.\|\.responses\.(create\|parse)\(\|session\.(execute\|scalars?\|get)\( |
+| performance | /adapters/ | \.chat\.completions\.\|\.responses\.(create\|parse)\(\|session\.(execute\|scalars?\|get)\( |
 
 ## Related
 

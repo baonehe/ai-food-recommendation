@@ -2,10 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import type { AppInfoQuery } from "../gql/graphql";
-import { postQuery, type QueryResult } from "../lib/graphql-client";
-
-const APP_INFO_QUERY = "query AppInfo { appInfo { dbSchemaVersion } }";
+import { AppInfoDocument, type AppInfoQuery } from "../gql/graphql";
+import { request, type QueryResult } from "../lib/graphql-client";
 
 type State =
   | { status: "loading" }
@@ -38,7 +36,7 @@ function toState(result: QueryResult<AppInfoQuery> | undefined): State {
 export default function Page() {
   const { data } = useQuery({
     queryKey: ["appInfo"],
-    queryFn: () => postQuery<AppInfoQuery>(APP_INFO_QUERY),
+    queryFn: () => request(AppInfoDocument, {}),
     staleTime: Infinity,
   });
   const state = toState(data);

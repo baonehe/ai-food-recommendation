@@ -2,7 +2,9 @@
 
 Created: 2026-12-18 · Status: proposed, waiting for the owner's review
 
-Step 3 of `AI-Food-Recommendation-Engineering-Playbook.md`. The requirements are in `docs/PRD.md`, the system overview is in `wiki/ARCHITECTURE.md`, and the decisions are in `wiki/decisions/`.
+Step 3 of `docs/engineering-playbook.md`. The requirements are in `docs/PRD.md`, the system overview is in `wiki/ARCHITECTURE.md`, the full architecture is in `docs/architecture/`, and the decisions are in `wiki/decisions/`.
+
+Backend paths on this page follow the layers in `docs/architecture/backend.md`: `domain/`, `application/`, `adapters/`, `entrypoints/`. The code moves there in R1 of `docs/roadmap.md`.
 
 ## Database
 
@@ -27,17 +29,17 @@ erDiagram
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| `restaurants` | `id` bigint PK, `code` text unique, `name` text, `address` text, `district` text, `lat` double null, `lng` double null, `style` text, `hours_known` bool, `note` text null, `hidden` bool, `updated_at` timestamptz | `code` is `ma_quan`. `hidden` is set when a new import lacks the code |
+| `restaurants` | `id` bigint PK, `code` text unique, `name` text, `address` text, `ward` text, `old_district` text null, `lat` double null, `lng` double null, `style` text, `hours_known` bool, `note` text null, `hidden` bool, `updated_at` timestamptz | `code` is `ma_quan`. `hidden` is set when a new import lacks the code |
 | `opening_shifts` | `restaurant_id` FK, `opens_min` int, `closes_min` int | Minutes from midnight, 0 to 1440. `closes_min <= opens_min` means the shift passes midnight. "24/24" is 0 to 1440. No row and `hours_known = false` means unknown |
 | `dishes` | `id` bigint PK, `restaurant_id` FK, `name` text, `dish_type` text, `vegetarian` bool, `price_min` int null, `price_max` int null, `hidden` bool | Unique on `restaurant_id, name`. Prices in VND |
-| `profiles` | `user_id` uuid PK, `max_radius_km` numeric default 3, `default_districts` text[] not empty, `budget_vnd` int, `preferred_dish_types` text[], `preferred_styles` text[], `avoided_foods` text[], `vegetarian` bool, `updated_at` timestamptz | One row per account |
+| `profiles` | `user_id` uuid PK, `max_radius_km` numeric default 3, `default_wards` text[], `default_old_districts` text[], at least one of the two not empty, `budget_vnd` int, `preferred_dish_types` text[], `preferred_styles` text[], `avoided_foods` text[], `vegetarian` bool, `updated_at` timestamptz | One row per account |
 | `chat_sessions` | `id` uuid PK, `user_id` uuid, `started_at` timestamptz | |
 | `chat_messages` | `id` bigint PK, `session_id` FK, `role` text (`user`, `assistant`), `text` text, `dish_ids` bigint[], `mode` text null (`agent`, `fallback`), `created_at` timestamptz | Cards are rebuilt from `dish_ids` when read, so a hidden dish still shows |
 | `session_dishes` | `session_id` FK, `dish_id` FK, `suggested` bool | A row per dish the search tool returned in the session. `suggested` is true once it was shown as a card. The agent's IDs are checked against it, "Chọn" requires `suggested`, and "Món khác" excludes `suggested` |
 | `choices` | `id` bigint PK, `user_id` uuid, `dish_id` FK, `session_id` FK, `chosen_at` timestamptz | Delete removes the row |
 | `agent_turns` | `id` bigint PK, `user_id` uuid, `session_id` FK, `created_at` timestamptz, `mode` text, `fallback_reason` text null, `model` text null, `input_tokens` int, `output_tokens` int, `cost_usd` numeric(10,6), `latency_ms` int | One row per reply. The $5 monthly cap sums `cost_usd`, the 30-per-day limit counts `mode = 'agent'`, the speed criterion reads `latency_ms` |
 
-District, dish type, and restaurant style are text validated against lists kept in one backend module and served to the frontend by `profileOptions`. Adding a value is a code change, not a migration.
+Ward, old district, dish type, and restaurant style are text validated against lists in `app/domain/areas.py` and `app/domain/catalog.py`, served to the frontend by `profileOptions`. Adding a value is a code change, not a migration.
 
 Days and months for limits and history use Vietnam time, UTC+7 with no daylight saving, computed as a fixed offset so the backend image needs no time zone database.
 
@@ -64,7 +66,8 @@ type Mutation {
 
 type Profile {
   maxRadiusKm: Float!
-  defaultDistricts: [String!]!
+  defaultWards: [String!]!
+  defaultOldDistricts: [String!]!
   budgetVnd: Int!
   preferredDishTypes: [String!]!
   preferredStyles: [String!]!
@@ -74,7 +77,8 @@ type Profile {
 
 input ProfileInput {
   maxRadiusKm: Float! = 3
-  defaultDistricts: [String!]!
+  defaultWards: [String!]! = []
+  defaultOldDistricts: [String!]! = []
   budgetVnd: Int!
   preferredDishTypes: [String!]! = []
   preferredStyles: [String!]! = []
@@ -83,7 +87,8 @@ input ProfileInput {
 }
 
 type ProfileOptions {
-  districts: [String!]!
+  wards: [String!]!
+  oldDistricts: [String!]!
   dishTypes: [String!]!
   restaurantStyles: [String!]!
 }
@@ -128,7 +133,8 @@ type DishCard {
   dishType: String!
   restaurantName: String!
   address: String!
-  district: String!
+  ward: String!
+  oldDistrict: String
   priceMinVnd: Int
   priceMaxVnd: Int
   hoursKnown: Boolean!
@@ -164,14 +170,14 @@ An AI failure is not an error. `sendMessage` returns a message with `mode: FALLB
 
 ## Search
 
-`services/search` is the only code that decides which dishes may appear. The agent tool and the fallback both call it.
+`domain/search.py` is the only code that decides which dishes may appear, and `application/search_tool.py` is the only code that runs it. The agent tool and the fallback both go through `search_tool`.
 
-The data is small, about 500 dishes, so the repository loads every visible dish with its restaurant and shifts in one query, and the service filters and ranks in Python. Revisit this past about 10,000 dishes.
+The data is small, about 500 dishes, so the catalog repository loads every visible dish with its restaurant and shifts in one query, and the pure rules in `domain/search.py` filter and rank in Python. Revisit this past about 10,000 dishes.
 
-Inputs: the profile, an optional location, the target time, and optional arguments from the agent: dish keywords, dish types, styles, a district, a budget, a radius, `vegetarian_only`, extra avoided foods, `relax_radius`, `relax_budget`, `exclude_suggested`.
+Inputs: the profile, an optional location, the target time, and optional arguments from the agent: dish keywords, dish types, styles, an area (a ward or an old district), a budget, a radius, `vegetarian_only`, extra avoided foods, `relax_radius`, `relax_budget`, `exclude_suggested`.
 
 1. **Hard constraints.** Vegetarian when the profile or the argument says so. Avoided foods from the profile plus the argument. A restaurant with known hours that is closed at the target time. The arguments can only add to these, never remove.
-2. **Area.** With a location, restaurants with coordinates within the radius, plus restaurants without coordinates in the districts. Without a location, the districts only. A district argument replaces the default districts; a radius argument replaces the profile radius.
+2. **Area.** A restaurant is in the areas when its ward is one of the wards or its old district is one of the old districts. With a location, restaurants with coordinates within the radius, plus restaurants without coordinates in the areas. Without a location, the areas only. An area argument replaces the default areas; a radius argument replaces the profile radius.
 3. **Budget.** `price_min` at most the budget, or unknown.
 4. **Relaxation.** `relax_radius` doubles the radius in force and `relax_budget` raises the budget in force by 30%, once. The tool reports what it relaxed. There is no larger step.
 5. **Agent narrowing.** Dish keywords and dish types match the dish, styles match the restaurant. `exclude_suggested` removes dishes already shown in the session.
@@ -188,9 +194,9 @@ Distance is the haversine distance in kilometres.
 sequenceDiagram
     participant UI as Frontend
     participant R as Resolver
-    participant A as services/agent
-    participant S as services/search
-    participant P as ai/ provider
+    participant A as application/agent
+    participant S as application/search_tool
+    participant P as ChatProvider port
     UI->>R: sendMessage(text, location)
     R->>A: reply(user, session, text, location)
     A->>A: check monthly spend and daily turns
@@ -215,7 +221,7 @@ sequenceDiagram
 
 **Fallback** calls search with the profile, the location, and the current time, takes the top three, and replies "Trợ lý đang nghỉ, đây là 3 món hợp với bạn nhất lúc này."
 
-**Provider boundary.** `app/ai/` holds the only OpenAI import. `services/agent` talks to a small interface (send messages and tools, get a tool call or a final answer with token counts), so tests replace it with a scripted fake.
+**Provider boundary.** `app/adapters/openai_provider.py` holds the only OpenAI import. `application/agent` talks to the `ChatProvider` port (send messages and tools, get a tool call or a final answer with token counts), so tests replace it with a scripted fake.
 
 **Model and cost.** `OPENAI_MODEL` names the model. `OPENAI_INPUT_USD_PER_MTOK` and `OPENAI_OUTPUT_USD_PER_MTOK` give its prices, and each turn's cost is computed from the token counts. When any of the three is missing, the backend answers every turn with fallback rather than spend untracked money. The model is chosen by running the quality eval on candidate models and taking the cheapest one that meets 80% and 10 seconds at p95.
 
@@ -224,7 +230,7 @@ sequenceDiagram
 `uv run python -m app.importer <file.xlsx>` with `DATABASE_URL` pointing at the target database.
 
 1. Read with `openpyxl` and validate every row against the template in `docs/PRD.md`. Any invalid row: print all of them and stop.
-2. Geocode each new restaurant without coordinates through Nominatim, one request per second, with a User-Agent naming the app. Uses the standard library HTTP client, so no new dependency. See `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
+2. Geocode each restaurant that has coordinates neither in the file nor in the database, which includes one whose earlier geocoding failed, through Nominatim, one request per second, with a User-Agent naming the app. Uses the standard library HTTP client, so no new dependency. `--no-geocode` skips this step. See `wiki/decisions/2026-12-18-geocode-with-nominatim.md`.
 3. In one transaction: upsert restaurants by `code`, replace their shifts, upsert dishes by restaurant and name, and set `hidden` on restaurants and dishes missing from the file.
 4. Print counts: added, updated, hidden, geocoded, not geocoded.
 
@@ -234,7 +240,7 @@ sequenceDiagram
 | --- | --- |
 | `/login`, `/signup` | Supabase Auth with email and password |
 | `/onboarding` | Profile form, shown until a profile exists |
-| `/` | Chat with Baozi, dish cards, "Chọn", "Chat mới" |
+| `/` | Chat with Baozi, dish cards, "Chọn", "Chat mới". `?session=<id>` names the current session, so a reload keeps it |
 | `/profile` | Edit the profile |
 | `/history` | Choices, delete one or all |
 
@@ -249,7 +255,7 @@ Forms use React Hook Form and Zod. The GraphQL client adds the Supabase access t
 | `SUPABASE_URL` | Backend | Where the backend fetches the JWT signing keys |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` | Backend | Agent provider and cost |
 | `NEXT_PUBLIC_API_URL` | Frontend | GraphQL endpoint |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend | Supabase Auth in the browser |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Frontend | Supabase Auth in the browser. The publishable key is public by design |
 
 ## New dependencies in Step 5
 
@@ -262,6 +268,7 @@ Each is already in the playbook's stack.
 | `pyjwt[crypto]` | Backend | Verify Supabase JWTs |
 | `@supabase/supabase-js` | Frontend | Login |
 | `react-hook-form`, `zod`, `@hookform/resolvers` | Frontend | Forms |
+| `@graphql-codegen/client-preset` | Frontend, dev | Typed documents, so the gateway checks variables and results. Approved by the owner on 2026-12-18, added before Step 5 |
 
 ## Tests
 
@@ -276,6 +283,6 @@ Each is already in the playbook's stack.
 
 ## Risks
 
-- **Cold starts.** Render's free plan stops an idle service, and the first request after that waits for it to start, which breaks the 10 second target. Either a paid instance or measuring p95 on warm requests only. The owner decides before Step 7.
+- **Cold starts.** Render's free plan stops an idle service, and the first request after that waits for it to start, which breaks the 10 second target. Either a paid instance or measuring p95 on warm requests only. The owner decides before M8 in `docs/roadmap.md`.
 - **Geocoding accuracy.** Nominatim is weak on Vietnamese alley addresses, so some coordinates will be off. The `lat` and `lng` columns let the owner fix them.
 - **Supabase free projects** may pause after a long idle period.

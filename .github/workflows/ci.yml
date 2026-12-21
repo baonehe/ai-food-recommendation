@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -19,7 +19,9 @@ jobs:
         run: python3 tests/test_ci_workflow.py
 
       - name: Environment
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          sed -i -e 's/^POSTGRES_USER=$/POSTGRES_USER=ci/' -e 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci/' -e 's/^POSTGRES_DB=$/POSTGRES_DB=ci/' .env
 
       - name: Start
         run: docker compose up -d --wait
@@ -36,4 +38,5 @@ jobs:
       - name: Codegen drift
         run: |
           docker compose exec -T -e GRAPHQL_SCHEMA_URL=http://backend:8000/graphql frontend npm run codegen
-          git diff --exit-code -- apps/frontend/src/gql/graphql.ts
+          git add --intent-to-add -- apps/frontend/src/gql
+          git diff --exit-code -- apps/frontend/src/gql

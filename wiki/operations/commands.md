@@ -39,6 +39,13 @@ Ruff checks and formats the backend. mypy checks backend types. ESLint and Prett
     check: docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit
     auto-fix (or "none"): docker compose exec backend uv run ruff check --fix && docker compose exec backend uv run ruff format && docker compose exec frontend npm run lint -- --fix && docker compose exec frontend npx prettier --write . "!.next"
 
+## The command that imports restaurants and dishes
+
+The import reads a cleaned `.xlsx` file in the template from `docs/PRD.md`. Put the file in `apps/backend/imports/`, which git and the Docker image ignore, so restaurant data never enters the repository. One invalid row stops the import before anything is written. Without `--no-geocode`, restaurants with no coordinates are geocoded through Nominatim at one request per second. `NOMINATIM_USER_AGENT` overrides the User-Agent.
+
+    import: docker compose exec backend uv run python -m app.importer imports/<file>.xlsx
+    import without geocoding: docker compose exec backend uv run python -m app.importer imports/<file>.xlsx --no-geocode
+
 ## Related
 
 - [Setup](setup.md)

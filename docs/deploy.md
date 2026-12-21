@@ -1,8 +1,18 @@
 # Deploy
 
-Created: 2026-12-18
+Created: 2026-12-18 · Updated: 2026-12-18
 
-The frontend runs on Vercel, the backend on Render, the database on Supabase. Each step below happens in the owner's accounts, so the repository can prepare it but not do it.
+The frontend runs on Vercel, the backend on Render, the database on Supabase, all serving production from `main`.
+
+## Production
+
+| Part | Where | Region |
+| --- | --- | --- |
+| Frontend | https://ai-food-recommendation-sigma.vercel.app | Vercel |
+| Backend | https://baozi-food-api.onrender.com/graphql | Render, Singapore, free plan |
+| Database | Supabase project `givcmmhuchuhvdudxvnq` | Singapore (`ap-southeast-1`) |
+
+Verified on 2026-12-18: the backend answered `{ health appVersion appInfo { dbSchemaVersion } }` with `ok`, `0.1.0`, and `1`, so it reached Supabase and the migrations had run. A CORS preflight from the Vercel origin returned 200 with that origin allowed, and the frontend bundle calls the Render URL.
 
 ## What the repository provides
 
@@ -11,27 +21,34 @@ The frontend runs on Vercel, the backend on Render, the database on Supabase. Ea
 | `apps/backend/Dockerfile` | Production backend image. It applies pending migrations, then starts Uvicorn on `$PORT` as a non-root user |
 | `render.yaml` | Render Blueprint for the backend: Singapore, free plan, health check on `{ health }`, deploys only after GitHub checks pass, rebuilds only when `apps/backend/` changes |
 
-The image was built and run against the local database on 2026-12-18: migrations applied and `{ health appInfo { dbSchemaVersion } }` returned `ok` and `1`.
+## How a change reaches production
 
-## One-time setup
+Work happens on `dev`. A pull request from `dev` into `main` runs CI, and GitHub branch protection on `main` requires the `ci` check, also for admins. After the merge, Render deploys the backend once the checks on the `main` commit pass, and Vercel deploys the frontend.
 
-1. **Supabase.** Create a project in a region near Singapore. Copy the session pooler connection string, change the scheme to `postgresql+psycopg://`, and add `?sslmode=require`. That is `DATABASE_URL`.
-2. **GitHub.** In the repository settings, protect `main` and require the `ci` check, so nothing reaches `main` without CI. Render waits for the same check before it deploys.
-3. **Render.** New Blueprint, pick this repository. Render reads `render.yaml` and asks for `DATABASE_URL` and `FRONTEND_ORIGIN`. Use the Vercel URL from step 4 for `FRONTEND_ORIGIN`, then redeploy once it is known.
-4. **Vercel.** Import the repository with Root Directory `apps/frontend`. Set `NEXT_PUBLIC_API_URL` to `https://<render service>.onrender.com/graphql`.
+## Settings held in the accounts
+
+| Where | Variable | Value |
+| --- | --- | --- |
+| Render | `DATABASE_URL` | Supabase session pooler URI with the `postgresql+psycopg://` scheme and `?sslmode=require`. Never in the repository |
+| Render | `FRONTEND_ORIGIN` | `https://ai-food-recommendation-sigma.vercel.app`, no trailing slash |
+| Vercel | `NEXT_PUBLIC_API_URL` | `https://baozi-food-api.onrender.com/graphql`. Read at build time, so a change needs a redeploy |
+| Vercel | Root Directory | `apps/frontend` |
+
+The Supabase connection string comes from the Connect dialog, Direct tab, Session pooler method. The direct connection is avoided because it may be IPv6 only.
 
 ## Check
 
-    curl -s 'https://<render service>.onrender.com/graphql?query=%7Bhealth%20appInfo%7BdbSchemaVersion%7D%7D'
+    curl -s 'https://baozi-food-api.onrender.com/graphql?query=%7Bhealth%20appInfo%7BdbSchemaVersion%7D%7D'
 
-Expected: `{"data":{"health":"ok","appInfo":{"dbSchemaVersion":"1"}}}`. Then open the Vercel URL and see the schema version on the home page.
+Expected: `{"data":{"health":"ok","appInfo":{"dbSchemaVersion":"1"}}}`.
 
 ## Later variables
 
-Step 5 adds `SUPABASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` on Render, and `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` on Vercel. `docs/technical-design.md` lists what each does.
+Step 5 adds `SUPABASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` on Render, and `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on Vercel. `docs/technical-design.md` lists what each does.
 
 ## Known limits
 
-- The free Render plan stops an idle service, and the next request waits for it to start.
+- The free Render plan stops an idle service, and the next request waits for it to start. The frontend gives up after 10 seconds, so the first visit after a quiet period may show a network error until the backend is up.
+- Vercel preview deployments have their own URLs, which the backend's CORS setting does not allow. Only the production URL works against the backend.
 - Production migrations run only when the container starts on Render, never by hand, as `wiki/CONVENTIONS.md` requires.
 - Importing restaurants into production means running the import script locally with the production `DATABASE_URL`.

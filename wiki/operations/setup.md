@@ -8,7 +8,7 @@ Created: 2026-11-03 · Updated: 2026-11-11
 
 `apps/frontend/package-lock.json` and `apps/backend/uv.lock` pin the packages.
 
-From a clean clone, install Docker with Compose, copy `.env.example` to `.env`, and run `docker compose up`.
+From a clean clone, install Docker with Compose, copy `.env.example` to `.env`, fill in `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` with any local values, and run `docker compose up`. CI fills those three with its own values.
 
 That starts `db`, `backend`, and `frontend`. The first start installs dependencies inside the containers.
 

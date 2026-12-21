@@ -8,7 +8,7 @@ from app.graphql.schema import schema
 from app.version import PYPROJECT_PATH, read_project_version
 
 app = FastAPI(
-    title="AI Food Recommendation API",
+    title="baozi-food API",
     version=read_project_version(PYPROJECT_PATH),
 )
 app.add_middleware(

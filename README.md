@@ -2,7 +2,7 @@
 
 Baozi is a chat agent that suggests dishes in Ho Chi Minh City from your profile, location, and the time. It suggests only dishes and prices from the database, and never claims to know what a dish contains.
 
-A learning project. The plan and its steps are in `AI-Food-Recommendation-Engineering-Playbook.md`.
+A learning project. The plan and its steps are in `docs/engineering-playbook.md`.
 
 ## Run locally
 
@@ -10,6 +10,8 @@ Requires Docker with Compose.
 
     cp .env.example .env
     docker compose up
+
+Before starting, fill in `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in `.env` with any local values. They only reach the Postgres container, which listens on 127.0.0.1.
 
 The frontend is on http://localhost:3000 and GraphQL on http://localhost:8000/graphql. The first start installs dependencies inside the containers, and the backend applies migrations before it serves.
 
@@ -27,7 +29,9 @@ With the containers running:
 
 ## Workflow
 
-Work on a branch, open a pull request into `main`, and merge only when CI passes. Commit messages follow Conventional Commits. Never commit `.env` or a key.
+Work happens on `dev`, and CI runs on every push to it. To release, open a pull request from `dev` into `main` and merge it with a merge commit, not a squash, so `dev` and `main` keep the same history. `main` is protected: the `ci` check must pass, also for admins. Production deploys from `main`. Commit messages follow Conventional Commits. Never commit `.env` or a key.
+
+Production: https://ai-food-recommendation-sigma.vercel.app. `docs/deploy.md` describes the setup.
 
 ## Documents
 

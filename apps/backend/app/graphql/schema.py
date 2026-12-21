@@ -1,3 +1,4 @@
+import asyncio
 import re
 from datetime import UTC, datetime
 
@@ -68,9 +69,9 @@ class AppInfo:
 @strawberry.type
 class Query:
     @strawberry.field
-    def app_info(self) -> AppInfo:
+    async def app_info(self) -> AppInfo:
         try:
-            return AppInfo(db_schema_version=app_info.get_schema_version())
+            return AppInfo(db_schema_version=await asyncio.to_thread(app_info.get_schema_version))
         except OperationalError:
             raise GraphQLError(
                 "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
@@ -105,11 +106,11 @@ class Query:
         return APP_VERSION
 
     @strawberry.field
-    def app_meta(self, key: str) -> str | None:
+    async def app_meta(self, key: str) -> str | None:
         if APP_META_KEY_PATTERN.fullmatch(key) is None:
             raise GraphQLError("Invalid key", extensions={"code": "BAD_REQUEST"})
         try:
-            return app_meta.get_value(key)
+            return await asyncio.to_thread(app_meta.get_value, key)
         except OperationalError:
             raise GraphQLError(
                 "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}

@@ -78,15 +78,13 @@ class WorkflowTest(unittest.TestCase):
         ):
             self.assertIn(value, workflow)
         self.assertIn("pull_request:", workflow)
-        self.assertIn("branches: [main]", workflow)
+        self.assertIn("branches: [main, dev]", workflow)
         self.assertIn("docker compose up -d --wait", workflow)
         self.assertIn("cp .env.example .env", workflow)
         self.assertIn("GRAPHQL_SCHEMA_URL=http://backend:8000/graphql", workflow)
         self.assertIn("npm run codegen", workflow)
-        self.assertIn(
-            "git diff --exit-code -- apps/frontend/src/gql/graphql.ts",
-            workflow,
-        )
+        self.assertIn("git add --intent-to-add -- apps/frontend/src/gql", workflow)
+        self.assertIn("git diff --exit-code -- apps/frontend/src/gql\n", workflow)
 
 
 class DocsTest(unittest.TestCase):

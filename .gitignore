@@ -9,3 +9,4 @@ __pycache__/
 .claude/plane.yml
 docs/review/
 .claude/skills/impeccable/scripts/bin/
+apps/backend/imports/

@@ -6,7 +6,7 @@ Created: 2026-11-03 · Updated: 2026-11-11
 
 Backend tests are in `apps/backend/tests/` and run with Pytest. Frontend tests are in `apps/frontend/src/app/page.test.tsx` and run with Vitest and Testing Library.
 
-The commands are the `full suite:` line in `operations/commands.md`. Playwright is not set up, and recommendation logic has no suite yet. The table is the plan in Step 6 of `AI-Food-Recommendation-Engineering-Playbook.md` for those layers.
+The commands are the `full suite:` line in `operations/commands.md`. Playwright is not set up, and recommendation logic has no suite yet. The table is the plan in Step 6 of `docs/engineering-playbook.md` for those layers.
 
 | Layer or component | Test level |
 | --- | --- |
@@ -22,9 +22,9 @@ Real OpenAI calls. Every test mocks the AI provider, because a real call costs m
 
 ## Where the suite runs, and who can waive a failing check
 
-`.github/workflows/ci.yml` runs the `full suite:` line from `operations/commands.md` on pull requests and on pushes to main. The same commands run locally. Nobody may merge while a required check fails. No required check is configured in GitHub.
+`.github/workflows/ci.yml` runs the `full suite:` line from `operations/commands.md` on pull requests and on pushes to main and dev. The same commands run locally. Nobody may merge while a required check fails. GitHub branch protection on `main` requires the `ci` check, also for admins, and blocks force pushes and deletion.
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wide rule 6.
+Source: `.github/workflows/ci.yml`, `docs/deploy.md`, and project-wide rule 6 in `docs/engineering-playbook.md`.
 
 ## Handover checklist
 
@@ -37,7 +37,7 @@ Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Step 7 and project-wid
 | Secrets | before PR | The diff holds no `.env` file and no key | yes |
 | Documentation | before PR | README, API docs, and ADRs are updated where the change touches them | no |
 
-Source: `AI-Food-Recommendation-Engineering-Playbook.md`, Pull Request Checklist
+Source: `docs/engineering-playbook.md`, Pull Request Checklist
 
 ## Performance targets the client agreed to
 

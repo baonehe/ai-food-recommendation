@@ -24,7 +24,7 @@ Source: `docs/PRD.md`, `wiki/decisions/2026-12-18-recommend-through-an-agent.md`
 
 ## Operating Context
 
-Local development runs through Docker Compose. The planned deployment is the frontend on Vercel and the backend on Render, and no deployment exists yet. Login is planned through Supabase Auth with email and password. The profile is required at first login and editable at any time. The app uses the browser location when the user allows it, and default districts otherwise. When the AI fails or a spend limit is reached, the backend answers without the LLM.
+Local development runs through Docker Compose. Production runs the frontend on Vercel and the backend on Render in Singapore, with Supabase in Singapore; `docs/deploy.md` has the details. Login is planned through Supabase Auth with email and password. The profile is required at first login and editable at any time. The app uses the browser location when the user allows it, and default areas otherwise. Areas are the 168 new wards and communes, and old district names still work. When the AI fails or a spend limit is reached, the backend answers without the LLM.
 
 ## Capabilities and Constraints
 

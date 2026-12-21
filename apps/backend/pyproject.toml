@@ -9,6 +9,7 @@ dependencies = [
     "alembic",
     "psycopg[binary]",
     "uvicorn[standard]",
+    "openpyxl",
 ]
 
 [dependency-groups]
@@ -17,6 +18,7 @@ dev = [
     "httpx2",
     "ruff",
     "mypy",
+    "types-openpyxl",
 ]
 
 [tool.pytest.ini_options]

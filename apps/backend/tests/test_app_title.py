@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-APP_TITLE = "AI Food Recommendation API"
+APP_TITLE = "baozi-food API"
 
 
 @pytest.fixture
