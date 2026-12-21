@@ -38,4 +38,5 @@ jobs:
       - name: Codegen drift
         run: |
           docker compose exec -T -e GRAPHQL_SCHEMA_URL=http://backend:8000/graphql frontend npm run codegen
-          git diff --exit-code -- apps/frontend/src/gql/graphql.ts
+          git add --intent-to-add -- apps/frontend/src/gql
+          git diff --exit-code -- apps/frontend/src/gql
