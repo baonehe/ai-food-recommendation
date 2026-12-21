@@ -2,7 +2,7 @@
 
 Created: 2026-12-18 · Status: approved by the owner on 2026-12-18
 
-This page records the answers to Step 1 of `AI-Food-Recommendation-Engineering-Playbook.md`. The owner agreed to each decision in a requirements interview on 2026-12-18. The section "Open items" lists what later steps decide.
+This page records the answers to Step 1 of `docs/engineering-playbook.md`. The owner agreed to each decision in a requirements interview on 2026-12-18. The section "Open items" lists what later steps decide.
 
 ## Problem statement
 
@@ -220,6 +220,7 @@ As a user, I tell Baozi what to change, so that I do not start over.
 
 - "Gần hơn", "rẻ hơn", and "đừng bún nữa" in the same session apply on top of the earlier turns.
 - "Chat mới" starts a session without the earlier turns.
+- Reloading the chat page keeps the current session with its messages and cards. Distances are not shown again, because the location is not stored.
 
 ### US5. Baozi asks when it must
 

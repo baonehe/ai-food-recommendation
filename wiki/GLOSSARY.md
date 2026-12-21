@@ -10,7 +10,7 @@ Created: 2026-11-03 · Updated: 2026-12-18
 | Hard constraint | A constraint the search tool always applies and the agent can never relax: vegetarian, avoided foods, and a restaurant known to be closed at the requested time | `docs/PRD.md` |
 | Limited constraint | A constraint the agent may relax when nothing fits, up to a cap the tool enforces: radius up to ×2, budget up to +30% | `docs/PRD.md` |
 | Preference | A profile or history signal that only changes ranking and never removes a dish | `docs/PRD.md` |
-| Candidate list | The dishes the search tool returns after constraints and ranking. The agent may pick and explain only dishes in this list | `AI-Food-Recommendation-Engineering-Playbook.md`, project-wide rule 5 |
+| Candidate list | The dishes the search tool returns after constraints and ranking. The agent may pick and explain only dishes in this list | `docs/engineering-playbook.md`, project-wide rule 5 |
 | Price | The price range of one dish at one restaurant, in VND, possibly unknown. A dish has no price on its own | `docs/PRD.md` |
 | baozi-food | The product's name, written in lowercase. The repository is still named `ai-food-recommendation` | Agreed with the project owner on 2026-12-18 |
 | Baozi (agent) | The chat agent inside baozi-food. It calls itself "tui" and the user "bạn" | `docs/PRD.md` |

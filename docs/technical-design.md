@@ -2,7 +2,9 @@
 
 Created: 2026-12-18 · Status: proposed, waiting for the owner's review
 
-Step 3 of `AI-Food-Recommendation-Engineering-Playbook.md`. The requirements are in `docs/PRD.md`, the system overview is in `wiki/ARCHITECTURE.md`, and the decisions are in `wiki/decisions/`.
+Step 3 of `docs/engineering-playbook.md`. The requirements are in `docs/PRD.md`, the system overview is in `wiki/ARCHITECTURE.md`, the full architecture is in `docs/architecture/`, and the decisions are in `wiki/decisions/`.
+
+Backend paths on this page follow the layers in `docs/architecture/backend.md`: `domain/`, `application/`, `adapters/`, `entrypoints/`. The code moves there in R1 of `docs/roadmap.md`.
 
 ## Database
 
@@ -37,7 +39,7 @@ erDiagram
 | `choices` | `id` bigint PK, `user_id` uuid, `dish_id` FK, `session_id` FK, `chosen_at` timestamptz | Delete removes the row |
 | `agent_turns` | `id` bigint PK, `user_id` uuid, `session_id` FK, `created_at` timestamptz, `mode` text, `fallback_reason` text null, `model` text null, `input_tokens` int, `output_tokens` int, `cost_usd` numeric(10,6), `latency_ms` int | One row per reply. The $5 monthly cap sums `cost_usd`, the 30-per-day limit counts `mode = 'agent'`, the speed criterion reads `latency_ms` |
 
-Ward, old district, dish type, and restaurant style are text validated against lists in `app/areas.py` and `app/catalog.py`, served to the frontend by `profileOptions`. Adding a value is a code change, not a migration.
+Ward, old district, dish type, and restaurant style are text validated against lists in `app/domain/areas.py` and `app/domain/catalog.py`, served to the frontend by `profileOptions`. Adding a value is a code change, not a migration.
 
 Days and months for limits and history use Vietnam time, UTC+7 with no daylight saving, computed as a fixed offset so the backend image needs no time zone database.
 
@@ -168,9 +170,9 @@ An AI failure is not an error. `sendMessage` returns a message with `mode: FALLB
 
 ## Search
 
-`services/search` is the only code that decides which dishes may appear. The agent tool and the fallback both call it.
+`domain/search.py` is the only code that decides which dishes may appear, and `application/search_tool.py` is the only code that runs it. The agent tool and the fallback both go through `search_tool`.
 
-The data is small, about 500 dishes, so the repository loads every visible dish with its restaurant and shifts in one query, and the service filters and ranks in Python. Revisit this past about 10,000 dishes.
+The data is small, about 500 dishes, so the catalog repository loads every visible dish with its restaurant and shifts in one query, and the pure rules in `domain/search.py` filter and rank in Python. Revisit this past about 10,000 dishes.
 
 Inputs: the profile, an optional location, the target time, and optional arguments from the agent: dish keywords, dish types, styles, an area (a ward or an old district), a budget, a radius, `vegetarian_only`, extra avoided foods, `relax_radius`, `relax_budget`, `exclude_suggested`.
 
@@ -192,9 +194,9 @@ Distance is the haversine distance in kilometres.
 sequenceDiagram
     participant UI as Frontend
     participant R as Resolver
-    participant A as services/agent
-    participant S as services/search
-    participant P as ai/ provider
+    participant A as application/agent
+    participant S as application/search_tool
+    participant P as ChatProvider port
     UI->>R: sendMessage(text, location)
     R->>A: reply(user, session, text, location)
     A->>A: check monthly spend and daily turns
@@ -219,7 +221,7 @@ sequenceDiagram
 
 **Fallback** calls search with the profile, the location, and the current time, takes the top three, and replies "Trợ lý đang nghỉ, đây là 3 món hợp với bạn nhất lúc này."
 
-**Provider boundary.** `app/ai/` holds the only OpenAI import. `services/agent` talks to a small interface (send messages and tools, get a tool call or a final answer with token counts), so tests replace it with a scripted fake.
+**Provider boundary.** `app/adapters/openai_provider.py` holds the only OpenAI import. `application/agent` talks to the `ChatProvider` port (send messages and tools, get a tool call or a final answer with token counts), so tests replace it with a scripted fake.
 
 **Model and cost.** `OPENAI_MODEL` names the model. `OPENAI_INPUT_USD_PER_MTOK` and `OPENAI_OUTPUT_USD_PER_MTOK` give its prices, and each turn's cost is computed from the token counts. When any of the three is missing, the backend answers every turn with fallback rather than spend untracked money. The model is chosen by running the quality eval on candidate models and taking the cheapest one that meets 80% and 10 seconds at p95.
 
@@ -238,7 +240,7 @@ sequenceDiagram
 | --- | --- |
 | `/login`, `/signup` | Supabase Auth with email and password |
 | `/onboarding` | Profile form, shown until a profile exists |
-| `/` | Chat with Baozi, dish cards, "Chọn", "Chat mới" |
+| `/` | Chat with Baozi, dish cards, "Chọn", "Chat mới". `?session=<id>` names the current session, so a reload keeps it |
 | `/profile` | Edit the profile |
 | `/history` | Choices, delete one or all |
 
@@ -266,6 +268,7 @@ Each is already in the playbook's stack.
 | `pyjwt[crypto]` | Backend | Verify Supabase JWTs |
 | `@supabase/supabase-js` | Frontend | Login |
 | `react-hook-form`, `zod`, `@hookform/resolvers` | Frontend | Forms |
+| `@graphql-codegen/client-preset` | Frontend, dev | Typed documents, so the gateway checks variables and results. Approved by the owner on 2026-12-18, added before Step 5 |
 
 ## Tests
 
@@ -280,6 +283,6 @@ Each is already in the playbook's stack.
 
 ## Risks
 
-- **Cold starts.** Render's free plan stops an idle service, and the first request after that waits for it to start, which breaks the 10 second target. Either a paid instance or measuring p95 on warm requests only. The owner decides before Step 7.
+- **Cold starts.** Render's free plan stops an idle service, and the first request after that waits for it to start, which breaks the 10 second target. Either a paid instance or measuring p95 on warm requests only. The owner decides before M8 in `docs/roadmap.md`.
 - **Geocoding accuracy.** Nominatim is weak on Vietnamese alley addresses, so some coordinates will be off. The `lat` and `lng` columns let the owner fix them.
 - **Supabase free projects** may pause after a long idle period.

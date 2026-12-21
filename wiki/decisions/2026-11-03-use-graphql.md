@@ -8,7 +8,7 @@ Created: 2026-11-03 · Updated: 2026-11-03
 
 ## What forced this decision
 
-The project exists so its owner can learn, and the owner chose GraphQL as one of the technologies to learn in the first phase. The playbook planned a REST API, so the change needed a decision. Project-wide rule 7 of `AI-Food-Recommendation-Engineering-Playbook.md` requires an ADR for an architecture change.
+The project exists so its owner can learn, and the owner chose GraphQL as one of the technologies to learn in the first phase. The playbook planned a REST API, so the change needed a decision. Project-wide rule 7 of `docs/engineering-playbook.md` requires an ADR for an architecture change.
 
 ## Options considered
 

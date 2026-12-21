@@ -8,7 +8,7 @@ Created: 2026-12-18 · Updated: 2026-12-18
 
 ## What forced this decision
 
-Step 1 of `AI-Food-Recommendation-Engineering-Playbook.md` planned a single pass: the LLM turns a free-text question into filters, the backend picks dishes, and the LLM explains them. In the requirements interview on 2026-12-18 the owner asked for a food recommendation agent instead of a search app: one that holds a conversation, asks when information is missing, retries when nothing fits, and remembers past choices. Project-wide rule 7 requires an ADR for an architecture change.
+Step 1 of `docs/engineering-playbook.md` planned a single pass: the LLM turns a free-text question into filters, the backend picks dishes, and the LLM explains them. In the requirements interview on 2026-12-18 the owner asked for a food recommendation agent instead of a search app: one that holds a conversation, asks when information is missing, retries when nothing fits, and remembers past choices. Project-wide rule 7 requires an ADR for an architecture change.
 
 ## Options considered
 
