@@ -83,10 +83,8 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("cp .env.example .env", workflow)
         self.assertIn("GRAPHQL_SCHEMA_URL=http://backend:8000/graphql", workflow)
         self.assertIn("npm run codegen", workflow)
-        self.assertIn(
-            "git diff --exit-code -- apps/frontend/src/gql/graphql.ts",
-            workflow,
-        )
+        self.assertIn("git add --intent-to-add -- apps/frontend/src/gql", workflow)
+        self.assertIn("git diff --exit-code -- apps/frontend/src/gql\n", workflow)
 
 
 class DocsTest(unittest.TestCase):
