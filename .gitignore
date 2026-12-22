@@ -10,3 +10,4 @@ __pycache__/
 docs/review/
 .claude/skills/impeccable/scripts/bin/
 apps/backend/imports/
+apps/frontend/next-env.d.ts
