@@ -27,5 +27,8 @@ ship.status: draft
 ship.at: 2026-12-22
 ship.by: engine
 ship.sum: 3607740126
-learn.status: pending
+learn.status: done
+learn.at: 2026-12-22
+learn.by: engine
+learn.sum: 428365004
 engine.last: handover 2388757319 none
