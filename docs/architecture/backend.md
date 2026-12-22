@@ -563,6 +563,8 @@ One pull request, R1 in `docs/roadmap.md`, before M2, with no change in behaviou
 | `app/geocoding.py` | `Geocoder` to `app/application/ports.py`, `NominatimGeocoder` to `app/adapters/nominatim.py` |
 | `app/repositories/catalog.py` | Tables to `app/adapters/postgres/tables.py`, queries to `app/adapters/postgres/catalog.py` |
 | `app/repositories/app_meta.py` | `app/adapters/postgres/app_meta.py`, a class on the unit of work's connection instead of opening its own session |
+| `app/repositories/database.py` | `app/adapters/postgres/database.py` |
+| `app/services/database_status.py` | `app/application/database_status.py`, with the check behind a port |
 | `app/db.py` | `app/adapters/postgres/engine.py` |
 | `app/graphql/schema.py` | `app/entrypoints/graphql/schema.py`, `errors.py`, `context.py`, `resolvers/system.py`. `appMeta` calls a use case instead of the repository |
 | `app/main.py`, `app/importer.py`, `app/version.py` | Stay, and build their dependencies through `bootstrap.py` |

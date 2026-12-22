@@ -1,0 +1,9 @@
+AC4 misspelled field
+HTTP/1.1 200 OK
+date: Tue, 22 Dec 2026 04:13:37 GMT
+server: uvicorn
+content-length: 200
+content-type: application/json
+vary: Origin
+
+{"data":null,"errors":[{"message":"Cannot query field 'databaseReachabel' on type 'Query'. Did you mean 'databaseReachable'?","locations":[{"line":1,"column":3}],"extensions":{"code":"BAD_REQUEST"}}]}

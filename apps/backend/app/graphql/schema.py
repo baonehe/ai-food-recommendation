@@ -8,7 +8,7 @@ from sqlalchemy.exc import OperationalError
 from strawberry.extensions import MaskErrors
 
 from app.repositories import app_meta
-from app.services import app_info
+from app.services import app_info, database_status
 from app.version import PYPROJECT_PATH, read_project_version
 
 WEEKDAY_NAMES = (
@@ -80,6 +80,10 @@ class Query:
     @strawberry.field
     def health(self) -> str:
         return "ok"
+
+    @strawberry.field
+    async def database_reachable(self) -> bool:
+        return await database_status.is_reachable()
 
     @strawberry.field
     def server_time(self) -> str:

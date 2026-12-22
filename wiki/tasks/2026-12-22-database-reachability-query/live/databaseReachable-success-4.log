@@ -1,0 +1,22 @@
+AC5 20 concurrent, one output file per request
+1: {"data":{"databaseReachable":true}}
+2: {"data":{"databaseReachable":true}}
+3: {"data":{"databaseReachable":true}}
+4: {"data":{"databaseReachable":true}}
+5: {"data":{"databaseReachable":true}}
+6: {"data":{"databaseReachable":true}}
+7: {"data":{"databaseReachable":true}}
+8: {"data":{"databaseReachable":true}}
+9: {"data":{"databaseReachable":true}}
+10: {"data":{"databaseReachable":true}}
+11: {"data":{"databaseReachable":true}}
+12: {"data":{"databaseReachable":true}}
+13: {"data":{"databaseReachable":true}}
+14: {"data":{"databaseReachable":true}}
+15: {"data":{"databaseReachable":true}}
+16: {"data":{"databaseReachable":true}}
+17: {"data":{"databaseReachable":true}}
+18: {"data":{"databaseReachable":true}}
+19: {"data":{"databaseReachable":true}}
+20: {"data":{"databaseReachable":true}}
+true_count=20
