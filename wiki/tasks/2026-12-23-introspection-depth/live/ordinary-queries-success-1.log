@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+date: Tue, 22 Dec 2026 18:54:00 GMT
+server: uvicorn
+content-length: 79
+content-type: application/json
+vary: Origin
+
+{"data":{"__typename":"Query","health":"ok","appInfo":{"dbSchemaVersion":"1"}}}

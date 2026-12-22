@@ -25,6 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      GRAPHQL_INTROSPECTION: "on"
       UV_PROJECT_ENVIRONMENT: /opt/venv
       UV_LINK_MODE: copy
     ports:
