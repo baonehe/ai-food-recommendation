@@ -1,8 +1,8 @@
-# Knowledge Base
+# Wiki
 
-Built with Baozi 5.1.0.
+Built with Baozi 11.32.0.
 
-Fill top to bottom. `/baozi-task`, `/baozi-plan` and `/baozi-implement` stay blocked
+Fill top to bottom. `/baozi-task`, `/baozi-plan` and `/baozi-build` stay blocked
 until every item under **Required** is ticked.
 
 `[-]` marks a section this project does not have.
@@ -11,11 +11,11 @@ until every item under **Required** is ticked.
 
 - [x] ARCHITECTURE.md
 - [x] CONVENTIONS.md
-- [x] operations/commands.md
-- [x] operations/setup.md
 - [x] SCOPE.md
 - [x] TESTING.md
 - [ ] WORKFLOW.md
+- [x] operations/commands.md
+- [x] operations/setup.md
 
 ## First week
 
@@ -28,6 +28,8 @@ until every item under **Required** is ticked.
 
 - [ ] DECLINED.md
 - [x] GLOSSARY.md
+- [ ] operations/observability.md
+- [ ] operations/test-accounts.md
 
 ## Writing rules
 
@@ -36,7 +38,7 @@ until every item under **Required** is ticked.
 - Client documentation is linked, never copied.
 - `tasks/` is a work log. Never cite it as knowledge.
 - Pages outside **Required** are created the first time
-  `/baozi-knowledge <section>` opens them. No database, no HTTP API, no
+  `/baozi-wiki <section>` opens them. No database, no HTTP API, no
   Docker? Mark that section not applicable there instead.
-- Update through `/baozi-knowledge <section>`, not by hand, so this
+- Update through `/baozi-wiki <section>`, not by hand, so this
   dashboard stays accurate.

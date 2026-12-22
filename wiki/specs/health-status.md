@@ -71,7 +71,7 @@
 
 | Id | Screen | How a user gets to it | States | Calls |
 | --- | --- | --- | --- | --- |
-| S1 | Footer status line | It is on every page | loading: "Đang kiểm tra…"; normal: "Cơ sở dữ liệu: hoạt động"; database down: "Cơ sở dữ liệu: mất kết nối"; error: "Không liên lạc được máy chủ"; empty: none, since a check always has a result or an error | EP1 |
+| S1 | Footer status line | It is on every page, except the Next.js global error page, which replaces the root layout | loading: "Đang kiểm tra…"; normal: "Cơ sở dữ liệu: hoạt động"; database down: "Cơ sở dữ liệu: mất kết nối"; error: "Không liên lạc được máy chủ"; empty: none, since a check always has a result or an error | EP1 |
 
 ## Backend API
 
@@ -79,7 +79,7 @@
 
 ### EP1: POST /graphql
 
-- **Does:** the query field `databaseReachable` says whether the database answers, for UC1 and UC2. The existing `health` field does not change.
+- **Does:** the query field `databaseReachable` says whether the database answers, for UC1 and UC2. The existing `health` field does not change. The router also answers the same query over GET and WebSocket; the footer uses POST.
 - **Who may call it:** anyone, with or without a token.
 - **Safe to retry:** yes, it only reads.
 - **Side effects:** None
@@ -94,7 +94,8 @@
 
 | Errors: status | Code | When |
 | --- | --- | --- |
-| 200 | BAD_REQUEST | The query is invalid |
+| 200 | BAD_REQUEST | The query has a syntax or validation error |
+| 400 | None, plain text | The request holds no runnable query: no query, an unknown operationName, a body that is not JSON, or a wrong content type |
 | 200 | INTERNAL_ERROR | An unexpected failure outside the database check |
 
 ## Data
