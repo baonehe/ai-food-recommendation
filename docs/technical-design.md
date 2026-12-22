@@ -45,7 +45,7 @@ Days and months for limits and history use Vietnam time, UTC+7 with no daylight 
 
 ## GraphQL contract
 
-The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds:
+The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails.
 
 ```graphql
 type Query {
@@ -53,6 +53,7 @@ type Query {
   profileOptions: ProfileOptions!
   chatSession(id: ID!): ChatSession
   history: [Choice!]!
+  databaseReachable: Boolean!
 }
 
 type Mutation {
@@ -159,7 +160,7 @@ Errors keep the current format: an entry in `errors` with `extensions.code`, and
 
 | Code | When |
 | --- | --- |
-| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token |
+| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token, except the public `databaseReachable` |
 | `PROFILE_REQUIRED` | `startChatSession` or `sendMessage` before `saveProfile` |
 | `NOT_FOUND` | A session, choice, or dish that does not exist or belongs to another account. The two cases are not told apart |
 | `BAD_REQUEST` | Input that fails validation, including `chooseDish` on a dish not suggested in that session |
