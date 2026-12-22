@@ -14,10 +14,13 @@ import * as types from "./graphql";
  */
 type Documents = {
   "query AppInfo {\n  appInfo {\n    dbSchemaVersion\n  }\n}": typeof types.AppInfoDocument;
+  "query DatabaseStatus {\n  databaseReachable\n}": typeof types.DatabaseStatusDocument;
 };
 const documents: Documents = {
   "query AppInfo {\n  appInfo {\n    dbSchemaVersion\n  }\n}":
     types.AppInfoDocument,
+  "query DatabaseStatus {\n  databaseReachable\n}":
+    types.DatabaseStatusDocument,
 };
 
 /**
@@ -26,6 +29,12 @@ const documents: Documents = {
 export function graphql(
   source: "query AppInfo {\n  appInfo {\n    dbSchemaVersion\n  }\n}",
 ): typeof import("./graphql").AppInfoDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "query DatabaseStatus {\n  databaseReachable\n}",
+): typeof import("./graphql").DatabaseStatusDocument;
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

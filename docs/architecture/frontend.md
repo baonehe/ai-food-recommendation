@@ -27,7 +27,7 @@ Feature-Sliced Design splits the code three ways.
 | --- | --- | --- |
 | `_app` | What the whole app needs once: providers, guards, global styles. No slices | QueryClient and its policy, the auth listener, `AuthGate`, `ProfileGate` |
 | `_pages` | One slice per screen | `login`, `signup`, `onboarding`, `chat`, `profile`, `history`, and `home` until M6 |
-| `widgets` | Large blocks reused by several pages | `app-header` |
+| `widgets` | Large blocks reused by several pages | `app-header`, `database-status` |
 | `features` | A user action reused by several pages | `edit-profile`, used by onboarding and profile |
 | `entities` | A business thing reused by several pages or features | `viewer`, `profile`, `dish`, `choice` |
 | `shared` | Code with no business meaning. No slices | The API gateway, generated GraphQL types, shadcn/ui, small utilities, config |
@@ -112,6 +112,7 @@ apps/frontend/
       history/                        ui: HistoryPage, HistoryList; api: useDeleteChoice       M6
     widgets/
       app-header/                     Navigation and sign-out                                  M6
+      database-status/                Footer status line on every page                         now as src/app/database-status-footer.tsx
     features/
       edit-profile/                   ui: ProfileForm                                          M6
                                       model: profileSchema, toProfileInput
@@ -330,6 +331,8 @@ The `QueryClient` in `_app/providers` holds the policy for the whole app:
 
 The skeleton page keeps the result-object style, and its tests cover it, until M6 replaces it.
 
+The database status footer keeps the result-object style too. With `unwrap`, a failed refetch would keep the last good answer on screen and hide an outage.
+
 #### 6. Error code to text in one table · now, Vietnamese in M6 · `shared/api`
 
 **Problem.** The API never sends text meant for the user. If each component writes its own message, the same code reads differently on two screens.
@@ -511,7 +514,7 @@ Tests replace the adapter, not the browser API: `ChatPage` takes `getLocation` a
 | Import rules | Layers and public APIs | ESLint in CI |
 | Critical flows | Login, onboarding, chat, choose, history, reload | Playwright, M7 |
 
-Tests sit next to the code they test, inside the slice. Source today: `apps/frontend/src/app/page.test.tsx`, `apps/frontend/src/lib/graphql-client.test.ts`.
+Tests sit next to the code they test, inside the slice. Source today: `apps/frontend/src/app/page.test.tsx`, `apps/frontend/src/app/layout.test.tsx`, `apps/frontend/src/app/database-status-footer.test.tsx`, `apps/frontend/src/lib/graphql-client.test.ts`.
 
 ## 10. Restructuring from the current layout
 
@@ -524,6 +527,10 @@ One pull request, R2 in `docs/roadmap.md`, before M5, so shadcn/ui is set up str
 | `src/app/page.tsx` | `src/_pages/home/ui/HomePage.tsx`, re-exported by `app/page.tsx` |
 | `src/app/page.test.tsx` | `src/_pages/home/ui/HomePage.test.tsx` |
 | `src/graphql/app-info.graphql` | `src/_pages/home/api/app-info.graphql` |
+| `src/app/layout.test.tsx` | `app/layout.test.tsx` |
+| `src/app/database-status-footer.tsx` | `src/widgets/database-status/ui/DatabaseStatusFooter.tsx` and `src/widgets/database-status/index.ts`. A widget, because routes may import widgets and not features |
+| `src/app/database-status-footer.test.tsx` | `src/widgets/database-status/ui/DatabaseStatusFooter.test.tsx` |
+| `src/graphql/database-status.graphql` | `src/widgets/database-status/api/database-status.graphql` |
 | `src/lib/graphql-client.ts` and its test | `src/shared/api/graphql-client.ts` and its test, exported from `src/shared/api/index.ts` |
 | `src/gql/` | `src/shared/api/gql/` |
 
