@@ -1,12 +1,14 @@
 import asyncio
+import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 
 import strawberry
-from graphql import FieldNode, GraphQLError, ValidationContext, ValidationRule
+from graphql import FieldNode, GraphQLError, ValidationContext, ValidationRule, validate
+from graphql.validation import MaxIntrospectionDepthRule, NoSchemaIntrospectionCustomRule
 from sqlalchemy.exc import OperationalError
-from strawberry.extensions import AddValidationRules, MaskErrors
+from strawberry.extensions import AddValidationRules, MaskErrors, SchemaExtension
 
 from app.repositories import app_meta, catalog
 from app.services import app_info, database_status
@@ -77,6 +79,24 @@ class AliasLimit(ValidationRule):
     def leave_document(self, *_: object) -> None:
         if self.aliases > MAX_ALIASES:
             self.report_error(GraphQLError(f"{self.aliases} aliases found. Allowed: {MAX_ALIASES}"))
+
+
+class IntrospectionOffByDefault(SchemaExtension):
+    def on_validate(self) -> Iterator[None]:
+        context = self.execution_context
+        if os.environ.get("GRAPHQL_INTROSPECTION") != "on" and context.graphql_document:
+            context.validation_rules = tuple(
+                rule for rule in context.validation_rules if rule is not MaxIntrospectionDepthRule
+            )
+            refusals = validate(
+                context.schema._schema,
+                context.graphql_document,
+                [NoSchemaIntrospectionCustomRule],
+                max_errors=1,
+            )
+            if refusals:
+                context.pre_execution_errors = refusals
+        yield
 
 
 async def read_database[T](read: Callable[..., T], *args: object) -> T:
@@ -158,5 +178,9 @@ class Query:
 
 schema = strawberry.Schema(
     query=Query,
-    extensions=[CodedErrors, lambda: AddValidationRules([AliasLimit])],
+    extensions=[
+        CodedErrors,
+        IntrospectionOffByDefault,
+        lambda: AddValidationRules([AliasLimit]),
+    ],
 )

@@ -260,6 +260,7 @@ Forms use React Hook Form and Zod. The GraphQL client adds the Supabase access t
 | --- | --- | --- |
 | `DATABASE_URL` | Backend | Postgres. Supabase in production |
 | `FRONTEND_ORIGIN` | Backend | CORS origin |
+| `GRAPHQL_INTROSPECTION` | Backend, local and CI only | `on` lets a client read the schema, which codegen needs. Any other value, or none, refuses it |
 | `SUPABASE_URL` | Backend | Where the backend fetches the JWT signing keys |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` | Backend | Agent provider and cost |
 | `NEXT_PUBLIC_API_URL` | Frontend | GraphQL endpoint |
