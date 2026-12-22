@@ -30,3 +30,6 @@ ship.sum: 2766244642
 learn.status: pending
 engine.last: handover 2106422497 none
 flags.security-approved: 2041083650
+links.pr: 32
+links.branch: hotfix/introspection-depth
+ci.result: passed
