@@ -1,0 +1,17 @@
+
+> frontend@0.1.0 codegen
+> graphql-codegen --config codegen.ts
+
+❯ Parse Configuration
+✔ Parse Configuration
+❯ Generate outputs
+❯ Generate to src/gql/
+❯ Load GraphQL schemas
+✔ Load GraphQL schemas
+❯ Load GraphQL documents
+✔ Load GraphQL documents
+❯ Generate
+✔ Generate
+✔ Generate to src/gql/
+✔ Generate outputs
+changed files in apps/frontend/src/gql: []

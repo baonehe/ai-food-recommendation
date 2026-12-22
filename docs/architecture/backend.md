@@ -448,6 +448,20 @@ async def send_message(self, info: Info[Context, None], input: SendMessageInput)
 
 `appInfo` and `appMeta` already work this way. Source: `apps/backend/app/graphql/schema.py`, `apps/backend/tests/test_event_loop.py`.
 
+**The query document.** Strawberry also validates and executes the query document on the event loop, before and around every resolver, so the cost of both must be bounded. The default `MaxIntrospectionDepthRule` of graphql-core 3.3.1 doubles its work at each level of nested fragments. An introspection query that repeats aliases does the same during execution. One anonymous request of about 1 KB could block every other request, `health` included.
+
+The schema extension `IntrospectionOffByDefault` removes that rule and refuses introspection with `BAD_REQUEST`, unless `GRAPHQL_INTROSPECTION` is `on`. The refusal runs alone, before the other validation rules, so a refused request never pays for them. It sits on the schema, so it covers POST, GET, and WebSocket. With the variable on, a backend is open to both requests again, so only local and CI set it.
+
+Validation of a query without introspection has no bound yet, whatever the variable is. `OverlappingFieldsCanBeMergedRule` compares every pair of fields that share a name and reports each conflict, so many conflicting aliases in one small request still block the event loop. Source: `apps/backend/app/graphql/schema.py`, `apps/backend/tests/test_introspection.py`.
+
+Three extensions of strawberry-graphql 0.339.1 look like the fix and are unsafe with graphql-core 3.3.1:
+
+| Extension | Why it does not help |
+| --- | --- |
+| `DisableIntrospection` | Adds the refusal and keeps the slow rule, so validation still blocks |
+| `MaxAliasesLimiter` | Walks a fragment again at each spread, so its own cost doubles at each level |
+| `QueryDepthLimiter` | Walks fragments the same way, also in a query without introspection |
+
 ### Composition
 
 #### 12. Composition root and manual dependency injection · Clean Architecture's Main, Mark Seemann's *Composition Root* · now for the import, restructuring for the API

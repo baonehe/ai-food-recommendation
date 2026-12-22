@@ -6,6 +6,7 @@ To pause a task, run `/baozi-task close <task> "<reason>"`, and `/baozi-task ope
 
 ## Awaiting merge
 
+- [2026-12-23-introspection-depth](2026-12-23-introspection-depth/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-22-untrack-next-env](2026-12-22-untrack-next-env/summary.md) · shipped
 - [2026-12-22-database-status-footer](2026-12-22-database-status-footer/requirement.md) · learned
 - [2026-12-22-database-reachability-query](2026-12-22-database-reachability-query/requirement.md) · learned
