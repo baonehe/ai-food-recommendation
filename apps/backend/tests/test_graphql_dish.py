@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator, Sequence
 import pytest
 from conftest import RowFactory, WorkbookWriter, use_database
 from fastapi.testclient import TestClient
+from graphql.validation import OverlappingFieldsCanBeMergedRule
 from sqlalchemy import Connection, text
 
 from app import importer
@@ -189,11 +190,74 @@ def test_a_request_with_more_than_100_aliases_is_refused_before_reading_the_data
     assert codes_of(body) == ["BAD_REQUEST"]
 
 
-@pytest.mark.usefixtures("migrated_database")
 def test_a_request_with_100_aliases_is_answered(client: TestClient) -> None:
-    body = client.post("/graphql", json={"query": aliased_dishes(100)}).json()
+    fields = " ".join(f"a{index}: health" for index in range(100))
 
-    assert codes_of(body) == ["NOT_FOUND"] * 100
+    body = client.post("/graphql", json={"query": f"{{ {fields} }}"}).json()
+
+    assert body == {"data": {f"a{index}": "ok" for index in range(100)}}
+
+
+@pytest.fixture(params=[None, "on"])
+def introspection(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    if request.param is None:
+        monkeypatch.delenv("GRAPHQL_INTROSPECTION", raising=False)
+    else:
+        monkeypatch.setenv("GRAPHQL_INTROSPECTION", request.param)
+
+
+@pytest.fixture
+def slow_rule_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*_args: object) -> None:
+        raise AssertionError("OverlappingFieldsCanBeMergedRule ran")
+
+    monkeypatch.setattr(OverlappingFieldsCanBeMergedRule, "__init__", fail)
+
+
+def conflicting_aliases(repeats: int) -> str:
+    left, right = "x: dbSchemaVersion " * repeats, "x: __typename " * repeats
+    return f"{{ a: appInfo {{ {left} }} a: appInfo {{ {right} }} }}"
+
+
+def conflicting_arguments(repeats: int) -> str:
+    left, right = "dbSchemaVersion(a: 1) " * repeats, "dbSchemaVersion(a: 2) " * repeats
+    return f"{{ appInfo {{ {left} }} appInfo {{ {right} }} }}"
+
+
+@pytest.mark.usefixtures("introspection", "slow_rule_raises")
+@pytest.mark.parametrize("query", [conflicting_aliases(50), conflicting_arguments(50)])
+def test_an_oversized_request_is_refused_before_its_fields_are_compared(
+    client: TestClient, query: str
+) -> None:
+    body = client.post("/graphql", json={"query": query}).json()
+
+    assert body["data"] is None
+    assert codes_of(body) == ["BAD_REQUEST"]
+
+
+@pytest.mark.usefixtures("introspection")
+def test_a_request_with_more_than_100_fields_is_refused(client: TestClient) -> None:
+    body = client.post("/graphql", json={"query": f"{{ {'health ' * 101} }}"}).json()
+
+    assert body["data"] is None
+    assert codes_of(body) == ["BAD_REQUEST"]
+    assert body["errors"][0]["message"] == "101 fields found. Allowed: 100"
+
+
+@pytest.mark.usefixtures("introspection")
+def test_a_request_with_100_fields_is_answered(client: TestClient) -> None:
+    body = client.post("/graphql", json={"query": f"{{ {'health ' * 100} }}"}).json()
+
+    assert body == {"data": {"health": "ok"}}
+
+
+def test_fields_inside_a_fragment_count_toward_the_limit(client: TestClient) -> None:
+    query = f"{{ ...many }} fragment many on Query {{ {'health ' * 101} }}"
+
+    body = client.post("/graphql", json={"query": query}).json()
+
+    assert body["data"] is None
+    assert codes_of(body) == ["BAD_REQUEST"]
 
 
 def doubled_spreads(levels: int) -> str:

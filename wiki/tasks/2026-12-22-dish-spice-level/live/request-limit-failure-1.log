@@ -1,0 +1,16 @@
+scratch database test_1429e31ebf5b413d9d929fa4d100f1c3 created
+server on 127.0.0.1:42097, GRAPHQL_INTROSPECTION unset
+702 conflicting aliases: 11583 bytes -> 0.013 s, {"data":null,"errors":[{"message":"702 aliases found. Allowed: 100","extensions":{"code":"BAD_REQUEST"}}]}
+  health sent 0.2 s later -> 0.007 s, {"data":{"health":"ok"}}
+  ok: refused with BAD_REQUEST
+  ok: refused within 1 s
+  ok: health answers
+  ok: health answers within 1 s
+702 fields with conflicting arguments, no alias: 15427 bytes -> 0.033 s, {"data":null,"errors":[{"message":"702 fields found. Allowed: 100","extensions":{"code":"BAD_REQUEST"}}]}
+  health sent 0.2 s later -> 0.008 s, {"data":{"health":"ok"}}
+  ok: refused with BAD_REQUEST
+  ok: refused within 1 s
+  ok: health answers
+  ok: health answers within 1 s
+  ok: scratch database test_1429e31ebf5b413d9d929fa4d100f1c3 dropped
+PASS: 9 of 9 expectations held

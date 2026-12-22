@@ -1,0 +1,58 @@
+scratch database test_cfcb8ac1ac1c47c0953edca4a9185668 created
+server on 127.0.0.1:48355, GRAPHQL_INTROSPECTION unset
+import catalog-82fd35e525784fc6abe7bc151e79948f.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món không cay', 'do_cay': 0}
+  row 3: {'ten_mon': 'Món ít cay', 'do_cay': 1}
+  row 4: {'ten_mon': 'Món cay vừa', 'do_cay': 2}
+  row 5: {'ten_mon': 'Món rất cay', 'do_cay': 3}
+  exit 0
+  | restaurants: 1 added, 0 updated, 0 hidden
+  | dishes: 4 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: the first import exits 0
+dish(id: '1'), no token -> {"data": {"dish": {"id": "1", "name": "Món không cay", "spiceLevel": 0}}}
+  ok: Món không cay has level 0
+dish(id: '1'), wrong token -> {"data": {"dish": {"id": "1", "name": "Món không cay", "spiceLevel": 0}}}
+  ok: Món không cay has level 0
+dish(id: '2'), no token -> {"data": {"dish": {"id": "2", "name": "Món ít cay", "spiceLevel": 1}}}
+  ok: Món ít cay has level 1
+dish(id: '2'), wrong token -> {"data": {"dish": {"id": "2", "name": "Món ít cay", "spiceLevel": 1}}}
+  ok: Món ít cay has level 1
+dish(id: '3'), no token -> {"data": {"dish": {"id": "3", "name": "Món cay vừa", "spiceLevel": 2}}}
+  ok: Món cay vừa has level 2
+dish(id: '3'), wrong token -> {"data": {"dish": {"id": "3", "name": "Món cay vừa", "spiceLevel": 2}}}
+  ok: Món cay vừa has level 2
+dish(id: '4'), no token -> {"data": {"dish": {"id": "4", "name": "Món rất cay", "spiceLevel": 3}}}
+  ok: Món rất cay has level 3
+dish(id: '4'), wrong token -> {"data": {"dish": {"id": "4", "name": "Món rất cay", "spiceLevel": 3}}}
+  ok: Món rất cay has level 3
+import catalog-34d678e5aec945f88fa22310fa0e0305.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món không cay', 'do_cay': 3}
+  row 3: {'ten_mon': 'Món ít cay', 'do_cay': 2}
+  row 4: {'ten_mon': 'Món cay vừa', 'do_cay': 1}
+  exit 0
+  | restaurants: 0 added, 1 updated, 0 hidden
+  | dishes: 0 added, 3 updated, 1 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: the second import exits 0
+  ok: the ids stay the same
+hidden dishes: ['Món rất cay']
+  ok: only Món rất cay is hidden
+dish(id: '1'), no token -> {"data": {"dish": {"id": "1", "name": "Món không cay", "spiceLevel": 3}}}
+  ok: Món không cay has level 3
+dish(id: '1'), wrong token -> {"data": {"dish": {"id": "1", "name": "Món không cay", "spiceLevel": 3}}}
+  ok: Món không cay has level 3
+dish(id: '2'), no token -> {"data": {"dish": {"id": "2", "name": "Món ít cay", "spiceLevel": 2}}}
+  ok: Món ít cay has level 2
+dish(id: '2'), wrong token -> {"data": {"dish": {"id": "2", "name": "Món ít cay", "spiceLevel": 2}}}
+  ok: Món ít cay has level 2
+dish(id: '3'), no token -> {"data": {"dish": {"id": "3", "name": "Món cay vừa", "spiceLevel": 1}}}
+  ok: Món cay vừa has level 1
+dish(id: '3'), wrong token -> {"data": {"dish": {"id": "3", "name": "Món cay vừa", "spiceLevel": 1}}}
+  ok: Món cay vừa has level 1
+dish(id: '4'), no token -> {"data": {"dish": {"id": "4", "name": "Món rất cay", "spiceLevel": 3}}}
+  ok: Món rất cay has level 3
+dish(id: '4'), wrong token -> {"data": {"dish": {"id": "4", "name": "Món rất cay", "spiceLevel": 3}}}
+  ok: Món rất cay has level 3
+  ok: scratch database test_cfcb8ac1ac1c47c0953edca4a9185668 dropped
+PASS: 21 of 21 expectations held

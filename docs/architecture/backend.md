@@ -452,7 +452,15 @@ async def send_message(self, info: Info[Context, None], input: SendMessageInput)
 
 The schema extension `IntrospectionOffByDefault` removes that rule and refuses introspection with `BAD_REQUEST`, unless `GRAPHQL_INTROSPECTION` is `on`. The refusal runs alone, before the other validation rules, so a refused request never pays for them. It sits on the schema, so it covers POST, GET, and WebSocket. With the variable on, a backend is open to both requests again, so only local and CI set it.
 
-Validation of a query without introspection has no bound yet, whatever the variable is. `OverlappingFieldsCanBeMergedRule` compares every pair of fields that share a name and reports each conflict, so many conflicting aliases in one small request still block the event loop. `AliasLimit` refuses a request with more than 100 aliases, which bounds the database reads of one request. It runs in the same pass as that rule, so it does not bound the cost of validation. Source: `apps/backend/app/graphql/schema.py`, `apps/backend/tests/test_introspection.py`.
+`OverlappingFieldsCanBeMergedRule` compares every pair of fields that share a name and reports each conflict, so 700 conflicting fields in one 11 KB request blocked the event loop for 43 seconds. The schema extension `RequestLimitFirst` runs `RequestLimit` alone, before every other rule and whatever the variable is. It refuses a request with more than 100 aliases or 100 fields with `BAD_REQUEST`. A field inside a fragment counts once, however often the request spreads that fragment.
+
+These limits do not bound the cost of validation yet, so one small anonymous request can still block the event loop. Three things that cost depends on have no limit:
+
+- **Nested inline fragments.** The rule compares the same fields again at every level of `... { }`. A 2.4 KB request with 98 fields inside 99 levels took 22 seconds.
+- **Fragment spreads.** A 2.8 KB request with 334 spreads of unknown fragments took 2 seconds.
+- **The size of the request.** 100 fields of 100 arguments each, 60 KB, took 2.9 seconds.
+
+Close all three before `dev` is released to `main`. Source: `apps/backend/app/graphql/schema.py`, `apps/backend/tests/test_introspection.py`, `apps/backend/tests/test_graphql_dish.py`.
 
 Three extensions of strawberry-graphql 0.339.1 look like the fix and are unsafe with graphql-core 3.3.1:
 

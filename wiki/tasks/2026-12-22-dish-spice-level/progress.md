@@ -34,12 +34,15 @@
 
 - Fix round 2: replaced it with `AliasLimit`, which counts each aliased field written in the document once. The limit stays 100. An alias inside a fragment spread twice counts once.
 
+- Fix round 4: the user chose on 2026-12-23 to run the alias limit before the other rules and to limit the fields of a request, and approved one more round. `RequestLimit` replaces `AliasLimit`, and `RequestLimitFirst` runs it alone before validation. The limit of 100 fields was decided without asking. A conflicting request of 100 fields takes 0.24 s with logging on, 200 fields 1.6 s, and the largest standard introspection query has 72 fields. An alias always sits on a field, so 100 fields is now the limit that decides, and the alias limit only names the cause. At most 99 aliased `dish` reads fit in one request, when they share one fragment for their fields. Undo by raising `MAX_FIELDS` in `app/graphql/schema.py` and the number in the two documents.
+
 ## Tried and failed
 <!-- Each approach that was tried and dropped, what it touched, and why it
      failed. Read this before trying a fix, so a resumed session does not
      try the same thing again. -->
 
 - Fix round 1: Strawberry's `MaxAliasesLimiter`, in `app/graphql/schema.py`, was dropped because it follows every fragment spread again, so a small request blocked the event loop.
+- Fix round 4: a limit of 100 aliases and 100 fields, run before the other rules, closes the requests of review round 4 but not the whole problem. 98 fields inside 99 nested `... { }`, 2.4 KB, still took 22 s, because graphql-core compares the fields again at every level. Lowering `MAX_FIELD_COMPARISONS` to 5,000 cuts that to 0.45 s, but with `max_tokens` at 1,000 as well, 334 unknown fragment spreads in 2.8 KB still took 2 s, and a conflict after 62,400 line breaks, 64 KB, took 47 s, mostly in the error log. An agent measured this in process and tried requests that fit three more limits: fields, spreads, and inline fragments counted together, about 4,000 characters per query, and a shortened log message. The worst of them took 0.38 s.
 
 ## Discoveries
 <!-- Anything found that contradicts the wiki, plus the
@@ -60,11 +63,12 @@
 - simplify skipped, moving `UNREACHABLE_URL` and `client` to `conftest`: older tests outside the scope share the pattern.
 - simplify also changed `appInfo` and `appMeta` in `schema.py`, which now share `read_database()` with `dish`. Codes and messages are unchanged.
 - `mypy app tests` reports 15 errors under `tests/`, as the simplify agent counted. The project's check runs `mypy app` only.
+- Validation of a small request can still block the event loop, on `dev` as well. The user chose on 2026-12-23 to close the whole class in a separate bug task, before `dev` is released to `main`. **Tried and failed** holds the numbers and the limits that were measured.
 
 ## Blocked on
 <!-- Questions waiting on the user or the client. A line starting with retry: is a call to run again. -->
 
-- The open 🔴 in `review.md` at `app/graphql/schema.py:161`, `MaxIntrospectionDepthRule`: present on base `67416b6`. Fix it by its own bug task in another worktree, merge into `dev`, bring it into this branch, then review again. Answer to Q3 came as Orca message `msg_ec2bf5f503f5` from the conductor tab, not typed in this tab.
+None. The 🔴 on `MaxIntrospectionDepthRule` was fixed on `dev` by PR #32, which the merge `c55b599` brought into this branch.
 
 ## Related
 

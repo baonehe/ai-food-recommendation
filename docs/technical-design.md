@@ -45,7 +45,7 @@ Days and months for limits and history use Vietnam time, UTC+7 with no daylight 
 
 ## GraphQL contract
 
-The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id. A request with more than 100 aliases is refused with `BAD_REQUEST`.
+The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id. A request with more than 100 aliases or 100 fields is refused with `BAD_REQUEST`.
 
 ```graphql
 type Query {

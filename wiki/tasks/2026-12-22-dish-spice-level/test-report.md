@@ -1,7 +1,7 @@
 # Test report for dish-spice-level
 
 > [!SUCCESS] Pass
-> Created `2026-12-23` · Updated `2026-12-23` · Command `docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test` · Tests run `241` · Scope `full`
+> Created `2026-12-23` · Updated `2026-12-23` · Command `docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test` · Tests run `272` · Scope `full`
 
 <!-- `baozi task-advance` writes the status line from state.yml, Pass once the
      run passes. Run it, then record `test passed` or `failed` from the run, not
@@ -18,7 +18,7 @@
 ## Result
 <!-- Pass/fail counts. -->
 
-241 passed, 0 failed: 202 backend (Pytest) and 39 frontend (Vitest).
+272 passed, 0 failed: 233 backend (Pytest) and 39 frontend (Vitest). The run is on the code after the merge of `dev` and the fix of review round 4.
 
 ## Cases
 <!-- One line per acceptance criterion in requirement.md, in its order, led
@@ -113,7 +113,7 @@
 - `DATABASE_URL="${DATABASE_URL%/*}/test_spice_base_check" uv run alembic upgrade head`: exit `0`, rows `5` → `5`
 - `DATABASE_URL="${DATABASE_URL%/*}/test_spice_base_check" uv run alembic upgrade head`: exit `0`, rows `5` → `5`
 
-The database was built at `0002` by the base commit's migrations, copied into the backend container, and dropped afterwards. Its rows held null prices and coordinates, one name at two restaurants and in two cases, and the largest id and price. The first run is the schema change and backfill: four names with `cay` got level 2 and `Trái cây` got 0. The second run changed nothing. No down migration exists.
+The database was built at `0002` by the base commit's migrations, copied into the backend container, and dropped afterwards. Its rows held null prices and coordinates, one name at two restaurants and in two cases, and the largest id and price. The first run is the schema change and backfill: four names with `cay` got level 2 and `Trái cây` got 0. The second run changed nothing. No down migration exists. Both runs are from before the merge of `dev`, which changed no migration, and `0003` has not changed since.
 
 ## Browser check
 <!-- First line `Reached: browser`, `Reached: screenshot`, or
@@ -127,6 +127,12 @@ The database was built at `0002` by the base commit's migrations, copied into th
      row. The live step of /baozi-build says how to record a drive, and
      live-check.sh render also lists a failing drive under Failures. Empty otherwise. -->
 <!-- live:begin -->
+- `dish` success: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/dish-success-1.log`, commit `c55b599`
+- `dish` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/dish-failure-1.log`, commit `c55b599`
+- `import` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/import-failure-1.log`, commit `c55b599`
+- `request-limit` success: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/request-limit-success-1.log`, commit `c55b599`
+- `request-limit` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/request-limit-failure-1.log`, commit `c55b599`
+- `codegen` success: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-22-dish-spice-level/live/codegen-success-1.log`, commit `c55b599`
 <!-- live:end -->
 
 ## Related

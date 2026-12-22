@@ -8,7 +8,8 @@ import strawberry
 from graphql import FieldNode, GraphQLError, ValidationContext, ValidationRule, validate
 from graphql.validation import MaxIntrospectionDepthRule, NoSchemaIntrospectionCustomRule
 from sqlalchemy.exc import OperationalError
-from strawberry.extensions import AddValidationRules, MaskErrors, SchemaExtension
+from strawberry.extensions import MaskErrors, SchemaExtension
+from strawberry.types import ExecutionContext
 
 from app.repositories import app_meta, catalog
 from app.services import app_info, database_status
@@ -42,6 +43,7 @@ APP_META_KEY_PATTERN = re.compile(r"[a-z0-9_]{1,64}")
 DISH_ID_PATTERN = re.compile(r"[1-9][0-9]{0,18}")
 MAX_DISH_ID = 2**63 - 1
 MAX_ALIASES = 100
+MAX_FIELDS = 100
 
 
 def lacks_code(error: GraphQLError) -> bool:
@@ -67,35 +69,46 @@ class CodedErrors(MaskErrors):
         )
 
 
-class AliasLimit(ValidationRule):
+class RequestLimit(ValidationRule):
     def __init__(self, context: ValidationContext) -> None:
         super().__init__(context)
         self.aliases = 0
+        self.fields = 0
 
     def enter_field(self, node: FieldNode, *_: object) -> None:
+        self.fields += 1
         if node.alias:
             self.aliases += 1
 
     def leave_document(self, *_: object) -> None:
         if self.aliases > MAX_ALIASES:
             self.report_error(GraphQLError(f"{self.aliases} aliases found. Allowed: {MAX_ALIASES}"))
+        elif self.fields > MAX_FIELDS:
+            self.report_error(GraphQLError(f"{self.fields} fields found. Allowed: {MAX_FIELDS}"))
+
+
+def refuse_early(context: ExecutionContext, rule: type[ValidationRule]) -> None:
+    if context.graphql_document is None or context.pre_execution_errors:
+        return
+    refusals = validate(context.schema._schema, context.graphql_document, [rule], max_errors=1)
+    if refusals:
+        context.pre_execution_errors = refusals
+
+
+class RequestLimitFirst(SchemaExtension):
+    def on_validate(self) -> Iterator[None]:
+        refuse_early(self.execution_context, RequestLimit)
+        yield
 
 
 class IntrospectionOffByDefault(SchemaExtension):
     def on_validate(self) -> Iterator[None]:
         context = self.execution_context
-        if os.environ.get("GRAPHQL_INTROSPECTION") != "on" and context.graphql_document:
+        if os.environ.get("GRAPHQL_INTROSPECTION") != "on":
             context.validation_rules = tuple(
                 rule for rule in context.validation_rules if rule is not MaxIntrospectionDepthRule
             )
-            refusals = validate(
-                context.schema._schema,
-                context.graphql_document,
-                [NoSchemaIntrospectionCustomRule],
-                max_errors=1,
-            )
-            if refusals:
-                context.pre_execution_errors = refusals
+            refuse_early(context, NoSchemaIntrospectionCustomRule)
         yield
 
 
@@ -178,9 +191,5 @@ class Query:
 
 schema = strawberry.Schema(
     query=Query,
-    extensions=[
-        CodedErrors,
-        IntrospectionOffByDefault,
-        lambda: AddValidationRules([AliasLimit]),
-    ],
+    extensions=[CodedErrors, RequestLimitFirst, IntrospectionOffByDefault],
 )

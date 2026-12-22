@@ -16,12 +16,16 @@ implement.sum: 3943358519
 test.status: passed
 test.at: 2026-12-23
 test.by: engine
-test.sum: 322927573
-review.status: open
-review.sources: 3 code-review security-review spec standards
+test.sum: 3175411653
+review.status: cleared
+review.sources: 5 code-review security-review spec standards
 review.at: 2026-12-23
 review.by: engine
 review.rounds: 3
-ship.status: pending
+review.sum: 2700241397
+ship.status: draft
+ship.at: 2026-12-23
+ship.by: engine
+ship.sum: 907366091
 learn.status: pending
-engine.last: /baozi-fix-review 2715912801 3346587070
+engine.last: handover 4094356873 none
