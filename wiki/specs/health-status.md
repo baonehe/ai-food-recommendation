@@ -1,6 +1,6 @@
 # health-status
 
-> [!SUCCESS] Approved
+> [!SUCCESS] Built
 > Created `2026-12-22` · Updated `2026-12-22`
 
 <!-- The contract of one feature, written before its code exists.
@@ -64,6 +64,8 @@
 - [ ] AC8: With the backend stopped, slower than 10 seconds, or replying with an error, the footer shows "Không liên lạc được máy chủ" and the page stays usable · E2
 - [ ] AC9: In an open, visible tab, the footer follows the database being stopped or started again within 70 seconds · E3
 - [ ] AC10: Each check that returns `false` writes one warning log line naming the exception class, with no exception message, connection string, or password · E5
+- [ ] AC11: On return to a tab hidden for more than 60 seconds, a new check starts at once and its result, including "Không liên lạc được máy chủ", shows within 15 seconds without a reload · UC1
+- [ ] AC12: A screen reader announces a changed status without interrupting, and stays silent when a check returns the same status · UC1
 
 ## Frontend
 
@@ -113,7 +115,7 @@ None: the feature only checks that the database answers and stores nothing.
 | Id | Slice | Covers | After | Task |
 | --- | --- | --- | --- | --- |
 | SL1 | Database reachability query | EP1, AC1, AC2, AC3, AC4, AC5, AC10 | | 2026-12-22-database-reachability-query |
-| SL2 | Footer status line | S1, AC6, AC7, AC8, AC9 | SL1 | 2026-12-22-database-status-footer |
+| SL2 | Footer status line | S1, AC6, AC7, AC8, AC9, AC11, AC12 | SL1 | 2026-12-22-database-status-footer |
 
 ## Related
 
