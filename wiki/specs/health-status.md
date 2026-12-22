@@ -113,7 +113,7 @@ None: the feature only checks that the database answers and stores nothing.
 | Id | Slice | Covers | After | Task |
 | --- | --- | --- | --- | --- |
 | SL1 | Database reachability query | EP1, AC1, AC2, AC3, AC4, AC5, AC10 | | 2026-12-22-database-reachability-query |
-| SL2 | Footer status line | S1, AC6, AC7, AC8, AC9 | SL1 | |
+| SL2 | Footer status line | S1, AC6, AC7, AC8, AC9 | SL1 | 2026-12-22-database-status-footer |
 
 ## Related
 
