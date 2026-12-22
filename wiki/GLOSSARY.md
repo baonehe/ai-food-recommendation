@@ -1,6 +1,6 @@
 # Glossary
 
-Created: 2026-11-03 · Updated: 2026-12-18
+Created: 2026-11-03 · Updated: 2026-12-23
 
 ## Terms
 
@@ -11,6 +11,7 @@ Created: 2026-11-03 · Updated: 2026-12-18
 | Limited constraint | A constraint the agent may relax when nothing fits, up to a cap the tool enforces: radius up to ×2, budget up to +30% | `docs/PRD.md` |
 | Preference | A profile or history signal that only changes ranking and never removes a dish | `docs/PRD.md` |
 | Candidate list | The dishes the search tool returns after constraints and ranking. The agent may pick and explain only dishes in this list | `docs/engineering-playbook.md`, project-wide rule 5 |
+| Spice level | How spicy a dish is as the restaurant normally serves it: `0` not spicy, `1` mild, `2` medium, `3` very spicy. Stored and returned, not used by the profile, the search, or the agent in the MVP | `docs/PRD.md` |
 | Price | The price range of one dish at one restaurant, in VND, possibly unknown. A dish has no price on its own | `docs/PRD.md` |
 | baozi-food | The product's name, written in lowercase. The repository is still named `ai-food-recommendation` | Agreed with the project owner on 2026-12-18 |
 | Baozi (agent) | The chat agent inside baozi-food. It calls itself "tui" and the user "bạn" | `docs/PRD.md` |

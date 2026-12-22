@@ -426,7 +426,7 @@ Source today: `CodedErrors` in `apps/backend/app/graphql/schema.py`.
 **Shape.**
 - `context.py` reads `Authorization: Bearer`, calls the `TokenVerifier` port, and sets `user_id` or `None`. A bad token gives `None`, not an exception, so public fields such as `health` still work.
 - `permissions.py` has `IsAuthenticated` with `error_extensions = {"code": "UNAUTHENTICATED"}`.
-- Every field except the public system fields declares `permission_classes=[IsAuthenticated]`. A test lists the schema's fields and fails when a new one lacks it.
+- Every field except the public system fields declares `permission_classes=[IsAuthenticated]`. A test lists the schema's fields and fails when a new one lacks it. `dish` is public until M3.
 
 `SupabaseTokenVerifier` wraps one shared `PyJWKClient`, which caches the signing keys, so most requests do not call Supabase.
 
@@ -434,7 +434,7 @@ Source today: `CodedErrors` in `apps/backend/app/graphql/schema.py`.
 
 **Problem.** Strawberry's FastAPI router runs the schema with `await schema.execute` and calls a plain `def` resolver directly on the event loop. A resolver that waits 20 seconds for OpenAI would stop every other request for those 20 seconds. Checked in strawberry-graphql 0.339.1.
 
-**Shape.** Use cases, repositories, and adapters stay synchronous, which keeps SQLAlchemy and the tests simple. A resolver that reaches the database or OpenAI is `async def` and runs the use case in a worker thread.
+**Shape.** Use cases, repositories, and adapters stay synchronous, which keeps SQLAlchemy and the tests simple. A resolver that reaches the database or OpenAI is `async def` and runs the use case in a worker thread. `dish` does this today, with its repository read.
 
 ```python
 @strawberry.mutation(permission_classes=[IsAuthenticated])

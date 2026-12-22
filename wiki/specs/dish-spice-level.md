@@ -146,7 +146,7 @@ None: the feature is backend only, and no screen shows the spice level yet.
 
 | Id | Slice | Covers | After | Task |
 | --- | --- | --- | --- | --- |
-| SL1 | Spice level stored, imported, and returned | EP1, AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13, AC14, AC15, AC16 | | |
+| SL1 | Spice level stored, imported, and returned | EP1, AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13, AC14, AC15, AC16 | | 2026-12-22-dish-spice-level |
 
 ## Related
 

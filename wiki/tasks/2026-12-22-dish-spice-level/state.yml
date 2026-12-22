@@ -1,0 +1,27 @@
+task: 2026-12-22-dish-spice-level
+kind: migration
+created: 2026-12-22
+requirement.status: agreed
+requirement.at: 2026-12-22
+requirement.by: user
+requirement.sum: 4082928582
+plan.status: approved
+plan.at: 2026-12-22
+plan.by: user
+plan.sum: 2951944239
+implement.status: done
+implement.at: 2026-12-23
+implement.by: engine
+implement.sum: 3943358519
+test.status: passed
+test.at: 2026-12-23
+test.by: engine
+test.sum: 322927573
+review.status: open
+review.sources: 3 code-review security-review spec standards
+review.at: 2026-12-23
+review.by: engine
+review.rounds: 3
+ship.status: pending
+learn.status: pending
+engine.last: /baozi-fix-review 2715912801 3346587070
