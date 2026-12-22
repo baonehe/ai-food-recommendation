@@ -1,6 +1,6 @@
 # Deploy
 
-Created: 2026-12-18 · Updated: 2026-12-18
+Created: 2026-12-18 · Updated: 2026-12-23
 
 The frontend runs on Vercel, the backend on Render, the database on Supabase, all serving production from `main`.
 
@@ -35,6 +35,8 @@ Work happens on `dev`. A pull request from `dev` into `main` runs CI, and GitHub
 | Vercel | Root Directory | `apps/frontend` |
 
 The Supabase connection string comes from the Connect dialog, Direct tab, Session pooler method. The direct connection is avoided because it may be IPv6 only.
+
+Never set `GRAPHQL_INTROSPECTION` on Render. Without it the backend refuses introspection. With the value `on`, one small anonymous request can block the whole backend, as pattern 11 of `docs/architecture/backend.md` explains. The GraphiQL page at `/graphql` therefore shows no schema docs in production.
 
 ## Check
 

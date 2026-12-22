@@ -1,11 +1,14 @@
 import asyncio
+import os
 import re
+from collections.abc import Iterator
 from datetime import UTC, datetime
 
 import strawberry
-from graphql import GraphQLError
+from graphql import GraphQLError, validate
+from graphql.validation import MaxIntrospectionDepthRule, NoSchemaIntrospectionCustomRule
 from sqlalchemy.exc import OperationalError
-from strawberry.extensions import MaskErrors
+from strawberry.extensions import MaskErrors, SchemaExtension
 
 from app.repositories import app_meta
 from app.services import app_info
@@ -59,6 +62,24 @@ class CodedErrors(MaskErrors):
             path=error.path,
             extensions={"code": code},
         )
+
+
+class IntrospectionOffByDefault(SchemaExtension):
+    def on_validate(self) -> Iterator[None]:
+        context = self.execution_context
+        if os.environ.get("GRAPHQL_INTROSPECTION") != "on" and context.graphql_document:
+            context.validation_rules = tuple(
+                rule for rule in context.validation_rules if rule is not MaxIntrospectionDepthRule
+            )
+            refusals = validate(
+                context.schema._schema,
+                context.graphql_document,
+                [NoSchemaIntrospectionCustomRule],
+                max_errors=1,
+            )
+            if refusals:
+                context.pre_execution_errors = refusals
+        yield
 
 
 @strawberry.type
@@ -117,4 +138,4 @@ class Query:
             ) from None
 
 
-schema = strawberry.Schema(query=Query, extensions=[CodedErrors])
+schema = strawberry.Schema(query=Query, extensions=[CodedErrors, IntrospectionOffByDefault])
