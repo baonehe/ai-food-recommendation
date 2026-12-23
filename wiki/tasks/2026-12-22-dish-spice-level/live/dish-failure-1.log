@@ -1,0 +1,31 @@
+scratch database test_af6093392b034f07a688d673bbad470e created
+server on 127.0.0.1:51889, GRAPHQL_INTROSPECTION unset
+import catalog-05b8bad12020447893387ee3cc4fd64c.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món không cay', 'do_cay': 0}
+  row 3: {'ten_mon': 'Món ít cay', 'do_cay': 1}
+  row 4: {'ten_mon': 'Món cay vừa', 'do_cay': 2}
+  row 5: {'ten_mon': 'Món rất cay', 'do_cay': 3}
+  exit 0
+  | restaurants: 1 added, 0 updated, 0 hidden
+  | dishes: 4 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: the import exits 0
+dish(id: 'abc'), no token -> {"data": {"dish": null}, "errors": [{"message": "Invalid id", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}]}
+  ok: BAD_REQUEST
+dish(id: '0'), no token -> {"data": {"dish": null}, "errors": [{"message": "Invalid id", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}]}
+  ok: BAD_REQUEST
+dish(id: '05'), no token -> {"data": {"dish": null}, "errors": [{"message": "Invalid id", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}]}
+  ok: BAD_REQUEST
+dish(id: '-1'), no token -> {"data": {"dish": null}, "errors": [{"message": "Invalid id", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}]}
+  ok: BAD_REQUEST
+dish(id: '9223372036854775808'), no token -> {"data": {"dish": null}, "errors": [{"message": "Invalid id", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}]}
+  ok: BAD_REQUEST
+dish(id: '1004'), no token -> {"data": {"dish": null}, "errors": [{"message": "Dish not found", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "NOT_FOUND"}}]}
+  ok: NOT_FOUND
+second server, its database address is a closed port
+server on 127.0.0.1:50859, GRAPHQL_INTROSPECTION unset
+dish(id: '1'), no token -> {"data": {"dish": null}, "errors": [{"message": "Database unavailable", "locations": [{"line": 1, "column": 24}], "path": ["dish"], "extensions": {"code": "DATABASE_UNAVAILABLE"}}]}
+  ok: DATABASE_UNAVAILABLE
+  ok: the reply holds no host, port or password
+  ok: scratch database test_af6093392b034f07a688d673bbad470e dropped
+PASS: 10 of 10 expectations held

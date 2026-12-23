@@ -1,7 +1,7 @@
 import asyncio
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, cast
@@ -28,8 +28,8 @@ from strawberry.types import ExecutionContext
 from strawberry.types.execution import ParseOptions
 from strawberry.utils.logging import StrawberryLogger
 
-from app.repositories import app_meta
-from app.services import app_info
+from app.repositories import app_meta, catalog
+from app.services import app_info, database_status
 from app.version import PYPROJECT_PATH, read_project_version
 
 WEEKDAY_NAMES = (
@@ -57,6 +57,8 @@ MONTH_NAMES = (
 )
 APP_VERSION: str = read_project_version(PYPROJECT_PATH)
 APP_META_KEY_PATTERN = re.compile(r"[a-z0-9_]{1,64}")
+DISH_ID_PATTERN = re.compile(r"[1-9][0-9]{0,18}")
+MAX_DISH_ID = 2**63 - 1
 MAX_TOKENS = 1_000
 MAX_PARTS = 100
 MAX_MESSAGE_CHARACTERS = 1_000
@@ -188,25 +190,40 @@ class IntrospectionOffByDefault(SchemaExtension):
         yield
 
 
+async def read_database[T](read: Callable[..., T], *args: object) -> T:
+    try:
+        return await asyncio.to_thread(read, *args)
+    except OperationalError:
+        raise GraphQLError(
+            "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
+        ) from None
+
+
 @strawberry.type
 class AppInfo:
     db_schema_version: str
 
 
 @strawberry.type
+class Dish:
+    id: strawberry.ID
+    name: str
+    spice_level: int
+
+
+@strawberry.type
 class Query:
     @strawberry.field
     async def app_info(self) -> AppInfo:
-        try:
-            return AppInfo(db_schema_version=await asyncio.to_thread(app_info.get_schema_version))
-        except OperationalError:
-            raise GraphQLError(
-                "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
-            ) from None
+        return AppInfo(db_schema_version=await read_database(app_info.get_schema_version))
 
     @strawberry.field
     def health(self) -> str:
         return "ok"
+
+    @strawberry.field
+    async def database_reachable(self) -> bool:
+        return await database_status.is_reachable()
 
     @strawberry.field
     def server_time(self) -> str:
@@ -236,12 +253,18 @@ class Query:
     async def app_meta(self, key: str) -> str | None:
         if APP_META_KEY_PATTERN.fullmatch(key) is None:
             raise GraphQLError("Invalid key", extensions={"code": "BAD_REQUEST"})
-        try:
-            return await asyncio.to_thread(app_meta.get_value, key)
-        except OperationalError:
-            raise GraphQLError(
-                "Database unavailable", extensions={"code": "DATABASE_UNAVAILABLE"}
-            ) from None
+        return await read_database(app_meta.get_value, key)
+
+    @strawberry.field
+    async def dish(self, id: strawberry.ID) -> Dish | None:
+        if DISH_ID_PATTERN.fullmatch(id) is None or int(id) > MAX_DISH_ID:
+            raise GraphQLError("Invalid id", extensions={"code": "BAD_REQUEST"})
+        record = await read_database(catalog.get_dish, int(id))
+        if record is None:
+            raise GraphQLError("Dish not found", extensions={"code": "NOT_FOUND"})
+        return Dish(
+            id=strawberry.ID(str(record.id)), name=record.name, spice_level=record.spice_level
+        )
 
 
 class ShortErrorLog(strawberry.Schema):

@@ -84,7 +84,7 @@ AT_THE_LIMITS = {name: shape(100) for name, shape in SHAPES.items()} | {
 }
 LONG_TEXTS_IN_REPEATED_FIELDS = nested(75, f'zz(a: "{"é" * 2_600}") ' * 12)
 LONG_FIELDS = "".join(f"x: {letter * 3_900} " for letter in "abcdefgh")
-LONG_CONFLICTS = nested(77, f"a: appInfo {{ {LONG_FIELDS}}} " * 2)
+LONG_CONFLICTS = nested(77, f"d: dish {{ {LONG_FIELDS}}} " * 2)
 LONG_NAME = "q" * 60_000
 UNUSED_VARIABLES = " ".join(f"$v{index}: Int" for index in range(190))
 LONG_MESSAGES = {
@@ -254,8 +254,8 @@ def test_equal_selection_sets_of_two_types_are_checked_apart(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     conflicting = (
-        "fragment f on Query { x: __typename }"
-        " { ...f a: appInfo { x: __typename } a: appInfo { x: dbSchemaVersion } }"
+        "{ appInfo { x: __typename } appInfo { x: __typename }"
+        ' a: dish(id: "1") { x: __typename } a: dish(id: "1") { x: name } }'
     )
     valid = (
         "{ __schema { queryType { name } types { fields { name } fields { name isDeprecated } } } }"
@@ -268,7 +268,7 @@ def test_equal_selection_sets_of_two_types_are_checked_apart(
 
 def test_an_error_holds_no_locations(client: TestClient) -> None:
     unknown_field = ask_by_post(client, "{ healt }")
-    failed_field = ask_by_post(client, '{ appMeta(key: "A") }')
+    failed_field = ask_by_post(client, '{ dish(id: "abc") { id } }')
 
     assert unknown_field["errors"] == [
         {
@@ -277,5 +277,5 @@ def test_an_error_holds_no_locations(client: TestClient) -> None:
         }
     ]
     assert failed_field["errors"] == [
-        {"message": "Invalid key", "path": ["appMeta"], "extensions": {"code": "BAD_REQUEST"}}
+        {"message": "Invalid id", "path": ["dish"], "extensions": {"code": "BAD_REQUEST"}}
     ]

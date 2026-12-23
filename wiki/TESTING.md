@@ -1,10 +1,10 @@
 # Testing
 
-Created: 2026-11-03 · Updated: 2026-11-11
+Created: 2026-11-03 · Updated: 2026-12-22
 
 ## What is tested, and at what level
 
-Backend tests are in `apps/backend/tests/` and run with Pytest. Frontend tests are in `apps/frontend/src/app/page.test.tsx` and run with Vitest and Testing Library.
+Backend tests are in `apps/backend/tests/` and run with Pytest. Frontend tests are in `*.test.ts` and `*.test.tsx` files next to the code, in `apps/frontend/src/app/` and `apps/frontend/src/lib/`, and run with Vitest and Testing Library.
 
 The commands are the `full suite:` line in `operations/commands.md`. Playwright is not set up, and recommendation logic has no suite yet. The table is the plan in Step 6 of `docs/engineering-playbook.md` for those layers.
 

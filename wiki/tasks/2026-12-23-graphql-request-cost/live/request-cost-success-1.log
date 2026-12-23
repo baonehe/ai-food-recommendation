@@ -1,0 +1,12 @@
+server on 127.0.0.1:57139, introspection off
+AppInfo -> 0.015 s, {"data":{"appInfo":{"dbSchemaVersion":"1"}}}
+  ok: AppInfo is not refused
+DatabaseStatus -> 0.010 s, {"data":{"databaseReachable":true}}
+  ok: DatabaseStatus is not refused
+Dish -> 0.007 s, {"data":{"dish":null},"errors":[{"message":"Dish not found","locations":[{"line":1,"column":24}],"path":["dish"],"extensions":{"code":"NOT_FOUND"}}]}
+  ok: Dish is not refused
+server on 127.0.0.1:34785, introspection on
+standard introspection: 1479 bytes -> 0.014 s, 22567 bytes
+  ok: the schema is returned
+  ok: the schema is returned within 1 s
+PASS: 5 of 5 expectations held

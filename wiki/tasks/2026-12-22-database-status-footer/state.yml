@@ -1,0 +1,34 @@
+task: 2026-12-22-database-status-footer
+kind: feature
+created: 2026-12-22
+requirement.status: agreed
+requirement.at: 2026-12-22
+requirement.by: user
+requirement.sum: 150551856
+plan.status: approved
+plan.at: 2026-12-22
+plan.by: user
+plan.sum: 3257677098
+implement.status: done
+implement.at: 2026-12-22
+implement.by: engine
+implement.sum: 1603663192
+test.status: passed
+test.at: 2026-12-22
+test.by: engine
+test.sum: 4025402825
+review.status: cleared
+review.sources: 2 code-review spec standards
+review.at: 2026-12-22
+review.by: engine
+review.rounds: 1
+review.sum: 3552761291
+ship.status: draft
+ship.at: 2026-12-22
+ship.by: engine
+ship.sum: 1224850632
+learn.status: done
+learn.at: 2026-12-22
+learn.by: engine
+learn.sum: 2075094215
+engine.last: handover 2686158198 none

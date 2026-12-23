@@ -12,6 +12,10 @@ export type AppInfoQueryVariables = Exact<{ [key: string]: never }>;
 
 export type AppInfoQuery = { appInfo: { dbSchemaVersion: string } };
 
+export type DatabaseStatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type DatabaseStatusQuery = { databaseReachable: boolean };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -40,3 +44,11 @@ export const AppInfoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<AppInfoQuery, AppInfoQueryVariables>;
+export const DatabaseStatusDocument = new TypedDocumentString(`
+    query DatabaseStatus {
+  databaseReachable
+}
+    `) as unknown as TypedDocumentString<
+  DatabaseStatusQuery,
+  DatabaseStatusQueryVariables
+>;

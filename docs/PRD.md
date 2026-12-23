@@ -58,7 +58,7 @@ A profile is required at first login. Budget and at least one default area are r
 | Avoided foods | Keywords matched against the dish name | Hard |
 | Vegetarian | Yes or no. Yes keeps only dishes marked `chay = co` | Hard |
 
-Allergy, spice level, and nutrition goal are not in the MVP, because the data says nothing about ingredients. Every result shows the fixed line "Không có thông tin thành phần, nếu dị ứng hãy hỏi quán". The UI writes this line, not the agent. Meal time and dining mode are not profile fields: the agent reads the time and the message, and asks about dining mode when it matters.
+Allergy and nutrition goal are not in the MVP, because the data says nothing about ingredients. The MVP stores and returns the spice level of a dish, but does not use it in the profile, the search, or the agent. Every result shows the fixed line "Không có thông tin thành phần, nếu dị ứng hãy hỏi quán". The UI writes this line, not the agent. Meal time and dining mode are not profile fields: the agent reads the time and the message, and asks about dining mode when it matters.
 
 A message overrides the profile for that turn only. It may raise or lower the budget and the radius. It may only tighten the vegetarian and avoided-food constraints. Turning those off requires editing the profile.
 
@@ -113,6 +113,7 @@ One row is one dish at one restaurant.
 | `kieu_quan` | Bình dân, Không gian đẹp, Nhậu |
 | `gia_min`, `gia_max` | Integer VND, may be empty |
 | `chay` | `co` or `khong` |
+| `do_cay` | Required whole number from 0 to 3, as the restaurant normally serves the dish: `0` not spicy, `1` mild, `2` medium, `3` very spicy |
 | `ghi_chu` | Free text, including closing days and per-weekday hours |
 
 In the MVP a dish exists only at a restaurant. A price is the range of one dish at one restaurant.
@@ -173,7 +174,8 @@ Both use about 40 invented restaurants with names that are plainly fake, such as
 
 ### Not in the MVP
 
-- Allergy, spice level, nutrition.
+- Allergy, nutrition.
+- Spice level in the profile, the search, or the agent. The MVP stores and returns the level but does not use it there.
 - Learning preferences and meal-time reminders.
 - Closing days by weekday or lunar calendar, and per-weekday hours.
 - Dining mode, delivery, booking.

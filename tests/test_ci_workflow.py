@@ -1,4 +1,5 @@
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -104,6 +105,23 @@ class DocsTest(unittest.TestCase):
         self.assertNotIn("nothing runs one", conventions)
         self.assertIn(".github/workflows/ci.yml", testing)
         self.assertIn("full suite:", testing)
+
+
+class GeneratedFilesTest(unittest.TestCase):
+    def test_git_ignores_next_env_and_tracks_no_copy(self) -> None:
+        tracked = subprocess.run(
+            ["git", "ls-files", "--", ":(glob)**/next-env.d.ts"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(tracked.stdout.splitlines(), [])
+        ignored = subprocess.run(
+            ["git", "check-ignore", "--quiet", "apps/frontend/next-env.d.ts"],
+            cwd=ROOT,
+        )
+        self.assertEqual(ignored.returncode, 0)
 
 
 if __name__ == "__main__":

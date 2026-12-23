@@ -31,7 +31,7 @@ Local development runs through Docker Compose. Production runs the frontend on V
 - The interface copy is Vietnamese. The page copy that exists today is English placeholder text and has not been translated.
 - A price is the range of one dish at one restaurant. A dish has no price on its own.
 - Terms with a fixed meaning are defined in `wiki/GLOSSARY.md`, including Profile, Hard constraint, Limited constraint, Preference, Candidate list, Price, Session, Choice, and Fallback.
-- The data has no ingredients, so the MVP has no allergy, spice, or nutrition settings.
+- The data has no ingredients, so the MVP has no allergy or nutrition settings. It has no spice setting either: the MVP stores and returns the spice level of a dish, but does not use it in the profile, the search, or the agent.
 - Each engineering phase adds at most one or two new technologies, because the purpose is learning.
 - Undecided: the design system (Step 2) and the OpenAI model (Step 3).
 

@@ -426,7 +426,7 @@ Source today: `CodedErrors` in `apps/backend/app/graphql/schema.py`.
 **Shape.**
 - `context.py` reads `Authorization: Bearer`, calls the `TokenVerifier` port, and sets `user_id` or `None`. A bad token gives `None`, not an exception, so public fields such as `health` still work.
 - `permissions.py` has `IsAuthenticated` with `error_extensions = {"code": "UNAUTHENTICATED"}`.
-- Every field except the public system fields declares `permission_classes=[IsAuthenticated]`. A test lists the schema's fields and fails when a new one lacks it.
+- Every field except the public system fields declares `permission_classes=[IsAuthenticated]`. A test lists the schema's fields and fails when a new one lacks it. `dish` is public until M3.
 
 `SupabaseTokenVerifier` wraps one shared `PyJWKClient`, which caches the signing keys, so most requests do not call Supabase.
 
@@ -434,7 +434,7 @@ Source today: `CodedErrors` in `apps/backend/app/graphql/schema.py`.
 
 **Problem.** Strawberry's FastAPI router runs the schema with `await schema.execute` and calls a plain `def` resolver directly on the event loop. A resolver that waits 20 seconds for OpenAI would stop every other request for those 20 seconds. Checked in strawberry-graphql 0.339.1.
 
-**Shape.** Use cases, repositories, and adapters stay synchronous, which keeps SQLAlchemy and the tests simple. A resolver that reaches the database or OpenAI is `async def` and runs the use case in a worker thread.
+**Shape.** Use cases, repositories, and adapters stay synchronous, which keeps SQLAlchemy and the tests simple. A resolver that reaches the database or OpenAI is `async def` and runs the use case in a worker thread. `dish` does this today, with its repository read.
 
 ```python
 @strawberry.mutation(permission_classes=[IsAuthenticated])
@@ -600,6 +600,8 @@ One pull request, R1 in `docs/roadmap.md`, before M2, with no change in behaviou
 | `app/geocoding.py` | `Geocoder` to `app/application/ports.py`, `NominatimGeocoder` to `app/adapters/nominatim.py` |
 | `app/repositories/catalog.py` | Tables to `app/adapters/postgres/tables.py`, queries to `app/adapters/postgres/catalog.py` |
 | `app/repositories/app_meta.py` | `app/adapters/postgres/app_meta.py`, a class on the unit of work's connection instead of opening its own session |
+| `app/repositories/database.py` | `app/adapters/postgres/database.py` |
+| `app/services/database_status.py` | `app/application/database_status.py`, with the check behind a port |
 | `app/db.py` | `app/adapters/postgres/engine.py` |
 | `app/graphql/schema.py` | `app/entrypoints/graphql/schema.py`, `errors.py`, `context.py`, `resolvers/system.py`. `appMeta` calls a use case instead of the repository |
 | `app/main.py`, `app/importer.py`, `app/version.py` | Stay, and build their dependencies through `bootstrap.py` |

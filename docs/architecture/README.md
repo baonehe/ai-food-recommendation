@@ -287,11 +287,11 @@ Source: `docs/deploy.md`, `render.yaml`, `docker-compose.yml`.
 
 ### 8.1 Domain language
 
-The words in `wiki/GLOSSARY.md` (profile, hard constraint, limited constraint, preference, candidate list, price, session, choice, fallback, ward, old district, area) are the names used in code, in the GraphQL schema, and in the UI copy. A new concept gets a glossary entry before it gets a class.
+The words in `wiki/GLOSSARY.md` (profile, hard constraint, limited constraint, preference, candidate list, price, session, choice, fallback, ward, old district, area, spice level) are the names used in code, in the GraphQL schema, and in the UI copy. A new concept gets a glossary entry before it gets a class.
 
 ### 8.2 Authentication and ownership
 
-Supabase Auth owns passwords. The web app sends the access token as `Authorization: Bearer`. The API verifies it against Supabase's signing keys and takes the user ID from it. Every field except the public system fields requires a token. Every read or write of an account's rows filters by that user ID, so another account's row is indistinguishable from a missing one: both are `NOT_FOUND`. Route guards in the web app exist for convenience only.
+Supabase Auth owns passwords. The web app sends the access token as `Authorization: Bearer`. The API verifies it against Supabase's signing keys and takes the user ID from it. Every field except the public system fields requires a token. `dish` is also public until M3. Every read or write of an account's rows filters by that user ID, so another account's row is indistinguishable from a missing one: both are `NOT_FOUND`. Route guards in the web app exist for convenience only.
 
 ### 8.3 Errors
 

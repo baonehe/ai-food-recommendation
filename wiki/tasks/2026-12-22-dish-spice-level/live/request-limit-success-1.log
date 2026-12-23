@@ -1,0 +1,15 @@
+scratch database test_8a8bfdf64f974c59b91cbb2cf49ccf62 created
+server on 127.0.0.1:56607, GRAPHQL_INTROSPECTION unset
+import catalog-87ef7ec441f94626b709775994a3566f.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món cay vừa', 'do_cay': 2}
+  exit 0
+  | restaurants: 1 added, 0 updated, 0 hidden
+  | dishes: 1 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: the import exits 0
+100 health fields -> 0.019 s, {"data":{"health":"ok"}}
+  ok: 100 fields are answered
+50 aliased dish -> 0.065 s, 50 answers, codes []
+  ok: 50 aliased dish are answered
+  ok: scratch database test_8a8bfdf64f974c59b91cbb2cf49ccf62 dropped
+PASS: 4 of 4 expectations held
