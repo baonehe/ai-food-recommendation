@@ -1,0 +1,58 @@
+pid 3640 launched 2026-12-23T06:50:14.286488+00:00
+first accepted request sent 2026-12-23T06:50:15.013669+00:00 -> {"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:50:14.936739+00:00"}}}
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":2,"since":"2026-12-23T06:50:14.936739+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: count is 2 before the restart
+pid 3640 stopped, port 8099 open: False
+  ok: the first process is gone
+--- stderr of the temporary backend
+INFO:     Started server process [3640]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8099 (Press CTRL+C to quit)
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3640]
+--- end of stderr
+  ok: 2 database.unreachable lines equal the count 2
+  ok: each line holds only the error class
+  ok: stderr holds no hunter2
+  ok: no reply holds hunter2
+  ok: stderr holds no nobody
+  ok: no reply holds nobody
+  ok: stderr holds no postgresql
+  ok: no reply holds postgresql
+  ok: stderr holds no traceback
+== restart
+pid 3646 launched 2026-12-23T06:50:15.180222+00:00
+first accepted request sent 2026-12-23T06:50:15.882869+00:00 -> {"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:50:15.826735+00:00"}}}
+  ok: count is 0 after the restart
+  ok: since is later than before
+  ok: since is between launch and first request
+pid 3646 stopped, port 8099 open: False
+--- stderr of the temporary backend
+INFO:     Started server process [3646]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8099 (Press CTRL+C to quit)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3646]
+--- end of stderr
+  ok: 0 database.unreachable lines equal the count 0
+  ok: each line holds only the error class
+  ok: stderr holds no hunter2
+  ok: no reply holds hunter2
+  ok: stderr holds no nobody
+  ok: no reply holds nobody
+  ok: stderr holds no postgresql
+  ok: no reply holds postgresql
+  ok: stderr holds no traceback
+  ok: the temporary backend is gone
+PASS: 25 of 25 expectations held

@@ -1,0 +1,33 @@
+task: 2026-12-23-database-check-metric
+kind: observability
+created: 2026-12-23
+requirement.status: agreed
+requirement.at: 2026-12-23
+requirement.by: user
+requirement.sum: 1240477528
+plan.status: approved
+plan.at: 2026-12-23
+plan.by: user
+plan.sum: 118173288
+implement.status: done
+implement.at: 2026-12-23
+implement.by: engine
+implement.sum: 2861724614
+test.status: passed
+test.at: 2026-12-23
+test.by: engine
+test.sum: 2442349945
+review.status: cleared
+review.sources: 1 code-review security-review spec standards
+review.at: 2026-12-23
+review.by: engine
+review.sum: 1579499866
+ship.status: draft
+ship.at: 2026-12-23
+ship.by: engine
+ship.sum: 384852656
+learn.status: pending
+engine.last: handover 356791574 none
+links.pr: 36
+links.branch: feat/database-check-metric
+ci.result: skipped

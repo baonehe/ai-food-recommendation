@@ -205,6 +205,12 @@ class AppInfo:
 
 
 @strawberry.type
+class DatabaseCheckFailures:
+    count: int
+    since: str
+
+
+@strawberry.type
 class Dish:
     id: strawberry.ID
     name: str
@@ -224,6 +230,11 @@ class Query:
     @strawberry.field
     async def database_reachable(self) -> bool:
         return await database_status.is_reachable()
+
+    @strawberry.field
+    def database_check_failures(self) -> DatabaseCheckFailures:
+        failures = database_status.failures
+        return DatabaseCheckFailures(count=failures.count, since=failures.since.isoformat())
 
     @strawberry.field
     def server_time(self) -> str:

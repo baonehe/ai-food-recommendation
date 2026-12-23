@@ -1,0 +1,82 @@
+== running backend, database up
+8000 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:33:17.914896+00:00"}}}
+  ok: databaseCheckFailures has no errors
+8000 { databaseReachable } -> {"data":{"databaseReachable":true}}
+  ok: databaseReachable is true
+8000 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:33:17.914896+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: a true check changes nothing
+== temporary backend, database stopped
+pid 3619 launched 2026-12-23T06:50:12.076385+00:00
+first accepted request sent 2026-12-23T06:50:12.779785+00:00 -> {"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: the first reply has no errors
+  ok: a new process has count 0
+  ok: since has the UTC offset
+  ok: since is between launch and first request
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+  ok: databaseReachable is false
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+  ok: databaseReachable is false
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+  ok: databaseReachable is false
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":3,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: count is 3, since is the same
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":3,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: reading leaves both unchanged
+8099 { databaseReachable databaseCheckFailures { count since } } -> {"data":{"databaseReachable":false,"databaseCheckFailures":{"count":3,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: both fields return with no errors
+  ok: databaseReachable is false
+  ok: the count is 3 or 4
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":4,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: the next count is 4
+8099 { a: databaseReachable b: databaseReachable c: databaseReachable } -> {"data":{"a":false,"b":false,"c":false}}
+  ok: three aliases are false
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":7,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: three aliases add 3
+== a listener stands in for the database, to see connections
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":7,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":7,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":7,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: databaseCheckFailures opened 0 connections
+8099 { databaseReachable } -> {"data":{"databaseReachable":false}}
+  ok: control: databaseReachable opened 1 connections
+8099 { databaseCheckFailures { count since } } -> {"data":{"databaseCheckFailures":{"count":8,"since":"2026-12-23T06:50:12.735353+00:00"}}}
+  ok: databaseCheckFailures has no errors
+  ok: the last count is 8, since is the same
+pid 3619 stopped, port 8099 open: False
+--- stderr of the temporary backend
+INFO:     Started server process [3619]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8099 (Press CTRL+C to quit)
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+database.unreachable error_class=OperationalError
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3619]
+--- end of stderr
+  ok: 8 database.unreachable lines equal the count 8
+  ok: each line holds only the error class
+  ok: stderr holds no hunter2
+  ok: no reply holds hunter2
+  ok: stderr holds no nobody
+  ok: no reply holds nobody
+  ok: stderr holds no postgresql
+  ok: no reply holds postgresql
+  ok: stderr holds no traceback
+  ok: the temporary backend is gone
+PASS: 40 of 40 expectations held

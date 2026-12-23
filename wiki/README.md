@@ -1,6 +1,6 @@
 # Wiki
 
-Built with Baozi 11.32.0.
+Built with Baozi 11.32.1.
 
 Fill top to bottom. `/baozi-task`, `/baozi-plan` and `/baozi-build` stay blocked
 until every item under **Required** is ticked.
