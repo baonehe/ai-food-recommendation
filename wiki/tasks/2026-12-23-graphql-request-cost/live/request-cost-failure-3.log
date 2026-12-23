@@ -1,0 +1,36 @@
+server on 127.0.0.1:50725, introspection off
+server on 127.0.0.1:60529, introspection off
+server on 127.0.0.1:49911, introspection off
+server on 127.0.0.1:56943, introspection off
+server on 127.0.0.1:33255, introspection off
+98 conflicting fields in 99 inline fragments: 2442 bytes -> 0.007 s, reply 104 bytes
+  first error: 199 parts found. Allowed: 100
+  health sent 0.2 s later -> 0.005 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  ok: refused within 1 s
+  ok: health is ok within 1 s
+334 unknown spreads in 99 inline fragments: 3357 bytes -> 0.010 s, reply 104 bytes
+  first error: 433 parts found. Allowed: 100
+  health sent 0.2 s later -> 0.008 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  ok: refused within 1 s
+  ok: health is ok within 1 s
+100 fields of 100 arguments: 59803 bytes -> 0.005 s, reply 185 bytes
+  first error: Syntax Error: Document contains more than 1000 tokens. Parsing aborted.
+  health sent 0.2 s later -> 0.005 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  ok: refused within 1 s
+  ok: health is ok within 1 s
+50 fields of 100 list items in 40 inline fragments: 11024 bytes -> 0.008 s, reply 185 bytes
+  first error: Syntax Error: Document contains more than 1000 tokens. Parsing aborted.
+  health sent 0.2 s later -> 0.006 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  ok: refused within 1 s
+  ok: health is ok within 1 s
+98 conflicting fields after 62,400 line breaks: 64050 bytes -> 0.002 s, reply 65 bytes
+  first error: 
+  health sent 0.2 s later -> 0.005 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  ok: refused within 1 s
+  ok: health is ok within 1 s
+PASS: 15 of 15 expectations held

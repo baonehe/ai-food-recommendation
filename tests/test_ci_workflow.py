@@ -68,6 +68,14 @@ class ComposeHealthTest(unittest.TestCase):
             self.assertIn("healthcheck:", service_block(text, name))
 
 
+class WebSocketLimitTest(unittest.TestCase):
+    def test_both_start_commands_limit_a_message_to_64_kb(self) -> None:
+        for path in ("docker-compose.yml", "apps/backend/Dockerfile"):
+            with self.subTest(path=path):
+                words = (ROOT / path).read_text().split("uvicorn app.main:app", 1)[1].split()
+                self.assertEqual(words[words.index("--ws-max-size") + 1], "65536")
+
+
 class WorkflowTest(unittest.TestCase):
     def test_workflow_runs_the_recorded_commands(self) -> None:
         commands = (ROOT / "wiki/operations/commands.md").read_text()

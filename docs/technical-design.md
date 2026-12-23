@@ -45,7 +45,16 @@ Days and months for limits and history use Vietnam time, UTC+7 with no daylight 
 
 ## GraphQL contract
 
-The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id. A request with more than 100 aliases or 100 fields is refused with `BAD_REQUEST`.
+The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id.
+
+Every request has limits, because one costly request would block all the others:
+
+- A query over 1,000 tokens, or over 100 parts together, is refused with `BAD_REQUEST`. A part is a field, a fragment spread, an inline fragment, an argument, a list or object literal, or an item in one.
+- A query whose repeated fields need more than 5,000 comparisons is refused with `BAD_REQUEST`.
+- A POST body over 65,536 bytes gets HTTP status 413, and a WebSocket message over that size closes the connection.
+- An entry in `errors` has no `locations`, except for a syntax error. A message with the code `BAD_REQUEST` that names a problem in the query is cut at 1,000 characters.
+
+Pattern 11 of `docs/architecture/backend.md` gives the reason for each limit. A new kind of cost needs a new measurement.
 
 ```graphql
 type Query {

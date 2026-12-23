@@ -1,0 +1,451 @@
+== inline
+inline / app: 126 shapes, slowest:
+  0.038 s  conflict L=30 r=30  [Fields 'a' conflict because subfields 'x' conflict because ']
+  0.028 s  conflict L=13 r=2  [Fields 'a' conflict because subfields 'x' conflict because ']
+  0.026 s  conflict L=70 r=10  [Fields 'a' conflict because subfields 'x' conflict because ']
+  0.024 s  conflict L=13 r=40  [Fields 'a' conflict because subfields 'x' conflict because ']
+  0.024 s  same field L=5 r=80  [Query is too complex to validate for overlapping fields: exc]
+== spreads
+spreads / app: 89 shapes, slowest:
+  0.047 s  unknown spreads L=30 n=70  [Unknown fragment 'f0'.]
+  0.042 s  crossed chain k=33  [136 parts found. Allowed: 100]
+  0.034 s  unknown spreads L=14 n=86  [Unknown fragment 'f0'.]
+  0.033 s  crossed chain k=24  [answered]
+  0.033 s  unknown spreads L=13 n=86  [Unknown fragment 'f0'.]
+== arguments
+arguments / app: 48 shapes, slowest:
+  0.047 s  directives L=14 f=20  [Unknown directive '@a'.]
+  0.030 s  directives L=0 f=100  [Unknown directive '@a'.]
+  0.025 s  directives L=14 f=86  [Query is too complex to validate for overlapping fields: exc]
+  0.024 s  directives L=14 f=50  [Query is too complex to validate for overlapping fields: exc]
+  0.023 s  directives L=0 f=86  [Unknown directive '@a'.]
+== pairs
+pairs / app: 224 shapes, slowest:
+  0.066 s  L=26 f=20 r=2 $v   [Query is too complex to validate for overlapping fields: exc]
+  0.056 s  L=70 f=10 r=2 $v   [Cannot query field 'zz' on type 'Query'.]
+  0.054 s  L=18 f=24 r=1 $v ...f ...g   [Query is too complex to validate for overlapping fields: exc]
+  0.053 s  L=54 f=14 r=2 $v   [Query is too complex to validate for overlapping fields: exc]
+  0.050 s  L=49 f=14 r=2 $v ...f ...g   [Query is too complex to validate for overlapping fields: exc]
+== texts
+texts / app: 35 shapes, slowest:
+  0.049 s  plain L=10 f=32  [Query is too complex to validate for overlapping fields: exc]
+  0.046 s  escaped L=41 f=16  [Query is too complex to validate for overlapping fields: exc]
+  0.045 s  escaped L=84 f=8  [Cannot query field 'zz' on type 'Query'.]
+  0.043 s  block lines L=75 f=12  [Query is too complex to validate for overlapping fields: exc]
+  0.042 s  block quotes L=75 f=12  [Query is too complex to validate for overlapping fields: exc]
+== subselections
+subselections / app: 54 shapes, slowest:
+  0.056 s  long names L=52 f=6 d=8  [Query is too complex to validate for overlapping fields: exc]
+  0.041 s  long names L=82 f=9 d=2  [Query is too complex to validate for overlapping fields: exc]
+  0.040 s  directives L=76 f=6 d=4  [Cannot query field 'a' on type 'Query'.]
+  0.039 s  directives L=91 f=9 d=1  [Cannot query field 'a' on type 'Query'.]
+  0.038 s  directives L=52 f=6 d=8  [Query is too complex to validate for overlapping fields: exc]
+== documents
+documents / app: 18 shapes, slowest:
+  0.058 s  comments  [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.046 s  operations on a chain  [answered]
+  0.029 s  variables  [Variable '$a0' is never used.]
+  0.024 s  escapes  [Invalid key]
+  0.021 s  line breaks  [Fields 'a' conflict because subfields 'x' conflict because ']
+== guess 1
+SKIPPED levels=80 fields=98 repeats=12 {b:1 b:1  size=23 dish{...f} : 118150 characters
+SKIPPED levels=80 fields=62 repeats=11 {b:1 b:1  size=33 appInfo{id} ...f ...g : 97804 characters
+SKIPPED levels=50 fields=97 repeats=12 [[[[[[[[[ size=27 health{x:id x:name} ...f ...g : 70204 characters
+SKIPPED levels=0 fields=77 repeats=11 {b:1 b:1  size=39 dish{id} ...f : 140833 characters
+SKIPPED levels=20 fields=86 repeats=10 [[[[[[[[[ size=40 zz{...f} ...f ...g : 74168 characters
+SKIPPED levels=5 fields=78 repeats=12 {b:1 b:1  size=30 appInfo ...f ...g : 120885 characters
+SKIPPED levels=10 fields=99 repeats=12 "éééééééé size=4 appInfo{...f} ...f : 65957 characters
+SKIPPED levels=50 fields=89 repeats=10 {b:1 b:1  size=28 dish{...f} ...f : 107958 characters
+SKIPPED levels=14 fields=59 repeats=10 {b:1 b:1  size=35 health{id} : 86391 characters
+SKIPPED levels=80 fields=81 repeats=9 "éééééééé size=16 dish{...f} : 66518 characters
+SKIPPED levels=60 fields=61 repeats=10 {b:1 b:1  size=35 zz{id} ...f ...g : 92277 characters
+SKIPPED levels=14 fields=76 repeats=10 {b:1 b:1  size=23 appInfo{...f} : 77028 characters
+SKIPPED levels=10 fields=98 repeats=10 [[[[[[[[[ size=36 appInfo{id} : 74926 characters
+SKIPPED levels=80 fields=7 repeats=1 "éééééééé size=35 appInfo{id} ...f : 71456 characters
+SKIPPED levels=60 fields=79 repeats=8 {b:1 b:1  size=26 health{x:id x:name} ...f : 72769 characters
+SKIPPED levels=10 fields=54 repeats=12 {b:1 b:1  size=33 zz{...f} ...f ...g : 92790 characters
+SKIPPED levels=10 fields=2 repeats=12 "éééééééé size=10 zz ...f ...g : 102562 characters
+SKIPPED levels=20 fields=58 repeats=8 {b:1 b:1  size=36 zz ...f ...g : 71980 characters
+SKIPPED levels=10 fields=93 repeats=12 {b:1 b:1  size=23 dish{id} ...f : 111730 characters
+SKIPPED levels=50 fields=81 repeats=8 {b:1 b:1  size=23 health{...f} ...f : 65958 characters
+SKIPPED levels=0 fields=79 repeats=5 {b:1 b:1  size=40 dish : 65732 characters
+SKIPPED levels=20 fields=56 repeats=12 {b:1 b:1  size=36 health ...f ...g : 104386 characters
+SKIPPED levels=14 fields=81 repeats=12 [1 1 1 1  size=32 zz{...f} : 69757 characters
+SKIPPED levels=14 fields=93 repeats=12 [1 1 1 1  size=33 appInfo{x:id x:name} ...f : 83250 characters
+SKIPPED levels=60 fields=94 repeats=9 {b:1 b:1  size=20 health{id} : 73436 characters
+SKIPPED levels=5 fields=83 repeats=11 [1 1 1 1  size=32 health{x:id x:name} ...f ...g : 66470 characters
+SKIPPED levels=33 fields=89 repeats=9 [[[[[[[[[ size=39 appInfo ...f : 67469 characters
+SKIPPED levels=14 fields=77 repeats=12 [[[[[[[[[ size=34 dish : 66217 characters
+SKIPPED levels=5 fields=3 repeats=3 "ssssssss size=12 appInfo{...f} ...f ...g : 90870 characters
+SKIPPED levels=0 fields=64 repeats=11 {b:1 b:1  size=37 appInfo{id} ...f : 112057 characters
+SKIPPED levels=0 fields=83 repeats=11 {b:1 b:1  size=29 dish ...f : 113785 characters
+SKIPPED levels=5 fields=100 repeats=9 [[[[[[[[[ size=38 health{...f} : 74127 characters
+SKIPPED levels=20 fields=84 repeats=11 {b:1 b:1  size=22 health ...f ...g : 88912 characters
+SKIPPED levels=33 fields=54 repeats=10 {b:1 b:1  size=31 dish{...f} : 73183 characters
+SKIPPED levels=0 fields=98 repeats=8 [1 1 1 1  size=39 dish : 65762 characters
+SKIPPED levels=10 fields=99 repeats=9 {b:1 b:1  size=38 zz{...f} ...f ...g : 143934 characters
+SKIPPED levels=5 fields=94 repeats=12 [[[[[[[[[ size=28 health{x:id x:name} : 68649 characters
+SKIPPED levels=50 fields=56 repeats=10 {b:1 b:1  size=33 health : 77478 characters
+SKIPPED levels=0 fields=75 repeats=12 {b:1 b:1  size=28 dish : 105829 characters
+SKIPPED levels=10 fields=51 repeats=11 {b:1 b:1  size=40 dish : 92976 characters
+SKIPPED levels=80 fields=85 repeats=8 "éééééééé size=11 dish{...f} : 66309 characters
+SKIPPED levels=0 fields=74 repeats=9 {b:1 b:1  size=27 health{x:id x:name} ...f : 79019 characters
+SKIPPED levels=20 fields=80 repeats=9 {b:1 b:1  size=26 appInfo{id} : 79704 characters
+SKIPPED levels=50 fields=85 repeats=10 {b:1 b:1  size=19 health{x:id x:name} ...f : 72689 characters
+SKIPPED levels=0 fields=42 repeats=11 {b:1 b:1  size=38 health{...f} ...f ...g : 76708 characters
+SKIPPED levels=0 fields=97 repeats=11 [1 1 1 1  size=40 health{id} ...f ...g : 93912 characters
+SKIPPED levels=0 fields=90 repeats=12 [1 1 1 1  size=40 appInfo{...f} ...f ...g : 95372 characters
+SKIPPED levels=14 fields=93 repeats=6 {b:1 b:1  size=30 appInfo ...f : 72325 characters
+SKIPPED levels=80 fields=93 repeats=6 {b:1 b:1  size=35 health{id} : 82523 characters
+SKIPPED levels=5 fields=15 repeats=7 "ssssssss size=32 appInfo{x:id x:name} ...f : 67587 characters
+SKIPPED levels=0 fields=84 repeats=12 {b:1 b:1  size=20 zz{x:id x:name} ...f : 89323 characters
+SKIPPED levels=5 fields=95 repeats=6 {b:1 b:1  size=38 health{id} : 90754 characters
+SKIPPED levels=60 fields=96 repeats=9 {b:1 b:1  size=26 appInfo ...f : 97473 characters
+SKIPPED levels=10 fields=66 repeats=9 {b:1 b:1  size=37 appInfo : 91596 characters
+SKIPPED levels=5 fields=86 repeats=8 {b:1 b:1  size=27 health{id} ...f ...g : 80781 characters
+SKIPPED levels=10 fields=8 repeats=7 "ssssssss size=23 dish{id} ...f : 68045 characters
+SKIPPED levels=50 fields=84 repeats=10 {b:1 b:1  size=21 zz{id} : 75770 characters
+SKIPPED levels=10 fields=51 repeats=12 {b:1 b:1  size=26 health{x:id x:name} ...f ...g : 70600 characters
+SKIPPED levels=14 fields=53 repeats=9 {b:1 b:1  size=39 zz{id} ...f ...g : 80320 characters
+SKIPPED levels=60 fields=75 repeats=7 {b:1 b:1  size=36 appInfo{x:id x:name} ...f ...g : 82442 characters
+SKIPPED levels=0 fields=70 repeats=8 {b:1 b:1  size=28 health{id} : 66434 characters
+SKIPPED levels=5 fields=69 repeats=12 [1 1 1 1  size=40 health{x:id x:name} ...f : 74062 characters
+SKIPPED levels=50 fields=5 repeats=12 "éééééééé size=1 appInfo{id} ...f ...g : 67104 characters
+SKIPPED levels=20 fields=93 repeats=12 [1 1 1 1  size=27 health : 66785 characters
+SKIPPED levels=20 fields=98 repeats=11 [[[[[[[[[ size=28 appInfo{...f} ...f ...g : 66660 characters
+SKIPPED levels=20 fields=83 repeats=11 {b:1 b:1  size=23 dish{...f} ...f : 91955 characters
+SKIPPED levels=14 fields=63 repeats=11 {b:1 b:1  size=22 zz ...f : 66945 characters
+SKIPPED levels=5 fields=90 repeats=12 {b:1 b:1  size=33 health{id} ...f ...g : 152529 characters
+SKIPPED levels=14 fields=93 repeats=12 [1 1 1 1  size=26 appInfo{x:id x:name} ...f : 67290 characters
+SKIPPED levels=50 fields=97 repeats=11 {b:1 b:1  size=28 dish{id} : 126160 characters
+SKIPPED levels=0 fields=83 repeats=8 {b:1 b:1  size=33 zz{x:id x:name} ...f ...g : 94750 characters
+SKIPPED levels=5 fields=71 repeats=10 {b:1 b:1  size=25 health{id} ...f : 77679 characters
+SKIPPED levels=60 fields=82 repeats=12 [1 1 1 1  size=33 appInfo{...f} ...f : 73267 characters
+SKIPPED levels=50 fields=99 repeats=9 {b:1 b:1  size=32 appInfo{x:id x:name} ...f ...g : 123530 characters
+SKIPPED levels=14 fields=100 repeats=9 {b:1 b:1  size=21 health{id} ...f ...g : 83158 characters
+SKIPPED levels=20 fields=72 repeats=10 {b:1 b:1  size=26 dish{id} ...f ...g : 81634 characters
+SKIPPED levels=80 fields=79 repeats=12 [[[[[[[[[ size=35 appInfo{id} ...f ...g : 72550 characters
+SKIPPED levels=60 fields=96 repeats=12 [[[[[[[[[ size=28 dish{id} ...f ...g : 70822 characters
+SKIPPED levels=20 fields=96 repeats=8 {b:1 b:1  size=29 appInfo{id} : 94376 characters
+SKIPPED levels=50 fields=80 repeats=9 {b:1 b:1  size=38 appInfo{...f} : 117478 characters
+SKIPPED levels=20 fields=83 repeats=11 [1 1 1 1  size=37 health{x:id x:name} ...f ...g : 75895 characters
+SKIPPED levels=14 fields=81 repeats=11 [[[[[[[[[ size=34 zz{...f} ...f ...g : 65866 characters
+STOPPED at the time budget, shapes left unmeasured
+guess / app: 2809 shapes, slowest:
+  0.064 s  levels=50 fields=32 repeats=7 [1 1 1 1  size=23 health{...f} ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.064 s  levels=20 fields=19 repeats=1 $v size=29 dish{...f}   [Unknown argument 'a' on field 'Query.dish'.]
+  0.054 s  levels=14 fields=18 repeats=8 $v size=36 zz{...f} ...f ...g   [217 parts found. Allowed: 100]
+  0.053 s  levels=14 fields=46 repeats=5 [[[[[[[[[ size=10 appInfo{...f} ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.052 s  levels=20 fields=55 repeats=1 $v size=11 dish{x:id x:name}   [165 fields found. Allowed: 100]
+== guess 2
+SKIPPED levels=10 fields=94 repeats=11 [[[[[[[[[ size=33 health{x:id x:name} ...f ...g : 75086 characters
+SKIPPED levels=14 fields=86 repeats=8 {b:1 b:1  size=37 appInfo ...f : 108717 characters
+SKIPPED levels=80 fields=65 repeats=12 {b:1 b:1  size=24 health{id} ...f ...g : 82535 characters
+SKIPPED levels=50 fields=67 repeats=9 {b:1 b:1  size=33 health{...f} ...f ...g : 86422 characters
+SKIPPED levels=20 fields=93 repeats=12 {b:1 b:1  size=35 dish{x:id x:name} ...f ...g : 167360 characters
+SKIPPED levels=10 fields=83 repeats=7 {b:1 b:1  size=39 zz : 94010 characters
+SKIPPED levels=20 fields=4 repeats=6 "éééééééé size=16 appInfo{...f} ...f ...g : 90220 characters
+SKIPPED levels=60 fields=56 repeats=11 {b:1 b:1  size=37 dish ...f : 98375 characters
+SKIPPED levels=10 fields=90 repeats=10 {b:1 b:1  size=34 health{...f} ...f ...g : 131210 characters
+SKIPPED levels=5 fields=75 repeats=10 {b:1 b:1  size=32 health{x:id x:name} : 101429 characters
+SKIPPED levels=10 fields=71 repeats=11 {b:1 b:1  size=35 appInfo{...f} ...f : 117708 characters
+SKIPPED levels=60 fields=86 repeats=9 {b:1 b:1  size=27 zz ...f : 90291 characters
+SKIPPED levels=50 fields=88 repeats=8 {b:1 b:1  size=38 health : 111574 characters
+SKIPPED levels=60 fields=74 repeats=12 {b:1 b:1  size=24 zz{id} ...f ...g : 93156 characters
+SKIPPED levels=20 fields=77 repeats=12 {b:1 b:1  size=31 zz{id} : 119993 characters
+SKIPPED levels=5 fields=93 repeats=11 [1 1 1 1  size=37 appInfo ...f : 83585 characters
+SKIPPED levels=80 fields=40 repeats=12 {b:1 b:1  size=40 dish{...f} ...f : 84161 characters
+SKIPPED levels=80 fields=51 repeats=9 {b:1 b:1  size=37 dish{...f} ...f : 74125 characters
+SKIPPED levels=14 fields=53 repeats=10 {b:1 b:1  size=37 health{...f} : 85095 characters
+SKIPPED levels=0 fields=96 repeats=8 {b:1 b:1  size=39 dish{id} ...f ...g : 127362 characters
+SKIPPED levels=50 fields=96 repeats=8 {b:1 b:1  size=21 dish{x:id x:name} ...f : 72041 characters
+SKIPPED levels=33 fields=74 repeats=12 "ssssssss size=32 health{id} ...f ...g : 65965 characters
+SKIPPED levels=5 fields=72 repeats=12 {b:1 b:1  size=38 dish{x:id x:name} ...f ...g : 140981 characters
+SKIPPED levels=0 fields=68 repeats=10 {b:1 b:1  size=38 zz{id} : 107376 characters
+SKIPPED levels=0 fields=74 repeats=11 [1 1 1 1  size=37 dish{...f} : 67082 characters
+SKIPPED levels=0 fields=4 repeats=7 "éééééééé size=22 health{id} ...f ...g : 75990 characters
+SKIPPED levels=10 fields=78 repeats=11 {b:1 b:1  size=34 health : 121734 characters
+SKIPPED levels=14 fields=75 repeats=8 {b:1 b:1  size=28 appInfo{...f} : 73424 characters
+SKIPPED levels=50 fields=61 repeats=11 {b:1 b:1  size=39 zz ...f : 112193 characters
+SKIPPED levels=50 fields=99 repeats=8 [[[[[[[[[ size=39 health ...f : 66662 characters
+SKIPPED levels=80 fields=73 repeats=7 {b:1 b:1  size=32 appInfo{x:id x:name} ...f ...g : 72010 characters
+SKIPPED levels=10 fields=84 repeats=6 {b:1 b:1  size=40 health{...f} ...f : 86535 characters
+SKIPPED levels=5 fields=100 repeats=12 {b:1 b:1  size=18 zz{...f} ...f : 95450 characters
+SKIPPED levels=5 fields=96 repeats=8 {b:1 b:1  size=31 appInfo ...f ...g : 102201 characters
+SKIPPED levels=5 fields=97 repeats=12 {b:1 b:1  size=25 health{x:id x:name} ...f ...g : 127003 characters
+SKIPPED levels=10 fields=67 repeats=10 {b:1 b:1  size=39 appInfo{...f} ...f : 112299 characters
+SKIPPED levels=0 fields=90 repeats=12 [[[[[[[[[ size=36 health{id} : 82174 characters
+SKIPPED levels=80 fields=89 repeats=12 [1 1 1 1  size=40 zz : 91629 characters
+SKIPPED levels=50 fields=76 repeats=10 {b:1 b:1  size=28 appInfo{id} ...f : 92657 characters
+SKIPPED levels=14 fields=96 repeats=9 [1 1 1 1  size=36 zz{x:id x:name} ...f ...g : 69808 characters
+SKIPPED levels=20 fields=75 repeats=12 {b:1 b:1  size=35 appInfo{...f} ...f ...g : 135372 characters
+SKIPPED levels=0 fields=92 repeats=10 {b:1 b:1  size=22 zz{...f} ...f : 88509 characters
+SKIPPED levels=14 fields=3 repeats=10 "ssssssss size=11 zz ...f ...g : 80955 characters
+SKIPPED levels=0 fields=75 repeats=12 {b:1 b:1  size=18 dish{...f} ...f ...g : 72209 characters
+SKIPPED levels=50 fields=76 repeats=5 {b:1 b:1  size=40 dish{...f} ...f ...g : 65674 characters
+SKIPPED levels=14 fields=32 repeats=12 {b:1 b:1  size=40 dish{...f} ...f : 67887 characters
+SKIPPED levels=10 fields=96 repeats=11 {b:1 b:1  size=18 appInfo{x:id x:name} ...f : 85365 characters
+SKIPPED levels=10 fields=65 repeats=12 {b:1 b:1  size=34 appInfo{x:id x:name} ...f : 115010 characters
+SKIPPED levels=33 fields=87 repeats=10 {b:1 b:1  size=28 zz{x:id x:name} ...f : 105952 characters
+SKIPPED levels=0 fields=83 repeats=11 {b:1 b:1  size=23 health{...f} ...f ...g : 92030 characters
+SKIPPED levels=80 fields=91 repeats=12 {b:1 b:1  size=28 appInfo{x:id x:name} ...f : 133166 characters
+SKIPPED levels=5 fields=81 repeats=9 {b:1 b:1  size=37 appInfo{x:id x:name} ...f : 116280 characters
+SKIPPED levels=20 fields=75 repeats=10 {b:1 b:1  size=38 health{...f} ...f : 122200 characters
+SKIPPED levels=20 fields=66 repeats=11 {b:1 b:1  size=29 zz{x:id x:name} ...f ...g : 91892 characters
+SKIPPED levels=60 fields=96 repeats=12 [[[[[[[[[ size=39 dish{x:id x:name} ...f : 97571 characters
+SKIPPED levels=80 fields=7 repeats=11 "éééééééé size=18 zz{x:id x:name} ...f : 70610 characters
+SKIPPED levels=80 fields=88 repeats=5 {b:1 b:1  size=39 zz{...f} ...f ...g : 73900 characters
+SKIPPED levels=14 fields=96 repeats=11 [1 1 1 1  size=36 health{x:id x:name} : 83498 characters
+SKIPPED levels=14 fields=47 repeats=11 {b:1 b:1  size=32 appInfo ...f ...g : 72307 characters
+SKIPPED levels=10 fields=55 repeats=11 {b:1 b:1  size=37 zz ...f : 96321 characters
+SKIPPED levels=5 fields=90 repeats=12 {b:1 b:1  size=33 dish{id} : 148979 characters
+SKIPPED levels=60 fields=77 repeats=10 {b:1 b:1  size=25 dish ...f : 83858 characters
+SKIPPED levels=5 fields=85 repeats=5 {b:1 b:1  size=37 zz{id} : 65819 characters
+SKIPPED levels=0 fields=100 repeats=12 {b:1 b:1  size=12 appInfo ...f : 65947 characters
+SKIPPED levels=5 fields=85 repeats=10 [1 1 1 1  size=38 zz{x:id x:name} ...f : 72116 characters
+SKIPPED levels=14 fields=78 repeats=10 {b:1 b:1  size=25 dish{x:id x:name} : 83534 characters
+SKIPPED levels=0 fields=3 repeats=6 "éééééééé size=27 zz{...f} ...f ...g : 67585 characters
+SKIPPED levels=0 fields=69 repeats=12 {b:1 b:1  size=20 health : 71005 characters
+SKIPPED levels=50 fields=4 repeats=4 "ssssssss size=31 health{id} ...f ...g : 87484 characters
+SKIPPED levels=5 fields=27 repeats=10 "ssssssss size=40 zz{id} ...f ...g : 65886 characters
+SKIPPED levels=60 fields=82 repeats=7 {b:1 b:1  size=32 zz{id} ...f ...g : 79320 characters
+SKIPPED levels=20 fields=7 repeats=9 "éééééééé size=36 zz{...f} ...f ...g : 71458 characters
+SKIPPED levels=33 fields=88 repeats=10 {b:1 b:1  size=31 zz{x:id x:name} ...f : 117940 characters
+SKIPPED levels=60 fields=71 repeats=11 {b:1 b:1  size=31 dish{id} : 101834 characters
+SKIPPED levels=20 fields=48 repeats=9 {b:1 b:1  size=38 dish{...f} : 71450 characters
+SKIPPED levels=20 fields=83 repeats=9 {b:1 b:1  size=28 dish{x:id x:name} ...f : 91360 characters
+SKIPPED levels=33 fields=5 repeats=5 "ssssssss size=23 health{x:id x:name} ...f ...g : 80109 characters
+SKIPPED levels=10 fields=83 repeats=9 {b:1 b:1  size=23 appInfo{x:id x:name} : 74422 characters
+SKIPPED levels=60 fields=91 repeats=12 {b:1 b:1  size=20 zz{id} : 93943 characters
+SKIPPED levels=0 fields=84 repeats=9 {b:1 b:1  size=24 appInfo{...f} : 79600 characters
+SKIPPED levels=80 fields=99 repeats=9 {b:1 b:1  size=36 health : 134054 characters
+SKIPPED levels=14 fields=91 repeats=12 [[[[[[[[[ size=31 appInfo : 71964 characters
+SKIPPED levels=50 fields=80 repeats=8 {b:1 b:1  size=32 health ...f ...g : 88296 characters
+SKIPPED levels=60 fields=70 repeats=11 {b:1 b:1  size=36 dish{id} : 115804 characters
+SKIPPED levels=0 fields=41 repeats=11 {b:1 b:1  size=40 appInfo{id} ...f : 78702 characters
+SKIPPED levels=50 fields=91 repeats=9 {b:1 b:1  size=32 zz{id} ...f ...g : 112468 characters
+SKIPPED levels=5 fields=82 repeats=11 {b:1 b:1  size=30 dish{x:id x:name} : 114419 characters
+SKIPPED levels=5 fields=77 repeats=10 {b:1 b:1  size=29 appInfo{...f} ...f ...g : 96939 characters
+SKIPPED levels=5 fields=76 repeats=9 {b:1 b:1  size=22 appInfo ...f : 66146 characters
+SKIPPED levels=60 fields=100 repeats=9 [1 1 1 1  size=39 dish{...f} ...f : 77875 characters
+SKIPPED levels=60 fields=55 repeats=12 {b:1 b:1  size=37 zz{id} ...f : 105520 characters
+SKIPPED levels=5 fields=98 repeats=7 {b:1 b:1  size=26 appInfo{...f} ...f : 77980 characters
+SKIPPED levels=50 fields=83 repeats=12 {b:1 b:1  size=27 dish ...f ...g : 116165 characters
+SKIPPED levels=14 fields=57 repeats=11 {b:1 b:1  size=24 zz{...f} ...f : 66323 characters
+STOPPED at the time budget, shapes left unmeasured
+guess / app: 2979 shapes, slowest:
+  0.051 s  levels=10 fields=56 repeats=9 [] size=0 zz ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.047 s  levels=14 fields=5 repeats=7 [1 1 ] size=2 appInfo{x:id x:name} ...f ...g   [234 parts found. Allowed: 100]
+  0.047 s  levels=33 fields=17 repeats=1 1 size=39 health{...f} ...f   [Query is too complex to validate for overlapping fields: exc]
+  0.046 s  levels=20 fields=28 repeats=9 [1 1 1 1  size=31 health{id} ...f   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.046 s  levels=20 fields=90 repeats=8 "sssss" size=31 appInfo{...f} ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+== guess 3
+SKIPPED levels=10 fields=51 repeats=10 {b:1 b:1  size=40 appInfo{...f} : 88398 characters
+SKIPPED levels=50 fields=93 repeats=10 [1 1 1 1  size=36 appInfo ...f : 74405 characters
+SKIPPED levels=5 fields=72 repeats=7 {b:1 b:1  size=31 dish{x:id x:name} ...f : 68382 characters
+SKIPPED levels=60 fields=96 repeats=7 {b:1 b:1  size=40 health{id} ...f : 114819 characters
+SKIPPED levels=80 fields=99 repeats=12 [[[[[[[[[ size=31 appInfo{id} : 79010 characters
+SKIPPED levels=50 fields=92 repeats=10 {b:1 b:1  size=35 zz{...f} : 137634 characters
+SKIPPED levels=10 fields=62 repeats=9 {b:1 b:1  size=32 health{id} ...f ...g : 77550 characters
+SKIPPED levels=80 fields=94 repeats=7 {b:1 b:1  size=36 health{x:id x:name} ...f : 102695 characters
+SKIPPED levels=5 fields=90 repeats=12 [[[[[[[[[ size=33 health{id} ...f ...g : 77457 characters
+SKIPPED levels=10 fields=97 repeats=8 {b:1 b:1  size=29 dish{id} : 95017 characters
+SKIPPED levels=80 fields=60 repeats=12 {b:1 b:1  size=36 appInfo{x:id x:name} : 109064 characters
+SKIPPED levels=50 fields=95 repeats=9 {b:1 b:1  size=26 dish{...f} ...f : 96723 characters
+SKIPPED levels=33 fields=100 repeats=9 [1 1 1 1  size=34 appInfo{id} : 67269 characters
+SKIPPED levels=5 fields=85 repeats=11 {b:1 b:1  size=24 zz{id} : 95229 characters
+SKIPPED levels=80 fields=60 repeats=11 {b:1 b:1  size=33 dish{x:id x:name} : 92024 characters
+SKIPPED levels=0 fields=90 repeats=11 [1 1 1 1  size=36 health{x:id x:name} ...f ...g : 80008 characters
+SKIPPED levels=60 fields=61 repeats=11 {b:1 b:1  size=34 zz : 95220 characters
+SKIPPED levels=5 fields=63 repeats=12 {b:1 b:1  size=36 dish{...f} ...f : 117145 characters
+SKIPPED levels=5 fields=99 repeats=6 {b:1 b:1  size=40 health : 98930 characters
+SKIPPED levels=20 fields=80 repeats=10 [1 1 1 1  size=39 appInfo{id} : 67624 characters
+SKIPPED levels=80 fields=87 repeats=9 {b:1 b:1  size=24 appInfo{...f} : 82775 characters
+SKIPPED levels=14 fields=73 repeats=9 {b:1 b:1  size=33 health{...f} ...f ...g : 93730 characters
+SKIPPED levels=0 fields=7 repeats=10 "ssssssss size=2 health ...f : 70516 characters
+SKIPPED levels=14 fields=80 repeats=12 {b:1 b:1  size=40 appInfo ...f ...g : 163310 characters
+SKIPPED levels=14 fields=9 repeats=11 "éééééééé size=31 dish{x:id x:name} ...f ...g : 71377 characters
+SKIPPED levels=10 fields=87 repeats=12 [1 1 1 1  size=39 zz{x:id x:name} ...f ...g : 90356 characters
+SKIPPED levels=20 fields=99 repeats=7 {b:1 b:1  size=24 appInfo{id} ...f : 72976 characters
+SKIPPED levels=50 fields=93 repeats=11 {b:1 b:1  size=20 dish : 87860 characters
+SKIPPED levels=5 fields=2 repeats=12 "ssssssss size=32 appInfo{...f} ...f : 111456 characters
+SKIPPED levels=5 fields=65 repeats=12 {b:1 b:1  size=27 zz{...f} : 91664 characters
+SKIPPED levels=14 fields=41 repeats=12 {b:1 b:1  size=32 zz{...f} ...f : 69226 characters
+SKIPPED levels=0 fields=96 repeats=10 [1 1 1 1  size=34 dish{id} ...f ...g : 72678 characters
+SKIPPED levels=33 fields=73 repeats=9 {b:1 b:1  size=35 health{id} ...f ...g : 99075 characters
+SKIPPED levels=80 fields=87 repeats=6 {b:1 b:1  size=38 appInfo{...f} : 85712 characters
+SKIPPED levels=20 fields=83 repeats=10 {b:1 b:1  size=28 zz : 97629 characters
+SKIPPED levels=20 fields=8 repeats=6 "éééééééé size=22 zz{id} ...f : 74525 characters
+SKIPPED levels=10 fields=99 repeats=11 [[[[[[[[[ size=32 zz ...f : 75047 characters
+SKIPPED levels=0 fields=95 repeats=12 [1 1 1 1  size=28 dish{x:id x:name} : 71444 characters
+SKIPPED levels=50 fields=2 repeats=5 "éééééééé size=11 dish{...f} ...f : 88197 characters
+SKIPPED levels=14 fields=40 repeats=12 {b:1 b:1  size=40 health{id} : 79794 characters
+SKIPPED levels=20 fields=86 repeats=8 {b:1 b:1  size=38 dish ...f ...g : 111304 characters
+SKIPPED levels=14 fields=86 repeats=12 {b:1 b:1  size=32 zz ...f ...g : 141018 characters
+SKIPPED levels=20 fields=93 repeats=11 {b:1 b:1  size=26 zz{id} : 112448 characters
+SKIPPED levels=5 fields=48 repeats=11 {b:1 b:1  size=37 zz ...f : 84480 characters
+SKIPPED levels=80 fields=99 repeats=10 {b:1 b:1  size=39 zz{id} : 160685 characters
+SKIPPED levels=60 fields=97 repeats=12 {b:1 b:1  size=18 dish{x:id x:name} : 91872 characters
+SKIPPED levels=5 fields=93 repeats=10 [1 1 1 1  size=35 appInfo : 70709 characters
+SKIPPED levels=10 fields=86 repeats=6 {b:1 b:1  size=35 appInfo{...f} : 78068 characters
+SKIPPED levels=60 fields=6 repeats=2 "éééééééé size=27 health{x:id x:name} ...f : 78707 characters
+SKIPPED levels=80 fields=84 repeats=6 {b:1 b:1  size=33 appInfo{...f} : 72518 characters
+SKIPPED levels=5 fields=54 repeats=12 {b:1 b:1  size=37 health ...f ...g : 103405 characters
+SKIPPED levels=14 fields=2 repeats=5 "éééééééé size=35 appInfo{...f} ...f : 66689 characters
+SKIPPED levels=20 fields=91 repeats=8 {b:1 b:1  size=35 dish ...f ...g : 108691 characters
+SKIPPED levels=5 fields=77 repeats=11 [1 1 1 1  size=38 appInfo{id} ...f : 71575 characters
+SKIPPED levels=5 fields=65 repeats=11 {b:1 b:1  size=25 dish : 75559 characters
+SKIPPED levels=10 fields=5 repeats=10 "ssssssss size=19 dish{id} ...f ...g : 82927 characters
+SKIPPED levels=20 fields=90 repeats=9 {b:1 b:1  size=35 health{x:id x:name} : 119534 characters
+SKIPPED levels=33 fields=77 repeats=12 [[[[[[[[[ size=40 health{id} ...f ...g : 79936 characters
+SKIPPED levels=33 fields=91 repeats=10 {b:1 b:1  size=29 appInfo ...f : 113680 characters
+SKIPPED levels=20 fields=85 repeats=12 [1 1 1 1  size=30 dish{x:id x:name} ...f : 69755 characters
+SKIPPED levels=14 fields=97 repeats=11 {b:1 b:1  size=30 zz{id} ...f : 137141 characters
+SKIPPED levels=33 fields=37 repeats=12 {b:1 b:1  size=34 health{id} ...f : 66715 characters
+SKIPPED levels=60 fields=64 repeats=9 {b:1 b:1  size=38 dish{...f} ...f ...g : 94476 characters
+SKIPPED levels=10 fields=64 repeats=7 {b:1 b:1  size=36 zz ...f ...g : 69278 characters
+SKIPPED levels=0 fields=94 repeats=11 [[[[[[[[[ size=39 health{...f} ...f : 87031 characters
+SKIPPED levels=80 fields=75 repeats=12 {b:1 b:1  size=31 health ...f : 120344 characters
+SKIPPED levels=10 fields=58 repeats=9 {b:1 b:1  size=33 dish{x:id x:name} ...f ...g : 75290 characters
+SKIPPED levels=0 fields=70 repeats=6 {b:1 b:1  size=38 zz{...f} : 68666 characters
+SKIPPED levels=5 fields=88 repeats=7 {b:1 b:1  size=28 dish{x:id x:name} : 73861 characters
+SKIPPED levels=50 fields=3 repeats=1 "éééééééé size=35 appInfo{x:id x:name} ...f ...g : 82925 characters
+SKIPPED levels=14 fields=99 repeats=7 {b:1 b:1  size=39 dish{x:id x:name} ...f ...g : 115977 characters
+SKIPPED levels=50 fields=92 repeats=11 {b:1 b:1  size=28 health{x:id x:name} ...f ...g : 123356 characters
+SKIPPED levels=33 fields=78 repeats=12 "éééééééé size=7 health{x:id x:name} ...f : 66300 characters
+SKIPPED levels=10 fields=85 repeats=8 {b:1 b:1  size=29 appInfo{id} ...f : 85539 characters
+SKIPPED levels=80 fields=81 repeats=10 [[[[[[[[[ size=37 dish{x:id x:name} ...f ...g : 66030 characters
+SKIPPED levels=20 fields=86 repeats=8 {b:1 b:1  size=27 dish : 78450 characters
+SKIPPED levels=33 fields=87 repeats=10 {b:1 b:1  size=31 zz ...f ...g : 115480 characters
+SKIPPED levels=80 fields=75 repeats=6 {b:1 b:1  size=39 appInfo{...f} ...f : 76069 characters
+SKIPPED levels=10 fields=97 repeats=9 [1 1 1 1  size=39 appInfo{x:id x:name} : 74744 characters
+SKIPPED levels=5 fields=96 repeats=12 {b:1 b:1  size=16 health{...f} ...f ...g : 82699 characters
+SKIPPED levels=20 fields=100 repeats=6 {b:1 b:1  size=40 zz{id} : 100004 characters
+SKIPPED levels=33 fields=65 repeats=8 {b:1 b:1  size=34 dish{x:id x:name} ...f ...g : 77141 characters
+SKIPPED levels=33 fields=56 repeats=12 {b:1 b:1  size=33 health{id} ...f ...g : 96331 characters
+SKIPPED levels=14 fields=99 repeats=10 {b:1 b:1  size=32 dish{id} ...f : 135566 characters
+SKIPPED levels=60 fields=99 repeats=8 [1 1 1 1  size=38 health{x:id x:name} ...f : 68025 characters
+SKIPPED levels=60 fields=70 repeats=12 [1 1 1 1  size=38 appInfo : 69044 characters
+SKIPPED levels=80 fields=98 repeats=12 {b:1 b:1  size=31 health{...f} ...f ...g : 156760 characters
+SKIPPED levels=50 fields=100 repeats=8 {b:1 b:1  size=28 dish{x:id x:name} : 95854 characters
+SKIPPED levels=5 fields=45 repeats=10 {b:1 b:1  size=35 health{...f} ...f : 68935 characters
+SKIPPED levels=5 fields=95 repeats=9 {b:1 b:1  size=18 dish{id} ...f ...g : 68373 characters
+SKIPPED levels=20 fields=91 repeats=11 [[[[[[[[[ size=32 dish{x:id x:name} : 68991 characters
+STOPPED at the time budget, shapes left unmeasured
+guess / app: 2967 shapes, slowest:
+  0.056 s  levels=50 fields=24 repeats=11 $v size=13 health{id}   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.052 s  levels=50 fields=64 repeats=9 "ssssssss size=37 appInfo{x:id x:name}   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.050 s  levels=5 fields=9 repeats=8 [1 1 1 1  size=8 appInfo{id} ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.049 s  levels=5 fields=5 repeats=9 $v size=15 health{x:id x:name}   [Fields 'health' conflict because subfields 'x' conflict beca]
+  0.049 s  levels=20 fields=17 repeats=1 "ssssssss size=1 health{x:id x:name} ...f   [Fields 'health' conflict because subfields 'x' conflict beca]
+== guess 4
+SKIPPED levels=33 fields=99 repeats=12 [[[[[[[[[ size=29 dish{...f} ...f : 75465 characters
+SKIPPED levels=60 fields=95 repeats=5 {b:1 b:1  size=34 health{id} ...f : 70001 characters
+SKIPPED levels=20 fields=69 repeats=10 {b:1 b:1  size=32 health{x:id x:name} ...f : 96147 characters
+SKIPPED levels=10 fields=79 repeats=11 {b:1 b:1  size=18 appInfo ...f ...g : 69527 characters
+SKIPPED levels=20 fields=85 repeats=9 {b:1 b:1  size=23 appInfo{id} ...f ...g : 77329 characters
+SKIPPED levels=10 fields=47 repeats=12 {b:1 b:1  size=36 zz{x:id x:name} ...f : 88599 characters
+SKIPPED levels=5 fields=58 repeats=12 {b:1 b:1  size=38 appInfo : 109881 characters
+SKIPPED levels=0 fields=87 repeats=11 {b:1 b:1  size=35 zz{id} : 139552 characters
+SKIPPED levels=0 fields=23 repeats=5 "ssssssss size=21 dish{x:id x:name} ...f : 66180 characters
+SKIPPED levels=10 fields=75 repeats=11 {b:1 b:1  size=40 health ...f ...g : 140558 characters
+SKIPPED levels=80 fields=86 repeats=12 [1 1 1 1  size=30 dish{...f} ...f : 70239 characters
+SKIPPED levels=33 fields=98 repeats=5 {b:1 b:1  size=36 appInfo{x:id x:name} : 75433 characters
+SKIPPED levels=14 fields=80 repeats=7 {b:1 b:1  size=34 dish ...f ...g : 81638 characters
+SKIPPED levels=0 fields=95 repeats=5 {b:1 b:1  size=39 dish{...f} ...f : 79401 characters
+SKIPPED levels=0 fields=90 repeats=12 [[[[[[[[[ size=31 appInfo : 71104 characters
+SKIPPED levels=80 fields=89 repeats=9 {b:1 b:1  size=38 health{...f} : 130398 characters
+SKIPPED levels=0 fields=87 repeats=8 {b:1 b:1  size=35 health ...f ...g : 104101 characters
+SKIPPED levels=80 fields=71 repeats=7 {b:1 b:1  size=35 appInfo{x:id x:name} ...f ...g : 76234 characters
+SKIPPED levels=50 fields=87 repeats=12 [[[[[[[[[ size=39 health{x:id x:name} : 86732 characters
+SKIPPED levels=14 fields=59 repeats=10 {b:1 b:1  size=26 health{id} ...f : 67408 characters
+SKIPPED levels=80 fields=9 repeats=2 "ssssssss size=24 health{id} ...f : 68050 characters
+SKIPPED levels=20 fields=97 repeats=10 {b:1 b:1  size=37 dish{x:id x:name} ...f ...g : 153610 characters
+SKIPPED levels=5 fields=93 repeats=9 {b:1 b:1  size=36 health{id} ...f ...g : 128715 characters
+SKIPPED levels=14 fields=92 repeats=8 {b:1 b:1  size=34 appInfo : 104770 characters
+SKIPPED levels=14 fields=100 repeats=6 {b:1 b:1  size=28 health ...f : 72647 characters
+SKIPPED levels=10 fields=47 repeats=12 {b:1 b:1  size=28 dish ...f ...g : 69249 characters
+SKIPPED levels=80 fields=94 repeats=11 [[[[[[[[[ size=32 health{...f} : 72642 characters
+SKIPPED levels=20 fields=70 repeats=7 {b:1 b:1  size=35 health{x:id x:name} : 72694 characters
+SKIPPED levels=50 fields=72 repeats=7 {b:1 b:1  size=36 dish{x:id x:name} ...f ...g : 78972 characters
+SKIPPED levels=50 fields=9 repeats=8 "éééééééé size=14 zz{id} ...f ...g : 66849 characters
+SKIPPED levels=14 fields=92 repeats=9 [[[[[[[[[ size=37 health{...f} ...f : 66677 characters
+SKIPPED levels=50 fields=93 repeats=9 {b:1 b:1  size=39 health ...f ...g : 138820 characters
+SKIPPED levels=0 fields=99 repeats=11 {b:1 b:1  size=26 dish{x:id x:name} ...f ...g : 123179 characters
+SKIPPED levels=50 fields=86 repeats=6 {b:1 b:1  size=33 health{id} ...f : 73785 characters
+SKIPPED levels=0 fields=100 repeats=11 [1 1 1 1  size=29 zz{...f} ...f : 71863 characters
+SKIPPED levels=20 fields=90 repeats=12 [1 1 1 1  size=29 appInfo{...f} ...f ...g : 71184 characters
+SKIPPED levels=33 fields=85 repeats=7 {b:1 b:1  size=28 health{id} ...f : 72604 characters
+SKIPPED levels=5 fields=3 repeats=2 "éééééééé size=7 health ...f ...g : 74410 characters
+SKIPPED levels=5 fields=4 repeats=7 "éééééééé size=24 health ...f : 65696 characters
+SKIPPED levels=0 fields=55 repeats=12 {b:1 b:1  size=23 zz{...f} ...f : 67030 characters
+SKIPPED levels=14 fields=94 repeats=6 {b:1 b:1  size=31 appInfo{id} ...f : 75773 characters
+SKIPPED levels=60 fields=94 repeats=7 {b:1 b:1  size=32 zz{x:id x:name} ...f : 91459 characters
+SKIPPED levels=50 fields=52 repeats=11 {b:1 b:1  size=28 dish{x:id x:name} ...f : 70883 characters
+SKIPPED levels=33 fields=95 repeats=8 {b:1 b:1  size=30 dish{id} ...f ...g : 98292 characters
+SKIPPED levels=14 fields=94 repeats=9 {b:1 b:1  size=26 health{...f} ...f : 95741 characters
+SKIPPED levels=14 fields=79 repeats=12 [[[[[[[[[ size=36 dish{...f} ...f ...g : 74083 characters
+SKIPPED levels=33 fields=77 repeats=10 {b:1 b:1  size=25 health{id} ...f ...g : 84202 characters
+SKIPPED levels=14 fields=2 repeats=7 "éééééééé size=5 dish{x:id x:name} ...f : 73229 characters
+SKIPPED levels=80 fields=97 repeats=12 {b:1 b:1  size=22 dish ...f ...g : 111637 characters
+SKIPPED levels=80 fields=92 repeats=11 {b:1 b:1  size=37 health{id} : 156436 characters
+SKIPPED levels=50 fields=41 repeats=11 {b:1 b:1  size=33 zz{x:id x:name} ...f : 65880 characters
+SKIPPED levels=20 fields=81 repeats=12 {b:1 b:1  size=24 dish{id} : 99167 characters
+SKIPPED levels=14 fields=75 repeats=8 {b:1 b:1  size=29 dish{x:id x:name} : 74174 characters
+SKIPPED levels=50 fields=91 repeats=11 [[[[[[[[[ size=34 appInfo{x:id x:name} : 73418 characters
+SKIPPED levels=20 fields=8 repeats=10 "ssssssss size=26 zz{...f} ...f : 72865 characters
+SKIPPED levels=50 fields=58 repeats=11 {b:1 b:1  size=29 health{...f} ...f : 81065 characters
+SKIPPED levels=33 fields=51 repeats=9 {b:1 b:1  size=38 appInfo{...f} ...f : 75957 characters
+SKIPPED levels=14 fields=3 repeats=9 "éééééééé size=22 zz{...f} : 87205 characters
+SKIPPED levels=10 fields=88 repeats=12 {b:1 b:1  size=21 zz{id} : 94830 characters
+SKIPPED levels=50 fields=87 repeats=12 {b:1 b:1  size=20 dish{x:id x:name} : 90734 characters
+SKIPPED levels=50 fields=69 repeats=10 {b:1 b:1  size=28 zz{x:id x:name} : 82226 characters
+SKIPPED levels=60 fields=7 repeats=4 "ssssssss size=31 zz{...f} ...f : 74542 characters
+SKIPPED levels=80 fields=82 repeats=11 {b:1 b:1  size=22 appInfo{x:id x:name} : 86176 characters
+SKIPPED levels=33 fields=75 repeats=12 {b:1 b:1  size=40 zz{x:id x:name} ...f ...g : 154071 characters
+SKIPPED levels=0 fields=80 repeats=10 {b:1 b:1  size=28 zz{...f} : 96892 characters
+SKIPPED levels=5 fields=64 repeats=11 {b:1 b:1  size=40 health{x:id x:name} ...f ...g : 121327 characters
+SKIPPED levels=14 fields=53 repeats=10 {b:1 b:1  size=29 health{id} ...f ...g : 67395 characters
+SKIPPED levels=80 fields=46 repeats=9 {b:1 b:1  size=40 appInfo : 69174 characters
+SKIPPED levels=10 fields=98 repeats=12 {b:1 b:1  size=37 zz{...f} : 184800 characters
+SKIPPED levels=33 fields=99 repeats=6 {b:1 b:1  size=40 dish{id} ...f ...g : 101326 characters
+SKIPPED levels=33 fields=99 repeats=11 {b:1 b:1  size=24 dish{id} ...f : 113542 characters
+SKIPPED levels=14 fields=96 repeats=11 [1 1 1 1  size=27 health{x:id x:name} ...f : 65883 characters
+SKIPPED levels=20 fields=60 repeats=11 {b:1 b:1  size=38 zz ...f ...g : 107544 characters
+SKIPPED levels=60 fields=55 repeats=10 {b:1 b:1  size=40 health{id} ...f : 95146 characters
+SKIPPED levels=5 fields=74 repeats=7 {b:1 b:1  size=36 dish ...f ...g : 79885 characters
+SKIPPED levels=5 fields=75 repeats=12 {b:1 b:1  size=21 appInfo{id} : 81179 characters
+SKIPPED levels=5 fields=100 repeats=12 "ssssssss size=36 appInfo{...f} ...f ...g : 69037 characters
+SKIPPED levels=80 fields=5 repeats=12 "éééééééé size=6 appInfo{x:id x:name} ...f ...g : 83193 characters
+SKIPPED levels=10 fields=74 repeats=12 {b:1 b:1  size=38 health{id} ...f ...g : 144282 characters
+SKIPPED levels=50 fields=28 repeats=12 "ssssssss size=28 dish{id} ...f ...g : 65800 characters
+SKIPPED levels=60 fields=83 repeats=10 {b:1 b:1  size=32 dish{x:id x:name} ...f : 115105 characters
+SKIPPED levels=60 fields=87 repeats=9 {b:1 b:1  size=29 health{x:id x:name} ...f : 99234 characters
+SKIPPED levels=10 fields=79 repeats=12 [[[[[[[[[ size=40 dish{x:id x:name} ...f : 82401 characters
+SKIPPED levels=10 fields=66 repeats=10 "ssssssss size=21 dish{...f} ...f : 65589 characters
+SKIPPED levels=50 fields=49 repeats=12 {b:1 b:1  size=37 zz{x:id x:name} ...f : 94859 characters
+SKIPPED levels=5 fields=85 repeats=11 [1 1 1 1  size=38 health{...f} ...f : 78902 characters
+SKIPPED levels=5 fields=69 repeats=8 {b:1 b:1  size=39 zz{id} ...f : 92167 characters
+SKIPPED levels=50 fields=54 repeats=8 {b:1 b:1  size=39 appInfo{...f} : 73324 characters
+SKIPPED levels=80 fields=87 repeats=11 [1 1 1 1  size=35 appInfo{id} ...f ...g : 75131 characters
+SKIPPED levels=60 fields=98 repeats=10 {b:1 b:1  size=15 appInfo ...f ...g : 66360 characters
+SKIPPED levels=0 fields=62 repeats=10 {b:1 b:1  size=26 zz{x:id x:name} ...f ...g : 70972 characters
+SKIPPED levels=5 fields=2 repeats=11 "éééééééé size=10 health{...f} : 91171 characters
+SKIPPED levels=0 fields=10 repeats=3 "ssssssss size=30 zz{...f} : 67466 characters
+SKIPPED levels=80 fields=94 repeats=8 {b:1 b:1  size=26 dish{id} : 83406 characters
+SKIPPED levels=50 fields=95 repeats=9 {b:1 b:1  size=31 dish{...f} : 114178 characters
+SKIPPED levels=14 fields=88 repeats=5 {b:1 b:1  size=35 appInfo{id} ...f ...g : 66640 characters
+SKIPPED levels=33 fields=73 repeats=8 {b:1 b:1  size=39 dish{id} ...f : 97645 characters
+SKIPPED levels=0 fields=81 repeats=10 {b:1 b:1  size=32 dish{x:id x:name} ...f : 112105 characters
+SKIPPED levels=60 fields=63 repeats=11 {b:1 b:1  size=38 appInfo{x:id x:name} ...f : 114105 characters
+SKIPPED levels=50 fields=74 repeats=7 {b:1 b:1  size=31 zz{...f} ...f ...g : 69774 characters
+SKIPPED levels=33 fields=58 repeats=12 {b:1 b:1  size=30 dish{x:id x:name} ...f ...g : 91425 characters
+SKIPPED levels=33 fields=84 repeats=11 {b:1 b:1  size=29 health{id} ...f : 115804 characters
+STOPPED at the time budget, shapes left unmeasured
+guess / app: 2933 shapes, slowest:
+  0.069 s  levels=50 fields=21 repeats=12 [1 1 1 1  size=7 zz{x:id x:name}   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.055 s  levels=20 fields=78 repeats=9 [] size=0 appInfo{x:id x:name} ...f ...g   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.054 s  levels=20 fields=13 repeats=6 $v size=36 zz{...f}   [141 parts found. Allowed: 100]
+  0.051 s  levels=60 fields=34 repeats=8 [1 1 1 1  size=27 dish{id}   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+  0.050 s  levels=60 fields=70 repeats=1 {b:1 b:1  size=35 health{x:id x:name}   [Syntax Error: Document contains more than 1000 tokens. Parsi]
+PASS: 594 designed, 11688 random shapes, slowest 0.069 s, limit 0.25 s

@@ -1,0 +1,10 @@
+/opt/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 33131 --ws-max-size 65536 --log-level critical
+WebSocket message of 65536 bytes, compression None
+  0.005 s, {"id": "1", "type": "next", "payload": {"data": {"health": "ok"}}}, then complete
+  ok: health is ok
+  ok: answered within 1 s
+WebSocket message of 65536 bytes, compression deflate
+  0.004 s, {"id": "1", "type": "next", "payload": {"data": {"health": "ok"}}}, then complete
+  ok: health is ok
+  ok: answered within 1 s
+PASS: 4 of 4 expectations held

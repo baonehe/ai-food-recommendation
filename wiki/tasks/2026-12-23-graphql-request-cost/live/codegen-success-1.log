@@ -1,0 +1,23 @@
+
+> frontend@0.1.0 codegen
+> graphql-codegen --config codegen.ts
+
+❯ Parse Configuration
+✔ Parse Configuration
+❯ Generate outputs
+❯ Generate to src/gql/
+❯ Load GraphQL schemas
+✖ Load GraphQL schemas [FAILED: Failed to load schema from http://localhost:8000/graphql:
+connect ECONNREFUSED 127.0.0.1:8000
+
+GraphQL Code Generator supports:
+
+- ES Modules and CommonJS exports (export as default or named export "schema")
+- Introspection JSON File
+- URL of GraphQL endpoint
+- Multiple files with type definitions (glob expression)
+- String in config file
+
+Try to use one of above options and run codegen again.
+]
+✔ Generate outputs

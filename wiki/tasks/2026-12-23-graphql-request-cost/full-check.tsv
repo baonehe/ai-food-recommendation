@@ -1,0 +1,5 @@
+run	fingerprint	stage	status	command	fingerprint-before	config	at
+1797999474-3027536	359103511	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test	359103511	2256939429	2026-12-23T04:17:54Z
+1797999474-3027536	359103511	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit	359103511	2256939429	2026-12-23T04:17:54Z
+1797999474-3027536	359103511	typecheck	not-recorded	-	359103511	2256939429	2026-12-23T04:17:54Z
+1797999474-3027536	359103511	build	pass	docker compose exec -T frontend npm run build	359103511	2256939429	2026-12-23T04:17:54Z
