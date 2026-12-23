@@ -107,7 +107,7 @@ def test_conflicting_aliases_are_refused_before_they_are_compared(
     body = ask(client, conflicting_aliases_query(repeats=10))
 
     assert_refused(body)
-    assert sum(len(error.get("locations", [])) for error in body["errors"]) == 1
+    assert len(body["errors"]) == 2
 
 
 @pytest.mark.parametrize("ask", [ask_by_post, ask_by_get, ask_by_websocket])
