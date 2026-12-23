@@ -452,7 +452,30 @@ async def send_message(self, info: Info[Context, None], input: SendMessageInput)
 
 The schema extension `IntrospectionOffByDefault` removes that rule and refuses introspection with `BAD_REQUEST`, unless `GRAPHQL_INTROSPECTION` is `on`. The refusal runs alone, before the other validation rules, so a refused request never pays for them. It sits on the schema, so it covers POST, GET, and WebSocket. With the variable on, a backend is open to both requests again, so only local and CI set it.
 
-Validation of a query without introspection has no bound yet, whatever the variable is. `OverlappingFieldsCanBeMergedRule` compares every pair of fields that share a name and reports each conflict, so many conflicting aliases in one small request still block the event loop. Source: `apps/backend/app/graphql/schema.py`, `apps/backend/tests/test_introspection.py`.
+**Request limits.** `OverlappingFieldsCanBeMergedRule` compares every pair of fields that share a name, again at every level of `... { }`. One anonymous request of 2.4 KB blocked the event loop for 30 seconds that way. The cost of a request is a product of several factors, so each factor has its own limit, whatever `GRAPHQL_INTROSPECTION` is:
+
+| Limit | Value | The cost it bounds |
+| --- | --- | --- |
+| Body of a POST | 65,536 bytes, else HTTP 413 | Reading JSON and scanning the text |
+| WebSocket message | 65,536 bytes, else the connection closes | The same, over WebSocket |
+| Tokens of a query | 1,000 | Parsing |
+| Parts of a query | 100 together | Nesting, spreads, arguments, and values |
+| Comparisons of two fields | 5,000 | The rule that compares fields |
+| Printing of an argument value | Once per value | The same rule prints both values at each comparison |
+| Lookup of a selection set | By identity | The same rule hashes the whole selection set at each comparison |
+| Locations in errors | None | An error computed a line and a column for each field it names |
+| Error message in the reply | 1,000 characters | A conflict names every pair of fields, so a 64 KB request got a 39 MB reply |
+| Validation message in memory | 1,000 characters | The full messages of one request kept 34 MB until the garbage collector ran |
+| Error message in the log | 300 characters | The log printed the query again for each field |
+| Traceback of a `RecursionError` outside a resolver | None | A 512-byte query nested too deep wrote 150 KB to the log |
+
+A part is a field, a fragment spread, an inline fragment, an argument, a list or object literal, or an item in one. A part inside a fragment counts once, however often the request spreads that fragment. The schema extension `RequestLimitFirst` sets the token limit and runs `RequestLimit`, which counts the parts, alone before every other rule. Both refuse with `BAD_REQUEST`.
+
+`RequestLimitFirst` also puts `FieldsCanBeMerged` in place of `OverlappingFieldsCanBeMergedRule`. Without locations, graphql-core takes two selection sets with the same text for one, and checks the second with the types of the first. `FieldsCanBeMerged` looks each set up by identity, which keeps them apart. The rule `ShortMessages`, which it also adds, reports nothing itself. It cuts the message of every other rule before graphql-core stores it.
+
+A request with `GRAPHQL_INTROSPECTION` off stays under 0.25 seconds on the development machine at these limits. A new rule, a new kind of argument, or an upgrade of graphql-core or Strawberry can add a cost that no limit bounds, so measure again after each. The comparison limit and the single printing replace two globals of graphql-core, `MAX_FIELD_COMPARISONS` and `stringify_value`, and an upgrade can rename either. `apps/backend/tests/test_graphql_request_cost.py` then fails.
+
+Source: `apps/backend/app/graphql/schema.py`, `apps/backend/app/main.py`, and the start commands in `apps/backend/Dockerfile` and `docker-compose.yml`.
 
 Three extensions of strawberry-graphql 0.339.1 look like the fix and are unsafe with graphql-core 3.3.1:
 
