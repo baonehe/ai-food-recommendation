@@ -1,6 +1,6 @@
 # database-check-metric
 
-> [!SUCCESS] Approved
+> [!SUCCESS] Built
 > Created `2026-12-23` · Updated `2026-12-23`
 
 <!-- The contract of one feature, written before its code exists.
@@ -126,7 +126,7 @@ None: the count and its start time live in the memory of the one backend process
 
 | Id | Slice | Covers | After | Task |
 | --- | --- | --- | --- | --- |
-| SL1 | Failure count of the database check | EP1, AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13 | | |
+| SL1 | Failure count of the database check | EP1, AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12, AC13 | | 2026-12-23-database-check-metric |
 
 ## Related
 

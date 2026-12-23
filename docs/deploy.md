@@ -44,6 +44,22 @@ Never set `GRAPHQL_INTROSPECTION` on Render. Without it the backend refuses intr
 
 Expected: `{"data":{"health":"ok","appInfo":{"dbSchemaVersion":"1"}}}`.
 
+## Failed database checks
+
+This query needs no token. It returns how many database checks have failed, and since when the backend has been counting:
+
+    curl -s -H 'content-type: application/json' -d '{"query":"{ databaseCheckFailures { count since } }"}' https://baozi-food-api.onrender.com/graphql
+
+Example reply: `{"data":{"databaseCheckFailures":{"count":0,"since":"2026-12-23T06:32:54.615787+00:00"}}}`.
+
+- The backend checks the database only when someone has a page of the app open and visible, or sends `databaseReachable`. A count of 0 can therefore also mean that no check ran.
+- One outage raises the count once per failed check.
+- A restart of the backend resets the count to 0 and sets a new `since`. That happens on a deploy, after a crash, and when Render stops the idle service and the next request starts it again.
+
+To find earlier failures, search the log of the Render service for `database.unreachable`. Each failed check writes one line with the class of the error, such as `database.unreachable error_class=OperationalError`. The project has not recorded how long Render keeps a log.
+
+The class `TimeoutError` means the check did not finish within 8 seconds. That can happen while the database is up, because at most four checks run at once and the others wait for their turn.
+
 ## Later variables
 
 Step 5 adds `SUPABASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` on Render, and `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on Vercel. `docs/technical-design.md` lists what each does.

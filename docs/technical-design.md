@@ -47,6 +47,8 @@ Days and months for limits and history use Vietnam time, UTC+7 with no daylight 
 
 The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id.
 
+`databaseCheckFailures` is public: it returns how many `databaseReachable` checks have failed since the backend process started, and that start time as `since`. It opens no database connection. The count lives in the memory of the process, so a restart sets it back to 0. `docs/deploy.md` shows how to read it.
+
 Every request has limits, because one costly request would block all the others:
 
 - A query over 1,000 tokens, or over 100 parts together, is refused with `BAD_REQUEST`. A part is a field, a fragment spread, an inline fragment, an argument, a list or object literal, or an item in one.
@@ -63,7 +65,13 @@ type Query {
   chatSession(id: ID!): ChatSession
   history: [Choice!]!
   databaseReachable: Boolean!
+  databaseCheckFailures: DatabaseCheckFailures!
   dish(id: ID!): Dish
+}
+
+type DatabaseCheckFailures {
+  count: Int!
+  since: String!
 }
 
 type Dish {
@@ -176,7 +184,7 @@ Errors keep the current format: an entry in `errors` with `extensions.code`, and
 
 | Code | When |
 | --- | --- |
-| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token, except the public `databaseReachable`, and `dish`, which is public until M3 |
+| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token, except the public `databaseReachable` and `databaseCheckFailures`, and `dish`, which is public until M3 |
 | `PROFILE_REQUIRED` | `startChatSession` or `sendMessage` before `saveProfile` |
 | `NOT_FOUND` | A session, choice, or dish that does not exist or belongs to another account. The two cases are not told apart |
 | `BAD_REQUEST` | Input that fails validation, including `chooseDish` on a dish not suggested in that session |

@@ -107,6 +107,38 @@ class DocsTest(unittest.TestCase):
         self.assertIn("full suite:", testing)
 
 
+def section(text: str, heading: str) -> str:
+    _, found, rest = text.partition(f"\n## {heading}\n")
+    if not found:
+        raise AssertionError(f"missing section {heading}")
+    return rest.split("\n## ", 1)[0]
+
+
+class DatabaseCheckDocsTest(unittest.TestCase):
+    def test_the_design_lists_the_public_field(self) -> None:
+        contract = section((ROOT / "docs/technical-design.md").read_text(), "GraphQL contract")
+        prose, _, rest = contract.partition("```graphql\n")
+        schema = rest.split("```", 1)[0]
+        [token_rule] = [
+            line for line in contract.splitlines() if line.startswith("| `UNAUTHENTICATED` |")
+        ]
+        self.assertIn("`databaseCheckFailures` is public", prose)
+        self.assertIn("  databaseCheckFailures: DatabaseCheckFailures!\n", schema)
+        self.assertIn(
+            "type DatabaseCheckFailures {\n  count: Int!\n  since: String!\n}\n", schema
+        )
+        self.assertIn("`databaseCheckFailures`", token_rule)
+
+    def test_the_deploy_page_shows_the_query_the_reset_and_the_search(self) -> None:
+        page = (ROOT / "docs/deploy.md").read_text()
+        checks = section(page, "Failed database checks")
+        self.assertIn("{ databaseCheckFailures { count since } }", checks)
+        self.assertIn("https://baozi-food-api.onrender.com/graphql", checks)
+        self.assertRegex(checks, r"restart[^.]* resets the count")
+        self.assertRegex(checks, r"Render stops the idle service")
+        self.assertRegex(checks, r"[Ss]earch the log[^.]* for `database\.unreachable`")
+
+
 class GeneratedFilesTest(unittest.TestCase):
     def test_git_ignores_next_env_and_tracks_no_copy(self) -> None:
         tracked = subprocess.run(

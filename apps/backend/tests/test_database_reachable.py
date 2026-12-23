@@ -18,6 +18,7 @@ from sqlalchemy.engine import make_url
 from app.db import get_engine
 from app.main import app
 from app.repositories import database
+from app.services import database_status
 
 REACHABLE_QUERY = "{ databaseReachable }"
 HEALTH_QUERY = "{ health }"
@@ -177,6 +178,7 @@ def test_returns_true_for_twenty_concurrent_queries() -> None:
 def test_returns_false_and_logs_the_class_when_the_database_fails(
     client: TestClient, failing_database: str, caplog: pytest.LogCaptureFixture
 ) -> None:
+    counted = database_status.failures.count
     started = time.monotonic()
     response = client.post("/graphql", json={"query": REACHABLE_QUERY})
     elapsed = time.monotonic() - started
@@ -186,6 +188,7 @@ def test_returns_false_and_logs_the_class_when_the_database_fails(
     assert elapsed < 10
     assert health.json() == {"data": {"health": "ok"}}
     assert warnings_logged(caplog) == [f"database.unreachable error_class={failing_database}"]
+    assert database_status.failures.count == counted + 1
     assert PASSWORD not in caplog.text
     assert "postgresql" not in caplog.text
 
