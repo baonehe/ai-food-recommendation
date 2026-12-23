@@ -1,0 +1,6 @@
+query Dish($id: ID!) {
+  dish(id: $id) {
+    name
+    spiceLevel
+  }
+}

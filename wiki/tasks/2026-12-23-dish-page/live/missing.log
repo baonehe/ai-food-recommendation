@@ -1,0 +1,17 @@
+2026-12-23T08:43:19.098Z PASS no dish has the id used: 990099
+2026-12-23T08:43:19.515Z PASS /dishes/990099 shows the missing-dish text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["This dish does not exist."],"images":0}
+2026-12-23T08:43:19.517Z PASS missing-990099 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:19.548Z PASS missing-990099 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:19.854Z PASS /dishes/abc shows the missing-dish text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["This dish does not exist."],"images":0}
+2026-12-23T08:43:19.857Z PASS missing-abc at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:19.917Z PASS missing-abc at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.140Z PASS /dishes/0 shows the missing-dish text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["This dish does not exist."],"images":0}
+2026-12-23T08:43:20.142Z PASS missing-0 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.182Z PASS missing-0 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.362Z PASS /dishes/05 shows the missing-dish text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["This dish does not exist."],"images":0}
+2026-12-23T08:43:20.364Z PASS missing-05 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.396Z PASS missing-05 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.586Z PASS /dishes/9223372036854775808 shows the missing-dish text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["This dish does not exist."],"images":0}
+2026-12-23T08:43:20.587Z PASS missing-9223372036854775808 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.615Z PASS missing-9223372036854775808 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:20.681Z RESULT pass

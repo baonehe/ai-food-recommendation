@@ -1,0 +1,2 @@
+id 990099, HTTP 200
+{"data":{"dish":null},"errors":[{"message":"Dish not found","path":["dish"],"extensions":{"code":"NOT_FOUND"}}]}

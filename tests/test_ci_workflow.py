@@ -139,6 +139,52 @@ class DatabaseCheckDocsTest(unittest.TestCase):
         self.assertRegex(checks, r"[Ss]earch the log[^.]* for `database\.unreachable`")
 
 
+def line_starting(text: str, prefix: str) -> str:
+    [line] = [line for line in text.splitlines() if line.strip().startswith(prefix)]
+    return line
+
+
+class DishPageDocsTest(unittest.TestCase):
+    def test_the_documents_hold_the_dish_page(self) -> None:
+        design = section((ROOT / "docs/technical-design.md").read_text(), "Frontend")
+        self.assertRegex(line_starting(design, "| `/dishes/[id]` |"), r"name.*spice level")
+
+        page = (ROOT / "docs/architecture/frontend.md").read_text()
+        layers = section(page, "1. Style")
+        self.assertIn("`dish`", line_starting(layers, "| `_pages` |"))
+        tree = section(page, "2. Folder structure")
+        self.assertIn("now as src/app/dishes/[id]/page.tsx", line_starting(tree, "dishes/[id]/"))
+        [shared_api] = [line for line in tree.splitlines() if "error messages" in line]
+        self.assertIn("src/lib/error-messages.ts", shared_api)
+        [error_policy, error_texts] = [
+            part
+            for part in section(page, "7. Design patterns").split("\n#### ")
+            if part.startswith(("5. Typed error in hooks", "6. Error code to text"))
+        ]
+        self.assertRegex(error_policy, r"dish page[^.]* result-object style")
+        self.assertIn("Source today: `apps/frontend/src/lib/error-messages.ts`", error_texts)
+        testing = section(page, "9. Testing by layer")
+        self.assertIn("`apps/frontend/src/app/dishes/[id]/page.test.tsx`", testing)
+        self.assertIn("`apps/frontend/src/lib/error-messages.test.ts`", testing)
+        moves = section(page, "10. Restructuring from the current layout")
+        for source in (
+            "src/app/dishes/[id]/page.tsx",
+            "src/app/dishes/[id]/page.test.tsx",
+            "src/graphql/dish.graphql",
+            "src/lib/error-messages.ts",
+        ):
+            with self.subTest(source=source):
+                line_starting(moves, f"| `{source}`")
+
+        milestones = section((ROOT / "docs/roadmap.md").read_text(), "Milestones")
+        self.assertIn("`/dishes/[id]`", line_starting(milestones, "| M3 |"))
+        self.assertRegex(line_starting(milestones, "| M6 |"), r"Vietnamese copy.*`/dishes/\[id\]`")
+
+        debts = section((ROOT / "docs/architecture/README.md").read_text(), "11. Risks and technical debt")
+        [copy_debt] = [line for line in debts.splitlines() if "English placeholder text" in line]
+        self.assertIn("`apps/frontend/src/app/dishes/[id]/page.tsx`", copy_debt)
+
+
 class GeneratedFilesTest(unittest.TestCase):
     def test_git_ignores_next_env_and_tracks_no_copy(self) -> None:
         tracked = subprocess.run(

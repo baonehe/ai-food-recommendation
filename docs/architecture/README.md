@@ -404,7 +404,7 @@ Details per layer are in [backend.md](backend.md) and [frontend.md](frontend.md)
 | The `appMeta` resolver calls a repository directly, and that repository opens its own session | `apps/backend/app/graphql/schema.py`, `apps/backend/app/repositories/app_meta.py` | R1 |
 | `Source:` lines point at files that R1 moves, such as `apps/backend/app/areas.py` | `wiki/GLOSSARY.md`, `docs/PRD.md`, two ADRs | R1 |
 | `os.environ` is read in three modules | `db.py`, `main.py`, `importer.py` | The settings object, M4 |
-| The skeleton page's copy is English placeholder text | `apps/frontend/src/app/page.tsx` | M6 replaces the page |
+| The copy of the skeleton page and the dish page is English placeholder text | `apps/frontend/src/app/page.tsx`, `apps/frontend/src/app/dishes/[id]/page.tsx`, `apps/frontend/src/lib/error-messages.ts` | M6 replaces the skeleton page and translates the dish page |
 
 ## 12. Glossary
 

@@ -1,0 +1,7 @@
+2026-12-23T08:43:17.702Z inserted temporary rows, count=5
+2026-12-23T08:43:18.053Z PASS a pending request shows Loading… as a status: {"heading":null,"lang":null,"level":null,"status":["Loading…"],"alert":[],"images":0}
+2026-12-23T08:43:18.056Z PASS loading at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:18.099Z PASS loading at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:18.238Z PASS the dish replaces Loading… once the answer comes: {"heading":"Bún chả Hà Nội","lang":"vi","level":"Spice level: mild","status":[],"alert":[],"images":0}
+2026-12-23T08:43:18.480Z PASS temporary rows deleted: "0"
+2026-12-23T08:43:18.501Z RESULT pass

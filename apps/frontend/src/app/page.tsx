@@ -3,21 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { AppInfoDocument, type AppInfoQuery } from "../gql/graphql";
+import { messageFor } from "../lib/error-messages";
 import { request, type QueryResult } from "../lib/graphql-client";
 
 type State =
   | { status: "loading" }
   | { status: "value"; dbSchemaVersion: string }
   | { status: "error"; code: string };
-
-const ERROR_MESSAGES = new Map([
-  [
-    "DATABASE_UNAVAILABLE",
-    "The database is unavailable. Try again in a moment.",
-  ],
-]);
-
-const FALLBACK_MESSAGE = "Something went wrong. Try again in a moment.";
 
 function toState(result: QueryResult<AppInfoQuery> | undefined): State {
   if (result === undefined) {
@@ -45,9 +37,7 @@ export default function Page() {
     return <p role="status">Loading…</p>;
   }
   if (state.status === "error") {
-    return (
-      <p role="alert">{ERROR_MESSAGES.get(state.code) ?? FALLBACK_MESSAGE}</p>
-    );
+    return <p role="alert">{messageFor(state.code)}</p>;
   }
   return <p>Schema version: {state.dbSchemaVersion}</p>;
 }

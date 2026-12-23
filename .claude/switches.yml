@@ -1,0 +1,18 @@
+autonomy: guided
+
+disabled-hooks:
+disabled-guards:
+
+critique-rounds: 1
+max-ci-rounds: 2
+max-debug-rounds: 3
+max-review-rounds: 3
+review-blocks: should-fix
+max-ui-rounds: 2
+simplify-min-lines: 100
+ci-fix: report
+
+max-files:
+sensitive-domains: security api data
+
+pages-dir: docs
