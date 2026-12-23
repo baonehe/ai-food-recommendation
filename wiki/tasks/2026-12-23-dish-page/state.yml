@@ -31,4 +31,4 @@ engine.last: handover 4127510096 none
 engine.blocked: 4005618164 4117194290
 links.pr: 38
 links.branch: feat/dish-page
-ci.result: passed
+ci.result: skipped
