@@ -1,0 +1,21 @@
+2026-12-23T07:52:24.240Z +1.7s browser log error: Failed to load resource: the server responded with a status of 404 (Not Found)
+2026-12-23T07:52:24.268Z +1.8s check 1 started
+2026-12-23T07:52:24.337Z +1.8s check 1 finished
+2026-12-23T07:52:24.389Z +1.9s PASS AC4 footer up: 0.4s (limit 60s)
+2026-12-23T07:52:24.390Z +1.9s PASS AC4 home page: Schema version: 1
+2026-12-23T07:52:24.391Z +1.9s visibility=visible navigations=1
+2026-12-23T07:52:24.758Z +2.2s db stopped, command took 0.3s
+2026-12-23T07:53:24.263Z +61.7s check 2 started gap=60.0s
+2026-12-23T07:53:24.267Z +61.7s check 2 finished
+2026-12-23T07:53:24.304Z +61.8s PASS AC5 footer down after Postgres stop: 59.8s (limit 70s)
+2026-12-23T07:53:24.684Z +62.2s db accepts connections after 0.3s
+2026-12-23T07:54:24.264Z +121.7s check 3 started gap=60.0s
+2026-12-23T07:54:24.275Z +121.8s check 3 finished
+2026-12-23T07:54:24.301Z +121.8s PASS AC5 footer up after Postgres accepts connections: 59.6s (limit 70s)
+2026-12-23T07:54:34.560Z +132.0s backend stopped, command took 10.2s
+2026-12-23T07:55:24.263Z +181.7s check 4 started gap=60.0s
+2026-12-23T07:55:24.264Z +181.7s check 4 failed net::ERR_CONNECTION_REFUSED
+2026-12-23T07:55:24.264Z +181.7s browser log error: Failed to load resource: net::ERR_CONNECTION_REFUSED
+2026-12-23T07:55:24.269Z +181.8s PASS AC6 footer unreachable after backend stop: 59.9s (limit 70s)
+2026-12-23T07:55:24.305Z +181.8s same tab never reloaded=true navigations=1 visibility=visible
+2026-12-23T07:55:25.028Z +182.5s RESULT pass
