@@ -28,3 +28,6 @@ ship.by: engine
 ship.sum: 384852656
 learn.status: pending
 engine.last: handover 356791574 none
+links.pr: 36
+links.branch: feat/database-check-metric
+ci.result: skipped
