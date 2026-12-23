@@ -1,0 +1,30 @@
+task: 2026-12-23-upgrade-react-query
+kind: upgrade
+created: 2026-12-23
+requirement.status: agreed
+requirement.at: 2026-12-23
+requirement.by: user
+requirement.sum: 1222446963
+plan.status: approved
+plan.at: 2026-12-23
+plan.by: user
+plan.sum: 1078953066
+implement.status: done
+implement.at: 2026-12-23
+implement.by: engine
+implement.sum: 1376516081
+test.status: passed
+test.at: 2026-12-23
+test.by: engine
+test.sum: 3990846875
+review.status: cleared
+review.sources: 1 code-review security-review
+review.at: 2026-12-23
+review.by: engine
+review.sum: 3160704127
+ship.status: draft
+ship.at: 2026-12-23
+ship.by: engine
+ship.sum: 3592944600
+learn.status: pending
+engine.last: handover 146009239 none
