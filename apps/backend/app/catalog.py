@@ -14,6 +14,7 @@ class Dish:
     vegetarian: bool
     price_min: int | None
     price_max: int | None
+    spice_level: int
 
 
 @dataclass(frozen=True)

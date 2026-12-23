@@ -21,9 +21,11 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import Label
 
 from app.catalog import Restaurant
+from app.db import get_engine
 
 metadata = MetaData()
 
@@ -63,6 +65,7 @@ dishes = Table(
     Column("vegetarian", Boolean, nullable=False),
     Column("price_min", Integer),
     Column("price_max", Integer),
+    Column("spice_level", Integer, nullable=False),
     Column("hidden", Boolean, nullable=False),
 )
 
@@ -77,6 +80,21 @@ class WriteCounts:
     dishes_added: int
     dishes_updated: int
     dishes_hidden: int
+
+
+@dataclass(frozen=True)
+class DishRecord:
+    id: int
+    name: str
+    spice_level: int
+
+
+def get_dish(dish_id: int) -> DishRecord | None:
+    with Session(get_engine()) as session:
+        row = session.execute(
+            select(dishes.c.id, dishes.c.name, dishes.c.spice_level).where(dishes.c.id == dish_id)
+        ).one_or_none()
+    return None if row is None else DishRecord(*row)
 
 
 def stored_coordinates(connection: Connection) -> dict[str, tuple[float, float]]:
@@ -119,6 +137,7 @@ def write_catalog(connection: Connection, items: Sequence[Restaurant]) -> WriteC
                 vegetarian=dish.vegetarian,
                 price_min=dish.price_min,
                 price_max=dish.price_max,
+                spice_level=dish.spice_level,
                 hidden=False,
             )
             statement = statement.on_conflict_do_update(
@@ -128,6 +147,7 @@ def write_catalog(connection: Connection, items: Sequence[Restaurant]) -> WriteC
                     "vegetarian": statement.excluded.vegetarian,
                     "price_min": statement.excluded.price_min,
                     "price_max": statement.excluded.price_max,
+                    "spice_level": statement.excluded.spice_level,
                     "hidden": False,
                 },
             )

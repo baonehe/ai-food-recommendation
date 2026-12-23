@@ -1,0 +1,36 @@
+server on 127.0.0.1:56411, introspection off
+server on 127.0.0.1:33429, introspection off
+server on 127.0.0.1:44593, introspection off
+server on 127.0.0.1:39231, introspection off
+server on 127.0.0.1:58955, introspection off
+98 conflicting fields in 99 inline fragments: 2442 bytes -> 29.656 s, reply 33772524 bytes
+  first error: Fields 'a' conflict because subfields 'x' conflict because 'dbSchemaVersion' and '__typename' are different fields and s
+  health sent 0.2 s later -> 29.431 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  NOT HELD: refused within 1 s
+  NOT HELD: health is ok within 1 s
+334 unknown spreads in 99 inline fragments: 3357 bytes -> 2.897 s, reply 11374 bytes
+  first error: Unknown fragment 'f0'.
+  health sent 0.2 s later -> 2.699 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  NOT HELD: refused within 1 s
+  NOT HELD: health is ok within 1 s
+100 fields of 100 arguments: 59803 bytes -> 4.548 s, reply 13716 bytes
+  first error: Unknown argument 'a0' on field 'Query.health'.
+  health sent 0.2 s later -> 4.350 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  NOT HELD: refused within 1 s
+  NOT HELD: health is ok within 1 s
+50 fields of 100 list items in 40 inline fragments: 11024 bytes -> 20.887 s, reply 6774 bytes
+  first error: Unknown argument 'a' on field 'Query.health'.
+  health sent 0.2 s later -> 20.688 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  NOT HELD: refused within 1 s
+  NOT HELD: health is ok within 1 s
+98 conflicting fields after 62,400 line breaks: 64050 bytes -> 34.272 s, reply 355198 bytes
+  first error: Fields 'a' conflict because subfields 'x' conflict because 'dbSchemaVersion' and '__typename' are different fields and s
+  health sent 0.2 s later -> 34.073 s
+  ok: refused with BAD_REQUEST or HTTP 413
+  NOT HELD: refused within 1 s
+  NOT HELD: health is ok within 1 s
+FAIL: 5 of 15 expectations held

@@ -31,8 +31,8 @@ def test_rows_with_the_same_code_form_one_restaurant(
     assert restaurant.shifts == (Shift(360, 600), Shift(960, 1260))
     assert restaurant.note is None
     assert restaurant.dishes == (
-        Dish("Bún thử nghiệm", "Món nước", False, 40000, 55000),
-        Dish("Hủ tiếu thử nghiệm", "Món nước", True, 35000, None),
+        Dish("Bún thử nghiệm", "Món nước", False, 40000, 55000, 1),
+        Dish("Hủ tiếu thử nghiệm", "Món nước", True, 35000, None, 1),
     )
 
 
@@ -41,6 +41,23 @@ def test_numbers_written_as_text_are_read(header: list[str], make_row: RowFactor
 
     assert sheet.errors == ()
     assert sheet.restaurants[0].dishes[0].price_min == 40000
+
+
+@pytest.mark.parametrize(("value", "level"), [(0, 0), (3, 3), ("2", 2), (2.0, 2)])
+def test_a_spice_level_is_read_as_a_whole_number(
+    header: list[str], make_row: RowFactory, value: object, level: int
+) -> None:
+    sheet = parse_sheet([header, make_row(do_cay=value)])
+
+    assert sheet.errors == ()
+    stored = sheet.restaurants[0].dishes[0].spice_level
+    assert (stored, type(stored)) == (level, int)
+
+
+def test_a_boolean_spice_level_is_refused(header: list[str], make_row: RowFactory) -> None:
+    errors = parse_sheet([header, make_row(do_cay=True)]).errors
+
+    assert errors == (RowError(2, "do_cay", "must be a number"),)
 
 
 def test_empty_hours_and_prices_mean_unknown(header: list[str], make_row: RowFactory) -> None:

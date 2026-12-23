@@ -32,8 +32,8 @@ FIRST = Restaurant(
     style="Bình dân",
     note=None,
     dishes=(
-        Dish("Bún thử nghiệm", "Món nước", False, 40000, 55000),
-        Dish("Cơm thử nghiệm", "Cơm", False, None, None),
+        Dish("Bún thử nghiệm", "Món nước", False, 40000, 55000, 1),
+        Dish("Cơm thử nghiệm", "Cơm", False, None, None, 0),
     ),
 )
 SECOND = replace(
@@ -43,7 +43,7 @@ SECOND = replace(
     lat=None,
     lng=None,
     shifts=None,
-    dishes=(Dish("Bánh mì thử nghiệm", "Bánh mì", True, 20000, None),),
+    dishes=(Dish("Bánh mì thử nghiệm", "Bánh mì", True, 20000, None, 2),),
 )
 
 
@@ -149,6 +149,36 @@ def test_a_first_import_adds_restaurants_shifts_and_dishes(connection: Connectio
     }
     assert shift_state(connection) == [(360, 600), (960, 1260)]
     assert stored_coordinates(connection) == {"quan-thu-nghiem-01": (10.78, 106.69)}
+
+
+def level_state(connection: Connection) -> dict[str, int]:
+    rows = connection.execute(select(dishes.c.name, dishes.c.spice_level))
+    return {name: level for name, level in rows}
+
+
+def test_each_import_stores_the_levels_of_its_file(connection: Connection) -> None:
+    write_catalog(connection, [FIRST, SECOND])
+    assert level_state(connection) == {
+        "Bún thử nghiệm": 1,
+        "Cơm thử nghiệm": 0,
+        "Bánh mì thử nghiệm": 2,
+    }
+    changed = replace(
+        FIRST,
+        dishes=(
+            replace(FIRST.dishes[0], spice_level=3),
+            replace(FIRST.dishes[1], spice_level=2),
+        ),
+    )
+    plain = replace(SECOND, dishes=(replace(SECOND.dishes[0], spice_level=0),))
+
+    write_catalog(connection, [changed, plain])
+
+    assert level_state(connection) == {
+        "Bún thử nghiệm": 3,
+        "Cơm thử nghiệm": 2,
+        "Bánh mì thử nghiệm": 0,
+    }
 
 
 def test_a_reimport_updates_in_place_and_replaces_shifts(connection: Connection) -> None:

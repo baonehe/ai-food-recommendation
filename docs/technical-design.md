@@ -31,7 +31,7 @@ erDiagram
 | --- | --- | --- |
 | `restaurants` | `id` bigint PK, `code` text unique, `name` text, `address` text, `ward` text, `old_district` text null, `lat` double null, `lng` double null, `style` text, `hours_known` bool, `note` text null, `hidden` bool, `updated_at` timestamptz | `code` is `ma_quan`. `hidden` is set when a new import lacks the code |
 | `opening_shifts` | `restaurant_id` FK, `opens_min` int, `closes_min` int | Minutes from midnight, 0 to 1440. `closes_min <= opens_min` means the shift passes midnight. "24/24" is 0 to 1440. No row and `hours_known = false` means unknown |
-| `dishes` | `id` bigint PK, `restaurant_id` FK, `name` text, `dish_type` text, `vegetarian` bool, `price_min` int null, `price_max` int null, `hidden` bool | Unique on `restaurant_id, name`. Prices in VND |
+| `dishes` | `id` bigint PK, `restaurant_id` FK, `name` text, `dish_type` text, `vegetarian` bool, `price_min` int null, `price_max` int null, `spice_level` int not null, `hidden` bool | Unique on `restaurant_id, name`. Prices in VND. `spice_level` is from 0 to 3 |
 | `profiles` | `user_id` uuid PK, `max_radius_km` numeric default 3, `default_wards` text[], `default_old_districts` text[], at least one of the two not empty, `budget_vnd` int, `preferred_dish_types` text[], `preferred_styles` text[], `avoided_foods` text[], `vegetarian` bool, `updated_at` timestamptz | One row per account |
 | `chat_sessions` | `id` uuid PK, `user_id` uuid, `started_at` timestamptz | |
 | `chat_messages` | `id` bigint PK, `session_id` FK, `role` text (`user`, `assistant`), `text` text, `dish_ids` bigint[], `mode` text null (`agent`, `fallback`), `created_at` timestamptz | Cards are rebuilt from `dish_ids` when read, so a hidden dish still shows |
@@ -45,7 +45,16 @@ Days and months for limits and history use Vietnam time, UTC+7 with no daylight 
 
 ## GraphQL contract
 
-The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails.
+The existing fields `health`, `appInfo`, `appMeta`, `appVersion`, and the `server*` fields stay. The MVP adds the types below. `databaseReachable` is public: it runs `select 1` and returns `false`, with no entry in `errors`, when the database does not answer within 8 seconds or the check fails. `dish` is public until M3: it returns one dish, hidden or not, by its id.
+
+Every request has limits, because one costly request would block all the others:
+
+- A query over 1,000 tokens, or over 100 parts together, is refused with `BAD_REQUEST`. A part is a field, a fragment spread, an inline fragment, an argument, a list or object literal, or an item in one.
+- A query whose repeated fields need more than 5,000 comparisons is refused with `BAD_REQUEST`.
+- A POST body over 65,536 bytes gets HTTP status 413, and a WebSocket message over that size closes the connection.
+- An entry in `errors` has no `locations`, except for a syntax error. A message with the code `BAD_REQUEST` that names a problem in the query is cut at 1,000 characters.
+
+Pattern 11 of `docs/architecture/backend.md` gives the reason for each limit. A new kind of cost needs a new measurement.
 
 ```graphql
 type Query {
@@ -54,6 +63,13 @@ type Query {
   chatSession(id: ID!): ChatSession
   history: [Choice!]!
   databaseReachable: Boolean!
+  dish(id: ID!): Dish
+}
+
+type Dish {
+  id: ID!
+  name: String!
+  spiceLevel: Int!
 }
 
 type Mutation {
@@ -160,7 +176,7 @@ Errors keep the current format: an entry in `errors` with `extensions.code`, and
 
 | Code | When |
 | --- | --- |
-| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token, except the public `databaseReachable` |
+| `UNAUTHENTICATED` | No token, or the token fails verification. Every new field needs a token, except the public `databaseReachable`, and `dish`, which is public until M3 |
 | `PROFILE_REQUIRED` | `startChatSession` or `sendMessage` before `saveProfile` |
 | `NOT_FOUND` | A session, choice, or dish that does not exist or belongs to another account. The two cases are not told apart |
 | `BAD_REQUEST` | Input that fails validation, including `chooseDish` on a dish not suggested in that session |

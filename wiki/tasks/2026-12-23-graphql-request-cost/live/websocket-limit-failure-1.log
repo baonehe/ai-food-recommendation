@@ -1,0 +1,19 @@
+/opt/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 36333 --ws-max-size 65536 --log-level critical
+WebSocket message of 65537 bytes, compression None
+  0.000 s, close frame: 1009 (message too big) frame with 65537 bytes exceeds limit of 65536 bytes
+  ok: the connection is closed with 1009
+  ok: closed within 1 s
+  health afterwards -> 0.002 s, HTTP 200, {"data":{"health":"ok"}}
+  ok: health is ok within 1 s
+WebSocket message of 65537 bytes, compression deflate
+  0.001 s, close frame: 1009 (message too big) frame exceeds limit of 65536 bytes
+  ok: the connection is closed with 1009
+  ok: closed within 1 s
+  health afterwards -> 0.003 s, HTTP 200, {"data":{"health":"ok"}}
+  ok: health is ok within 1 s
+POST body of 65537 bytes -> 0.001 s, HTTP 413, Content Too Large
+  ok: refused with HTTP 413
+  ok: refused within 1 s
+  health afterwards -> 0.002 s, HTTP 200, {"data":{"health":"ok"}}
+  ok: health is ok within 1 s
+PASS: 9 of 9 expectations held

@@ -1,0 +1,40 @@
+scratch database test_43442b2e81f84d38ab14038698d3c55b created
+import catalog-5c41adcbeece45c78d26edeec397470d.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món không cay', 'do_cay': 0}
+  row 3: {'ten_mon': 'Món ít cay', 'do_cay': 1}
+  row 4: {'ten_mon': 'Món cay vừa', 'do_cay': 2}
+  row 5: {'ten_mon': 'Món rất cay', 'do_cay': 3}
+  exit 0
+  | restaurants: 1 added, 0 updated, 0 hidden
+  | dishes: 4 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: the valid import exits 0
+rows before: {'restaurants': 1, 'opening_shifts': 2, 'dishes': 4}
+  ok: the database holds 4 dishes
+import catalog-3c4c171e506f4243974ff58460a2b2f3.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món 1', 'do_cay': None}
+  row 3: {'ten_mon': 'Món 2', 'do_cay': 'cay'}
+  row 4: {'ten_mon': 'Món 3', 'do_cay': 1.5}
+  row 5: {'ten_mon': 'Món 4', 'do_cay': -1}
+  row 6: {'ten_mon': 'Món 5', 'do_cay': 4}
+  row 7: {'ten_mon': 'Món không cay', 'do_cay': 3}
+  exit 1
+  | row 2, do_cay: is required
+  | row 3, do_cay: must be a number
+  | row 4, do_cay: must be a whole number
+  | row 5, do_cay: must be between 0 and 3
+  | row 6, do_cay: must be between 0 and 3
+  | 5 problems found. Nothing was imported.
+  ok: the import exits non-zero
+  ok: one line per invalid row, with its number, column and reason
+  ok: every row of the database is unchanged
+import catalog-c2a22e7dde774eefa55b68a314362009.xlsx --no-geocode
+  row 2: {'ten_mon': 'Món mới'}
+  exit 1
+  | row 1, sheet: missing columns: do_cay
+  | 1 problems found. Nothing was imported.
+  ok: the import without the column exits non-zero
+  ok: missing columns: do_cay is printed
+  ok: every row of the database is unchanged
+  ok: scratch database test_43442b2e81f84d38ab14038698d3c55b dropped
+PASS: 9 of 9 expectations held

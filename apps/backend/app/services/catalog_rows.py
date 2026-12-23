@@ -29,6 +29,7 @@ COLUMNS: tuple[str, ...] = (
     "gia_min",
     "gia_max",
     "chay",
+    "do_cay",
     "ghi_chu",
 )
 
@@ -36,6 +37,7 @@ CODE_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SHIFT_PATTERN = re.compile(r"(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})")
 MIN_PRICE = 1_000
 MAX_PRICE = 10_000_000
+MAX_SPICE_LEVEL = 3
 
 T = TypeVar("T")
 
@@ -171,6 +173,17 @@ def price_of(value: object) -> int | None:
     return int(result)
 
 
+def spice_level_of(value: object) -> int:
+    result = number_of(value)
+    if result is None:
+        raise ValueError("is required")
+    if not result.is_integer():
+        raise ValueError("must be a whole number")
+    if not 0 <= result <= MAX_SPICE_LEVEL:
+        raise ValueError(f"must be between 0 and {MAX_SPICE_LEVEL}")
+    return int(result)
+
+
 def vegetarian_of(value: object) -> bool:
     result = text_of(value)
     if result not in ("co", "khong"):
@@ -266,6 +279,7 @@ def _read_row(reader: _RowReader) -> tuple[str, _RestaurantFields, Dish] | None:
         vegetarian=reader.read("chay", vegetarian_of, False),
         price_min=reader.read("gia_min", price_of, None),
         price_max=reader.read("gia_max", price_of, None),
+        spice_level=reader.read("do_cay", spice_level_of, 0),
     )
     _check_coordinates(reader, restaurant)
     _check_prices(reader, dish)
