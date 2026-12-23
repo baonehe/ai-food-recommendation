@@ -1,0 +1,2 @@
+id abc, HTTP 200
+{"data":{"dish":null},"errors":[{"message":"Invalid id","path":["dish"],"extensions":{"code":"BAD_REQUEST"}}]}

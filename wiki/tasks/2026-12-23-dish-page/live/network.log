@@ -1,0 +1,7 @@
+2026-12-23T08:43:21.494Z PASS /dishes/990099 with no answer shows the generic text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["Something went wrong. Try again in a moment."],"images":0}
+2026-12-23T08:43:21.500Z PASS network-990099 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:21.548Z PASS network-990099 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:21.747Z PASS /dishes/abc with no answer shows the generic text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["Something went wrong. Try again in a moment."],"images":0}
+2026-12-23T08:43:21.751Z PASS network-abc at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:21.798Z PASS network-abc at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:21.881Z RESULT pass

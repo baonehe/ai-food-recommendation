@@ -15,12 +15,15 @@ import * as types from "./graphql";
 type Documents = {
   "query AppInfo {\n  appInfo {\n    dbSchemaVersion\n  }\n}": typeof types.AppInfoDocument;
   "query DatabaseStatus {\n  databaseReachable\n}": typeof types.DatabaseStatusDocument;
+  "query Dish($id: ID!) {\n  dish(id: $id) {\n    name\n    spiceLevel\n  }\n}": typeof types.DishDocument;
 };
 const documents: Documents = {
   "query AppInfo {\n  appInfo {\n    dbSchemaVersion\n  }\n}":
     types.AppInfoDocument,
   "query DatabaseStatus {\n  databaseReachable\n}":
     types.DatabaseStatusDocument,
+  "query Dish($id: ID!) {\n  dish(id: $id) {\n    name\n    spiceLevel\n  }\n}":
+    types.DishDocument,
 };
 
 /**
@@ -35,6 +38,12 @@ export function graphql(
 export function graphql(
   source: "query DatabaseStatus {\n  databaseReachable\n}",
 ): typeof import("./graphql").DatabaseStatusDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "query Dish($id: ID!) {\n  dish(id: $id) {\n    name\n    spiceLevel\n  }\n}",
+): typeof import("./graphql").DishDocument;
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

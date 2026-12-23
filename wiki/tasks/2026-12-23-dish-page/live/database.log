@@ -1,0 +1,6 @@
+2026-12-23T08:43:22.540Z database stopped
+2026-12-23T08:43:22.981Z PASS a stopped database shows the database text: {"heading":null,"lang":null,"level":null,"status":[],"alert":["The database is unavailable. Try again in a moment."],"images":0}
+2026-12-23T08:43:22.984Z PASS database-down at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:23.016Z PASS database-down at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:23.420Z PASS the database runs again: true
+2026-12-23T08:43:23.444Z RESULT pass

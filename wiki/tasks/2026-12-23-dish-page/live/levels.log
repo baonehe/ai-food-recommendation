@@ -1,0 +1,17 @@
+2026-12-23T08:43:14.727Z inserted temporary rows, count=5
+2026-12-23T08:43:15.875Z PASS /dishes/990010 shows its name and "Spice level: not spicy": {"heading":"Phở bò tái","lang":"vi","level":"Spice level: not spicy","status":[],"alert":[],"images":0}
+2026-12-23T08:43:15.878Z PASS level-990010 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:15.917Z PASS level-990010 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.234Z PASS /dishes/990011 shows its name and "Spice level: mild": {"heading":"Bún chả Hà Nội","lang":"vi","level":"Spice level: mild","status":[],"alert":[],"images":0}
+2026-12-23T08:43:16.236Z PASS level-990011 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.282Z PASS level-990011 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.494Z PASS /dishes/990012 shows its name and "Spice level: medium": {"heading":"Bún bò Huế","lang":"vi","level":"Spice level: medium","status":[],"alert":[],"images":0}
+2026-12-23T08:43:16.496Z PASS level-990012 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.531Z PASS level-990012 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.722Z PASS /dishes/990013 shows its name and "Spice level: very spicy": {"heading":"<img src=x onerror=alert(1)> Mì cay","lang":"vi","level":"Spice level: very spicy","status":[],"alert":[],"images":0}
+2026-12-23T08:43:16.724Z PASS level-990013 at 375px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.765Z PASS level-990013 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-23T08:43:16.804Z PASS the id of the address is the id sent: [{"id":"990010"},{"id":"990011"},{"id":"990012"},{"id":"990013"}]
+2026-12-23T08:43:16.804Z PASS no script of a dish name ran: 0
+2026-12-23T08:43:17.040Z PASS temporary rows deleted: "0"
+2026-12-23T08:43:17.069Z RESULT pass

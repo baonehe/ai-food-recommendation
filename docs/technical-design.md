@@ -268,6 +268,7 @@ sequenceDiagram
 | `/` | Chat with Baozi, dish cards, "Chọn", "Chat mới". `?session=<id>` names the current session, so a reload keeps it |
 | `/profile` | Edit the profile |
 | `/history` | Choices, delete one or all |
+| `/dishes/[id]` | One dish's name and its spice level in words |
 
 Forms use React Hook Form and Zod. The GraphQL client adds the Supabase access token as `Authorization: Bearer`, so the backend CORS allow list adds the `authorization` header. Location comes from the browser on each message and is never stored.
 

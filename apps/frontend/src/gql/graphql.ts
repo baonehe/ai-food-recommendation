@@ -16,6 +16,12 @@ export type DatabaseStatusQueryVariables = Exact<{ [key: string]: never }>;
 
 export type DatabaseStatusQuery = { databaseReachable: boolean };
 
+export type DishQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type DishQuery = { dish: { name: string; spiceLevel: number } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -52,3 +58,11 @@ export const DatabaseStatusDocument = new TypedDocumentString(`
   DatabaseStatusQuery,
   DatabaseStatusQueryVariables
 >;
+export const DishDocument = new TypedDocumentString(`
+    query Dish($id: ID!) {
+  dish(id: $id) {
+    name
+    spiceLevel
+  }
+}
+    `) as unknown as TypedDocumentString<DishQuery, DishQueryVariables>;

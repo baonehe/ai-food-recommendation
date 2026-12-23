@@ -9,6 +9,7 @@ To pause a task, run `/baozi-task close <task> "<reason>"`, and `/baozi-task ope
 - [2026-12-23-upgrade-react-query](2026-12-23-upgrade-react-query/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-23-introspection-depth](2026-12-23-introspection-depth/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-23-graphql-request-cost](2026-12-23-graphql-request-cost/requirement.md) · shipped · next `/baozi-learn`
+- [2026-12-23-dish-page](2026-12-23-dish-page/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-23-database-check-metric](2026-12-23-database-check-metric/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-22-untrack-next-env](2026-12-22-untrack-next-env/summary.md) · shipped
 - [2026-12-22-dish-spice-level](2026-12-22-dish-spice-level/requirement.md) · shipped · next `/baozi-learn`
