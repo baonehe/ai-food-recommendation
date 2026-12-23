@@ -113,6 +113,9 @@ The third command ran apart from the full suite, which does not include it. `Tes
 
 Reached: browser, headless google-chrome driven over the DevTools protocol by `live/drive.mjs`. The developer ran the script on 2026-12-23. An agent that did not write the code judged its logs and 7 of its screenshots, and opened no browser.
 
+- Second live round, at the commit `ff4aeca`: it called the API again and fetched the served HTML of `/dishes/990099`, which holds "Loading…" in a `role=status` element.
+- The second round opened no browser, because the project owner asked that `live/drive.mjs` not run again. Every other line of this section comes from the first round.
+- `page.tsx` has a newer modification time than the first round. Its content is the same as in the tree `fb2f4cc` that the review read, as is the rest of `apps/`, `docs/`, and `tests/`.
 - Value: the levels 0 to 3 each show the name and the right "Spice level:" line. A name that holds an `<img onerror>` tag shows as plain text.
 - Loading: a held request shows "Loading…" in one `role=status` element, and the dish replaces it after release.
 - Missing or invalid id: `990099`, `abc`, `0`, `05`, and `9223372036854775808` each show "This dish does not exist." in one `role=alert` element.
@@ -141,8 +144,9 @@ Reached: browser, headless google-chrome driven over the DevTools protocol by `l
 - `dish-page-missing` failure: pass, exit - against -, evidence `wiki/tasks/2026-12-23-dish-page/live/missing.log`, commit `3981996`
 - `dish-page-network` failure: pass, exit - against -, evidence `wiki/tasks/2026-12-23-dish-page/live/network.log`, commit `3981996`
 - `dish-page-database` failure: pass, exit - against -, evidence `wiki/tasks/2026-12-23-dish-page/live/database.log`, commit `3981996`
-- `graphql-dish-not-found` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-23-dish-page/live/graphql-dish-not-found-failure-2.log`, commit `3981996`
-- `graphql-dish-bad-request` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-23-dish-page/live/graphql-dish-bad-request-failure-2.log`, commit `3981996`
+- `graphql-dish-not-found` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-23-dish-page/live/graphql-dish-not-found-failure-3.log`, commit `ff4aeca`
+- `graphql-dish-bad-request` failure: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-23-dish-page/live/graphql-dish-bad-request-failure-3.log`, commit `ff4aeca`
+- `dish-page-served` success: pass, exit 0 against 0, evidence `wiki/tasks/2026-12-23-dish-page/live/dish-page-served-success-1.log`, commit `ff4aeca`
 <!-- live:end -->
 
 ## Related

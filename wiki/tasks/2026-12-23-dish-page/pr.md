@@ -53,11 +53,11 @@ None.
 ## Test Result
 
 - full suite: pass (`docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test`), 355 pass, 0 fail: backend 295, frontend 60
-- `python3 tests/test_ci_workflow.py`: 9 pass, 0 fail. Lệnh này chạy riêng, vì lệnh full suite không gồm nó
+- `python3 tests/test_ci_workflow.py`: 9 pass, 0 fail ở bước test. Lệnh này chạy riêng, vì lệnh full suite không gồm nó. Lần bàn giao thứ hai không chạy lại nó, và nội dung `docs/` cùng `tests/` không đổi từ cây `fb2f4cc` mà review đã đọc
 - lint: pass (`ruff check`, `ruff format --check`, `mypy app`, `npm run lint`, `npm run format:check`, `npx tsc --noEmit`)
 - typecheck: not recorded, vì `mypy` và `tsc` đã nằm trong lệnh lint
 - build: pass (`docker compose exec -T frontend npm run build`)
-- Full check chạy lúc 2026-12-23T08:59:39Z, code không đổi từ đó
+- Full check chạy lại lúc 2026-12-23T09:08:29Z trên commit `ff4aeca`, code không đổi từ đó
 - Review 1 vòng: 🔴 0, 🟡 0, 🟢 1
 
 Chưa kiểm tra riêng độ lệch của codegen. `ci` chạy bước đó trên pull request.
@@ -71,10 +71,13 @@ Live check trên stack local. Developer chạy `live/drive.mjs` bằng Chrome he
 | Id `990099`, `abc`, `0`, `05`, `9223372036854775808` | "This dish does not exist." | `live/missing.log` |
 | Không có mạng | "Something went wrong. Try again in a moment." | `live/network.log` |
 | Dừng Postgres | "The database is unavailable. Try again in a moment." | `live/database.log` |
-| API với id `990099` | `NOT_FOUND` | `live/graphql-dish-not-found-failure-2.log` |
-| API với id `abc` | `BAD_REQUEST` | `live/graphql-dish-bad-request-failure-2.log` |
+| API với id `990099`, gọi lại trên commit `ff4aeca` | `NOT_FOUND` | `live/graphql-dish-not-found-failure-3.log` |
+| API với id `abc`, gọi lại trên commit `ff4aeca` | `BAD_REQUEST` | `live/graphql-dish-bad-request-failure-3.log` |
+| HTML server trả về cho `/dishes/990099`, trên commit `ff4aeca` | HTTP 200, "Loading…" với `role=status` | `live/dish-page-served-success-1.log` |
 
-Hai lần gọi API đầu tiên không nhận được trả lời, vì dùng cổng 8000 trên máy host, nơi không có gì lắng nghe. Hai lần sau chạy bên trong container backend.
+Hai lần gọi API đầu tiên không nhận được trả lời, vì dùng cổng 8000 trên máy host, nơi không có gì lắng nghe. Các lần sau chạy bên trong container.
+
+Năm drive trên trình duyệt có trước commit `ff4aeca` và không chạy lại, theo yêu cầu của chủ dự án. Nội dung `apps/`, `docs/` và `tests/` của commit đó giống hệt cây `fb2f4cc` mà review đã đọc.
 
 Các đường dẫn `live/` nằm trong `wiki/tasks/2026-12-23-dish-page/`.
 
@@ -86,6 +89,7 @@ Chưa test hoặc chưa xác minh:
 - Not verified: AC5, câu đó được đọc lên như một alert khi id không hợp lệ, cần công nghệ hỗ trợ để xác nhận
 - Not verified: kiểm tra accessibility tự động, vì `wiki/CONVENTIONS.md` chưa ghi công cụ nào
 - Not verified: console của trình duyệt, vì `live/drive.mjs` không đọc nó
+- Not verified: trang trên trình duyệt ở đúng commit `ff4aeca`, vì `live/drive.mjs` không chạy lại sau commit này
 - Not verified: AC3 trên trình duyệt khi trả lời không có món, khi level nằm ngoài 0 đến 3, hoặc khi hết giờ chờ. Unit test che hai trường hợp đầu ở trang này
 - Ảnh chụp có huy hiệu "1 Insight" của Next.js ở chế độ dev, chưa ai mở ra xem. Nó có thể báo phiên bản Next.js có lỗ hổng đã biết, nên cần mở ra trước khi release
 - Gợi ý 🟢 còn mở của review: `respondWith` trong `apps/frontend/src/app/dishes/[id]/page.test.tsx:26-32` lặp lại helper của `apps/frontend/src/app/page.test.tsx:35-41`. Nên tách ra khi có test thứ ba cần tới
