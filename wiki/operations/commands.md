@@ -1,6 +1,6 @@
 # Commands
 
-Created: 2026-11-03 · Updated: 2026-11-11
+Created: 2026-11-03 · Updated: 2026-12-24
 
 ## The command that starts the app locally, and the port it binds
 
@@ -45,6 +45,13 @@ The import reads a cleaned `.xlsx` file in the template from `docs/PRD.md`. Put 
 
     import: docker compose exec backend uv run python -m app.importer imports/<file>.xlsx
     import without geocoding: docker compose exec backend uv run python -m app.importer imports/<file>.xlsx --no-geocode
+
+| Exit code | Meaning | What to do |
+| --- | --- | --- |
+| 0 | The import wrote the whole file | Nothing |
+| 1 | A row is invalid, with one line per problem, or another error ended the import with a traceback | Fix the file, or read the traceback |
+| 2 | The import cannot read the file, or the command's arguments are wrong | Check the path and the arguments |
+| 3 | The database is unavailable, or was lost during the import | Start the database, check `DATABASE_URL`, and run the same file again |
 
 ## Related
 

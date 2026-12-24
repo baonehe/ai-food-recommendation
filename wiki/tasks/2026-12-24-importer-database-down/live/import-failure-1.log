@@ -1,0 +1,122 @@
+the database address is a closed port
+import catalog.xlsx --no-geocode, changes {}
+  exit 1
+  | Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 149, in __init__
+  |     self._dbapi_connection = engine.raw_connection()
+  |                              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3299, in raw_connection
+  |     return self.pool.connect()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 445, in connect
+  |     return _ConnectionFairy._checkout(self)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1324, in _checkout
+  |     fairy = _ConnectionRecord.checkout(pool)
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 709, in checkout
+  |     rec = pool._do_get()
+  |           ^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+  |     with util.safe_reraise():
+  |          ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+  |     raise exc_value.with_traceback(exc_tb)
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 174, in _do_get
+  |     return self._create_connection()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 386, in _create_connection
+  |     return _ConnectionRecord(self)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 671, in __init__
+  |     self.__connect()
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 916, in __connect
+  |     with util.safe_reraise():
+  |          ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+  |     raise exc_value.with_traceback(exc_tb)
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 912, in __connect
+  |     self.dbapi_connection = connection = pool._invoke_creator(self)
+  |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py", line 645, in connect
+  |     return dialect.connect(*cargs_tup, **cparams)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 869, in connect
+  |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/psycopg/connection.py", line 126, in connect
+  |     raise last_ex.with_traceback(None)
+  | psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 60461 failed: Connection refused
+  | 	Is the server running on that host and accepting TCP/IP connections?
+  | 
+  | The above exception was the direct cause of the following exception:
+  | 
+  | Traceback (most recent call last):
+  |   File "<frozen runpy>", line 198, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/[hidden]/[hidden]/importer.py", line 75, in <module>
+  |     raise SystemExit(main())
+  |                      ^^^^^^
+  |   File "/[hidden]/[hidden]/importer.py", line 48, in main
+  |     with engine.connect() as connection:
+  |          ^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3275, in connect
+  |     return self._connection_cls(self)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 151, in __init__
+  |     Connection._handle_dbapi_exception_noconnection(
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2432, in _handle_dbapi_exception_noconnection
+  |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 149, in __init__
+  |     self._dbapi_connection = engine.raw_connection()
+  |                              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3299, in raw_connection
+  |     return self.pool.connect()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 445, in connect
+  |     return _ConnectionFairy._checkout(self)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1324, in _checkout
+  |     fairy = _ConnectionRecord.checkout(pool)
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 709, in checkout
+  |     rec = pool._do_get()
+  |           ^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+  |     with util.safe_reraise():
+  |          ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+  |     raise exc_value.with_traceback(exc_tb)
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 174, in _do_get
+  |     return self._create_connection()
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 386, in _create_connection
+  |     return _ConnectionRecord(self)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 671, in __init__
+  |     self.__connect()
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 916, in __connect
+  |     with util.safe_reraise():
+  |          ^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+  |     raise exc_value.with_traceback(exc_tb)
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 912, in __connect
+  |     self.dbapi_connection = connection = pool._invoke_creator(self)
+  |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py", line 645, in connect
+  |     return dialect.connect(*cargs_tup, **cparams)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 869, in connect
+  |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/psycopg/connection.py", line 126, in connect
+  |     raise last_ex.with_traceback(None)
+  | sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "127.0.0.1", port 60461 failed: Connection refused
+  | 	Is the server running on that host and accepting TCP/IP connections?
+  | (Background on this error at: https://sqlalche.me/e/21/e3q8)
+  NOT HELD: exits 3
+  NOT HELD: prints one line
+  NOT HELD: says the database is unavailable
+  NOT HELD: prints no traceback
+  ok: prints no password
+FAIL: 1 of 5 expectations held

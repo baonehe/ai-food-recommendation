@@ -1,6 +1,6 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-12-18
+Created: 2026-11-03 · Updated: 2026-12-24
 
 > [!SUMMARY]
 > Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
@@ -49,7 +49,7 @@ Source: `docs/engineering-playbook.md`, Steps 2 and 4 and the project-wide rules
 
 The GraphQL endpoint turns every error into an entry in `errors`, with its code in `errors[].extensions.code`. A raw exception message never reaches the user. The frontend writes the text the user sees from that code.
 
-The Excel import script has no such boundary. It runs in a terminal and reports errors there, to the person who ran it.
+The Excel import script runs in a terminal and reports errors there, to the person who ran it. An unavailable database becomes one fixed line without the driver's message, and exit code 3. Any other database error leaves the script as a traceback. `operations/commands.md` lists the exit codes.
 
 ## Which fields must never appear in a log line
 

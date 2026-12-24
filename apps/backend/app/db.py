@@ -2,6 +2,7 @@ import os
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 
 def get_database_url() -> str:
@@ -19,3 +20,10 @@ def get_engine() -> Engine:
         },
         pool_pre_ping=True,
     )
+
+
+def is_unavailable(error: DBAPIError) -> bool:
+    never_connected = (
+        isinstance(error, OperationalError) and getattr(error.orig, "sqlstate", None) is None
+    )
+    return error.connection_invalidated or never_connected
