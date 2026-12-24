@@ -1,0 +1,10 @@
+the database address is a closed port
+import catalog.xlsx --no-geocode, changes {}
+  exit 3
+  | database unavailable: check that it is running and that DATABASE_URL is correct
+  ok: exits 3
+  ok: prints one line
+  ok: says the database is unavailable
+  ok: prints no traceback
+  ok: prints no password
+PASS: 5 of 5 expectations held

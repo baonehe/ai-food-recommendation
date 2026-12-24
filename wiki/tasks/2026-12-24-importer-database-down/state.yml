@@ -1,0 +1,32 @@
+task: 2026-12-24-importer-database-down
+kind: fix
+created: 2026-12-24
+requirement.status: agreed
+requirement.at: 2026-12-24
+requirement.by: user
+requirement.sum: 1938149511
+plan.status: approved
+plan.at: 2026-12-24
+plan.by: user
+plan.sum: 1505038983
+implement.status: done
+implement.at: 2026-12-24
+implement.by: engine
+implement.sum: 133695374
+test.status: passed
+test.at: 2026-12-24
+test.by: engine
+test.sum: 8647040
+review.status: cleared
+review.sources: 2 code-review security-review
+review.at: 2026-12-24
+review.by: engine
+review.rounds: 1
+review.sum: 2395857040
+ship.status: draft
+ship.at: 2026-12-24
+ship.by: engine
+ship.sum: 3310194618
+learn.status: pending
+engine.last: handover 3832969338 none
+engine.picked: live live-before.tsv holds the import success and failure drives from before the fix, and neither has run again on the fixed code

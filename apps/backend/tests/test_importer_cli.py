@@ -1,3 +1,8 @@
+import os
+import select
+import socket
+import socketserver
+import struct
 import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -15,6 +20,7 @@ from app.catalog import Restaurant
 from app.db import get_engine
 from app.repositories import catalog as catalog_repository
 from app.repositories.catalog import WriteCounts
+from app.services import catalog_import
 
 
 class FakeEngine:
@@ -289,24 +295,196 @@ def test_an_import_into_an_older_database_fails(
         assert catalog_rows_stored() == [[], [], []]
 
 
-@pytest.mark.parametrize("failure", ["stopped", "wrong_password"])
+@pytest.mark.parametrize(
+    "broken_parts",
+    [
+        {"host": "127.0.0.1", "port": 1},
+        {"password": "wrong-password"},
+        {"database": "no_such_database"},
+    ],
+    ids=["stopped", "wrong password", "missing database"],
+)
 def test_an_import_without_a_usable_database_fails(
     migrated_database: str,
     header: list[str],
     make_row: RowFactory,
     write_workbook: WorkbookWriter,
-    failure: str,
+    broken_parts: dict[str, Any],
 ) -> None:
     seed_one_dish()
     before = catalog_rows_stored()
     path = write_workbook([header, make_row(do_cay=0)])
-    url = make_url(migrated_database)
-    broken = url.set(port=1) if failure == "stopped" else url.set(password="wrong-password")
+    broken = make_url(migrated_database).set(**broken_parts)
 
     completed = run_module(
         broken.render_as_string(hide_password=False), "app.importer", str(path), "--no-geocode"
     )
 
-    assert completed.returncode != 0
-    assert "OperationalError" in completed.stderr
+    assert completed.stderr == (
+        "database unavailable: check that it is running and that DATABASE_URL is correct\n"
+    )
+    assert completed.stdout == ""
+    assert completed.returncode == 3
     assert catalog_rows_stored() == before
+
+
+@contextmanager
+def server_connection(url: str) -> Iterator[Connection]:
+    engine = create_engine(make_url(url).set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with engine.connect() as connection:
+        yield connection
+    engine.dispose()
+
+
+def end_session(server: Connection, connection: Connection) -> None:
+    pid = connection.execute(text("select pg_backend_pid()")).scalar_one()
+    ended = server.execute(text("select pg_terminate_backend(:pid, 5000)"), {"pid": pid})
+    assert ended.scalar_one() is True
+
+
+@pytest.mark.parametrize("moment", ["read", "between", "write"])
+def test_an_import_that_loses_the_database_writes_nothing(
+    migrated_database: str,
+    header: list[str],
+    make_row: RowFactory,
+    write_workbook: WorkbookWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    moment: str,
+) -> None:
+    seed_one_dish()
+    before = catalog_rows_stored()
+    path = write_workbook([header, make_row(ten_mon="Món mới"), make_row(do_cay=0)])
+    database = make_url(migrated_database).database
+    stored_coordinates = catalog_repository.stored_coordinates
+    resolve_coordinates = catalog_import.resolve_coordinates
+    write_catalog = catalog_repository.write_catalog
+
+    with server_connection(migrated_database) as server:
+
+        def interrupted_read(connection: Connection) -> dict[str, tuple[float, float]]:
+            end_session(server, connection)
+            return stored_coordinates(connection)
+
+        def interrupted_resolve(*args: Any) -> Any:
+            server.execute(text(f'alter database "{database}" with allow_connections false'))
+            server.execute(
+                text(
+                    "select pg_terminate_backend(pid, 5000) from pg_stat_activity "
+                    "where datname = :database"
+                ),
+                {"database": database},
+            )
+            return resolve_coordinates(*args)
+
+        def interrupted_write(connection: Connection, items: Sequence[Restaurant]) -> WriteCounts:
+            write_catalog(connection, items)
+            end_session(server, connection)
+            return write_catalog(connection, items)
+
+        if moment == "read":
+            monkeypatch.setattr(catalog_repository, "stored_coordinates", interrupted_read)
+        elif moment == "between":
+            monkeypatch.setattr(catalog_import, "resolve_coordinates", interrupted_resolve)
+        else:
+            monkeypatch.setattr(catalog_repository, "write_catalog", interrupted_write)
+
+        exit_code = importer.main([str(path), "--no-geocode"])
+        server.execute(text(f'alter database "{database}" with allow_connections true'))
+
+    captured = capsys.readouterr()
+    assert captured.err == (
+        "database unavailable: check that it is running and that DATABASE_URL is correct\n"
+    )
+    assert captured.out == ""
+    assert exit_code == 3
+    assert catalog_rows_stored() == before
+
+
+class Pooler(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+
+    def __init__(self, database: tuple[str, int]) -> None:
+        super().__init__(("127.0.0.1", 0), PoolerSession)
+        self.database = database
+        self.database_lost = False
+
+
+class PoolerSession(socketserver.BaseRequestHandler):
+    server: Pooler
+
+    def handle(self) -> None:
+        with socket.create_connection(self.server.database) as database:
+            targets = {self.request: database, database: self.request}
+            while True:
+                for source in select.select(list(targets), [], [])[0]:
+                    data = source.recv(65536)
+                    if not data:
+                        return
+                    if source is self.request and self.server.database_lost:
+                        fields = b"SFATAL\0VFATAL\0CXX000\0Mdatabase connection lost\0\0"
+                        source.sendall(b"E" + struct.pack("!i", len(fields) + 4) + fields)
+                        return
+                    targets[source].sendall(data)
+
+
+@contextmanager
+def running_pooler(url: str) -> Iterator[tuple[Pooler, str]]:
+    database = make_url(url)
+    assert database.host is not None
+    with Pooler((database.host, database.port or 5432)) as pooler:
+        threading.Thread(target=pooler.serve_forever, daemon=True).start()
+        through_pooler = database.set(host="127.0.0.1", port=pooler.server_address[1])
+        try:
+            yield pooler, through_pooler.render_as_string(hide_password=False)
+        finally:
+            pooler.shutdown()
+
+
+def test_an_import_whose_pooler_loses_the_database_writes_nothing(
+    migrated_database: str,
+    header: list[str],
+    make_row: RowFactory,
+    write_workbook: WorkbookWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    seed_one_dish()
+    before = catalog_rows_stored()
+    path = write_workbook([header, make_row(ten_mon="Món mới"), make_row(do_cay=0)])
+    write_catalog = catalog_repository.write_catalog
+
+    with running_pooler(migrated_database) as (pooler, url), use_database(url):
+
+        def interrupted_write(connection: Connection, items: Sequence[Restaurant]) -> WriteCounts:
+            write_catalog(connection, items)
+            pooler.database_lost = True
+            return write_catalog(connection, items)
+
+        monkeypatch.setattr(catalog_repository, "write_catalog", interrupted_write)
+        exit_code = importer.main([str(path), "--no-geocode"])
+
+    captured = capsys.readouterr()
+    assert captured.err == (
+        "database unavailable: check that it is running and that DATABASE_URL is correct\n"
+    )
+    assert captured.out == ""
+    assert exit_code == 3
+    assert catalog_rows_stored() == before
+
+
+def test_an_invalid_file_is_reported_with_the_database_down(
+    header: list[str], make_row: RowFactory, write_workbook: WorkbookWriter
+) -> None:
+    path = write_workbook([header, make_row(do_cay=4)])
+    stopped = make_url(os.environ["DATABASE_URL"]).set(host="127.0.0.1", port=1)
+
+    completed = run_module(
+        stopped.render_as_string(hide_password=False), "app.importer", str(path), "--no-geocode"
+    )
+
+    assert completed.stderr.splitlines() == [
+        "row 2, do_cay: must be between 0 and 3",
+        "1 problems found. Nothing was imported.",
+    ]
+    assert completed.returncode == 1

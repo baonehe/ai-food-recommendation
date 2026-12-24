@@ -1,0 +1,16 @@
+scratch database test_21fe6b403723440693a284fdca6494cb created
+import catalog.xlsx --no-geocode, changes {}
+  exit 0
+  | restaurants: 1 added, 0 updated, 0 hidden
+  | dishes: 1 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  ok: a valid file exits 0
+  ok: a valid file prints its counts
+import catalog.xlsx --no-geocode, changes {'do_cay': 4}
+  exit 1
+  | row 2, do_cay: must be between 0 and 3
+  | 1 problems found. Nothing was imported.
+  ok: an invalid row exits 1
+  ok: an invalid row is named
+scratch database test_21fe6b403723440693a284fdca6494cb dropped
+PASS: 4 of 4 expectations held

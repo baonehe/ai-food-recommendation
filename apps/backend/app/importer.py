@@ -4,7 +4,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.db import get_engine
+from sqlalchemy.exc import DBAPIError
+
+from app.db import get_engine, is_unavailable
 from app.geocoding import DEFAULT_USER_AGENT, NominatimGeocoder
 from app.repositories import catalog as catalog_repository
 from app.services import catalog_import
@@ -45,13 +47,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         else NominatimGeocoder(os.environ.get("NOMINATIM_USER_AGENT") or DEFAULT_USER_AGENT)
     )
     engine = get_engine()
-    with engine.connect() as connection:
-        stored = catalog_repository.stored_coordinates(connection)
-    resolution = catalog_import.resolve_coordinates(
-        sheet.restaurants, stored, geocoder, print_progress
-    )
-    with engine.begin() as connection:
-        counts = catalog_repository.write_catalog(connection, resolution.restaurants)
+    try:
+        with engine.connect() as connection:
+            stored = catalog_repository.stored_coordinates(connection)
+        resolution = catalog_import.resolve_coordinates(
+            sheet.restaurants, stored, geocoder, print_progress
+        )
+        with engine.begin() as connection:
+            counts = catalog_repository.write_catalog(connection, resolution.restaurants)
+    except DBAPIError as error:
+        if not is_unavailable(error):
+            raise
+        print(
+            "database unavailable: check that it is running and that DATABASE_URL is correct",
+            file=sys.stderr,
+        )
+        return 3
 
     print(
         f"restaurants: {counts.restaurants_added} added, {counts.restaurants_updated} updated, "
