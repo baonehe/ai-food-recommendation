@@ -1,0 +1,14 @@
+task: 2026-12-24-home-app-version
+kind: feature
+created: 2026-12-24
+requirement.status: agreed
+requirement.at: 2026-12-24
+requirement.by: user
+requirement.sum: 3422127322
+plan.status: pending
+implement.status: pending
+test.status: pending
+review.status: pending
+ship.status: pending
+learn.status: pending
+abandoned: tier standard, so the trusted approval this run checks does not apply
