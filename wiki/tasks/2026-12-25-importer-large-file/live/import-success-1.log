@@ -1,0 +1,10 @@
+scratch database test_d269e8c11f574565b4226c41205a5100 created
+import a file of 65536 dishes with --no-geocode
+  exit 3 after 45.8 s
+  | database unavailable: check that it is running and that DATABASE_URL is correct
+  database answers: 0 visible dishes, 0 hidden dishes
+  NOT HELD: the import exits 0
+  NOT HELD: does not say the database is unavailable
+  NOT HELD: every dish of the file is stored
+scratch database test_d269e8c11f574565b4226c41205a5100 dropped
+FAIL: 0 of 3 expectations held

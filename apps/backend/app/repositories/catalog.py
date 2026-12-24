@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import (
+    ARRAY,
     BigInteger,
     Boolean,
     Column,
@@ -13,16 +14,18 @@ from sqlalchemy import (
     MetaData,
     Table,
     Text,
+    all_,
     delete,
     func,
     insert,
+    literal,
     literal_column,
     select,
     update,
 )
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
-from sqlalchemy.sql.elements import Label
+from sqlalchemy.sql.elements import ColumnElement, Label
 
 from app.catalog import Restaurant
 from app.db import get_engine
@@ -158,13 +161,13 @@ def write_catalog(connection: Connection, items: Sequence[Restaurant]) -> WriteC
             dishes_added += dish_inserted
     restaurants_hidden = connection.execute(
         update(restaurants)
-        .where(restaurants.c.hidden.is_(False), restaurants.c.id.not_in(restaurant_ids))
+        .where(restaurants.c.hidden.is_(False), _not_among(restaurants.c.id, restaurant_ids))
         .values(hidden=True, updated_at=func.now())
         .returning(restaurants.c.id)
     ).all()
     dishes_hidden = connection.execute(
         update(dishes)
-        .where(dishes.c.hidden.is_(False), dishes.c.id.not_in(dish_ids))
+        .where(dishes.c.hidden.is_(False), _not_among(dishes.c.id, dish_ids))
         .values(hidden=True)
         .returning(dishes.c.id)
     ).all()
@@ -213,3 +216,7 @@ def _upsert_restaurant(connection: Connection, item: Restaurant) -> tuple[int, b
         statement.returning(restaurants.c.id, INSERTED)
     ).one()
     return restaurant_id, inserted
+
+
+def _not_among(column: Column[int], ids: Sequence[int]) -> ColumnElement[bool]:
+    return column != all_(literal(ids, ARRAY(BigInteger)))

@@ -24,6 +24,8 @@ def get_engine() -> Engine:
 
 def is_unavailable(error: DBAPIError) -> bool:
     never_connected = (
-        isinstance(error, OperationalError) and getattr(error.orig, "sqlstate", None) is None
+        isinstance(error, OperationalError)
+        and error.statement is None
+        and getattr(error.orig, "sqlstate", None) is None
     )
     return error.connection_invalidated or never_connected

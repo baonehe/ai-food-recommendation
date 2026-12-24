@@ -1,0 +1,12 @@
+scratch database test_3ae64a71b8794ab5b39078d8bb490cfb created
+import a file of 65536 dishes with --no-geocode
+  exit 0 after 44.9 s
+  | restaurants: 656 added, 0 updated, 0 hidden
+  | dishes: 65536 added, 0 updated, 0 hidden
+  | coordinates: 0 geocoded, 0 without coordinates (geocoding skipped)
+  database answers: 65536 visible dishes, 0 hidden dishes
+  ok: the import exits 0
+  ok: does not say the database is unavailable
+  ok: every dish of the file is stored
+scratch database test_3ae64a71b8794ab5b39078d8bb490cfb dropped
+PASS: 3 of 3 expectations held
