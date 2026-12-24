@@ -29,3 +29,6 @@ ship.by: engine
 ship.sum: 4000145406
 learn.status: pending
 engine.last: handover 3807031061 none
+links.pr: 39
+links.branch: feat/dish-back-home-link
+ci.result: skipped
