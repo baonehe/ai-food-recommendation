@@ -1,0 +1,34 @@
+task: 2026-12-24-dish-back-home-link
+kind: feature
+created: 2026-12-24
+requirement.status: agreed
+requirement.at: 2026-12-24
+requirement.by: user
+requirement.sum: 1471703435
+plan.status: approved
+plan.at: 2026-12-24
+plan.by: trusted
+plan.sum: 3012999091
+implement.status: done
+implement.at: 2026-12-24
+implement.by: engine
+implement.sum: 2371664483
+test.status: passed
+test.at: 2026-12-24
+test.by: engine
+test.sum: 3734288520
+review.status: cleared
+review.sources: 4 code-review
+review.at: 2026-12-24
+review.by: engine
+review.rounds: 3
+review.sum: 1626979273
+ship.status: draft
+ship.at: 2026-12-24
+ship.by: engine
+ship.sum: 4000145406
+learn.status: pending
+engine.last: handover 3807031061 none
+links.pr: 39
+links.branch: feat/dish-back-home-link
+ci.result: skipped

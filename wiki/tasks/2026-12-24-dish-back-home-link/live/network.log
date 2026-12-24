@@ -1,0 +1,6 @@
+2026-12-24T03:03:13.524Z PASS /dishes/990099 with no answer shows the link, then the generic alert: {"path":"/dishes/990099","links":[{"text":"Back to home","href":"/"}],"linkInsideAnnouncement":false,"linkBeforeContent":true,"linkBox":{"x":8,"y":16,"width":88.875,"height":17},"heading":null,"level":null,"home":null,"status":[],"alert":["Something went wrong. Try again in a moment."]}
+2026-12-24T03:03:13.526Z PASS network at 375px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:13.527Z PASS network at 375px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:13.592Z PASS network at 1280px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:13.592Z PASS network at 1280px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:13.651Z RESULT pass

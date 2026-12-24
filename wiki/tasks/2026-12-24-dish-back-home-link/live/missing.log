@@ -1,0 +1,13 @@
+2026-12-24T03:03:11.752Z PASS no dish has the id used: 990099
+2026-12-24T03:03:12.155Z PASS /dishes/990099 shows the link, then the missing-dish alert: {"path":"/dishes/990099","links":[{"text":"Back to home","href":"/"}],"linkInsideAnnouncement":false,"linkBeforeContent":true,"linkBox":{"x":8,"y":16,"width":88.875,"height":17},"heading":null,"level":null,"home":null,"status":[],"alert":["This dish does not exist."]}
+2026-12-24T03:03:12.158Z PASS missing-990099 at 375px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:12.158Z PASS missing-990099 at 375px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:12.191Z PASS missing-990099 at 1280px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:12.192Z PASS missing-990099 at 1280px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:12.485Z PASS /dishes/abc shows the link, then the missing-dish alert: {"path":"/dishes/abc","links":[{"text":"Back to home","href":"/"}],"linkInsideAnnouncement":false,"linkBeforeContent":true,"linkBox":{"x":8,"y":16,"width":88.875,"height":17},"heading":null,"level":null,"home":null,"status":[],"alert":["This dish does not exist."]}
+2026-12-24T03:03:12.488Z PASS missing-abc at 375px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:12.489Z PASS missing-abc at 375px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:12.542Z PASS missing-abc at 1280px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:12.542Z PASS missing-abc at 1280px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:12.693Z PASS a click on Back to home from a missing dish opens the home page at /: {"path":"/","links":[],"linkInsideAnnouncement":null,"linkBeforeContent":null,"linkBox":null,"heading":null,"level":null,"home":"Schema version: 1","status":[],"alert":[]}
+2026-12-24T03:03:12.717Z RESULT pass

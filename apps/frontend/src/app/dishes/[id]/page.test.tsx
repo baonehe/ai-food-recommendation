@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { readFileSync } from "node:fs";
 
 import {
+  focusManager,
   onlineManager,
   QueryClient,
   QueryClientProvider,
@@ -46,19 +47,27 @@ function loseConnection() {
   return Promise.reject(new Error("connection refused"));
 }
 
-async function renderPage(id = "7") {
+async function renderPage(id = "7", client = new QueryClient()) {
   await act(async () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <Page params={Promise.resolve({ id })} />
       </QueryClientProvider>,
     );
   });
 }
 
+function expectOneHomeLink() {
+  const links = screen.getAllByRole("link");
+  expect(links).toHaveLength(1);
+  expect(links[0]).toHaveAccessibleName("Back to home");
+  expect(links[0]).toHaveAttribute("href", "/");
+}
+
 async function expectOnlyAlert(text: string) {
-  expect(await screen.findByRole("alert")).toHaveTextContent(text);
-  expect(document.body.textContent).toBe(text);
+  expect((await screen.findByRole("alert")).textContent).toBe(text);
+  expectOneHomeLink();
+  expect(document.body.textContent).toBe(`Back to home${text}`);
 }
 
 beforeEach(() => {
@@ -70,6 +79,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   onlineManager.setOnline(true);
+  focusManager.setFocused(undefined);
 });
 
 test.each([
@@ -91,12 +101,35 @@ test.each([
   },
 );
 
+test("shows one Back to home link to the home page beside the dish", async () => {
+  respondWith(dishReply(DISH_NAME, 1));
+
+  await renderPage();
+
+  const heading = await screen.findByRole("heading", { level: 1 });
+  expectOneHomeLink();
+  expect(document.body.textContent).toBe(
+    `Back to home${DISH_NAME}Spice level: mild`,
+  );
+  expect(heading).toHaveTextContent(DISH_NAME);
+});
+
 test("announces Loading… as a status while the request is pending", async () => {
   vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
 
   await renderPage();
 
   expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+});
+
+test("shows the Back to home link outside the status while the request is pending", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  await renderPage();
+
+  expect(screen.getByRole("status").textContent).toBe("Loading…");
+  expectOneHomeLink();
+  expect(document.body.textContent).toBe("Back to homeLoading…");
 });
 
 test("asks for the dish of the address with the Dish document that codegen typed", async () => {
@@ -170,6 +203,83 @@ test.each([
     await expectOnlyAlert(GENERIC);
   },
 );
+
+test.each([
+  ["the request failed", loseConnection],
+  ["the API refused the id", refuseWith("NOT_FOUND")],
+  [
+    "the reply held a null dish",
+    () =>
+      Promise.resolve({
+        json: () => Promise.resolve({ data: { dish: null } }),
+      }),
+  ],
+])(
+  "asks again when the visitor comes back to a dish page after %s",
+  async (_label, implementation) => {
+    const client = new QueryClient();
+    vi.stubGlobal("fetch", vi.fn(implementation));
+    await renderPage("7", client);
+    await screen.findByRole("alert");
+    cleanup();
+    const fetchMock = respondWith(dishReply(DISH_NAME, 1));
+
+    await renderPage("7", client);
+
+    const heading = await screen.findByRole("heading", { level: 1 });
+    expect(heading).toHaveTextContent(DISH_NAME);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  },
+);
+
+test("shows Loading… and no old alert while it asks again after a failure", async () => {
+  const client = new QueryClient();
+  vi.stubGlobal("fetch", vi.fn(loseConnection));
+  await renderPage("7", client);
+  await screen.findByRole("alert");
+  cleanup();
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  await renderPage("7", client);
+
+  expect(screen.getByRole("status").textContent).toBe("Loading…");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(document.body.textContent).toBe("Back to homeLoading…");
+});
+
+test("keeps the alert while it asks again when the tab comes back into view", async () => {
+  vi.stubGlobal("fetch", vi.fn(refuseWith("NOT_FOUND")));
+  await renderPage("404");
+  await screen.findByRole("alert");
+  const fetchMock = vi.fn().mockReturnValue(new Promise(() => {}));
+  vi.stubGlobal("fetch", fetchMock);
+
+  await act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("alert").textContent).toBe(MISSING);
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("does not ask again when the visitor comes back to a dish already shown", async () => {
+  const client = new QueryClient();
+  const fetchMock = respondWith(dishReply(DISH_NAME, 1));
+  await renderPage("7", client);
+  await screen.findByRole("heading", { level: 1 });
+  cleanup();
+
+  await renderPage("7", client);
+
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+    DISH_NAME,
+  );
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
 
 test("shows a dish name that holds HTML as text", async () => {
   const name = "<img src=x onerror=alert(1)>";
