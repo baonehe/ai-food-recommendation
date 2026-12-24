@@ -1,6 +1,6 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-12-24
+Created: 2026-11-03 · Updated: 2026-12-25
 
 > [!SUMMARY]
 > Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
@@ -37,13 +37,14 @@ Quick paths: ____
 - An architecture change has an ADR in `wiki/decisions/`.
 - TypeScript uses `any` only with a stated reason.
 - Every Python function has type hints.
+- A list whose length depends on the data goes to a SQL statement as one array parameter, never one parameter per item. The PostgreSQL client library refuses a statement with more than 65,535 parameters.
 - A UI value such as a color, spacing, radius, or breakpoint comes from a design token, never a literal.
 - A new component is written only when no shared component does the job, and it never duplicates one.
 - A component uses the shared tokens and variants.
 - A commit message follows Conventional Commits.
 - No secret and no `.env` file is committed.
 
-Source: `docs/engineering-playbook.md`, Steps 2 and 4 and the project-wide rules
+Source: `docs/engineering-playbook.md`, Steps 2 and 4 and the project-wide rules. The rule on lists in a SQL statement comes from [the root cause report of importer-large-file](tasks/2026-12-25-importer-large-file/root-cause.md)
 
 ## Where an internal error becomes a response, and whether its message reaches the user
 

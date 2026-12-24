@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import Connection, delete, select
+from sqlalchemy import Connection, delete, event, select
 
 from app.catalog import Dish, Restaurant, Shift
 from app.db import get_engine
@@ -221,6 +221,61 @@ def test_rows_missing_from_a_new_import_are_hidden_and_come_back(
     assert (counts.restaurants_added, counts.restaurants_hidden, counts.dishes_added) == (0, 0, 0)
     assert all(not state[3] for state in restaurant_state(connection).values())
     assert not any(dish_state(connection).values())
+
+
+def largest_statement(connection: Connection, items: Sequence[Restaurant]) -> int:
+    counts: list[int] = []
+
+    def record(
+        _connection: Connection,
+        _cursor: Any,
+        _statement: str,
+        parameters: Any,
+        _context: Any,
+        executemany: bool,
+    ) -> None:
+        counts.extend(len(each) for each in (parameters if executemany else [parameters]))
+
+    event.listen(connection, "before_cursor_execute", record)
+    try:
+        write_catalog(connection, items)
+    finally:
+        event.remove(connection, "before_cursor_execute", record)
+    return max(counts)
+
+
+@pytest.mark.parametrize(
+    "larger_file",
+    [
+        pytest.param(
+            [
+                replace(
+                    FIRST,
+                    dishes=tuple(
+                        replace(FIRST.dishes[0], name=f"Món thử nghiệm {number}")
+                        for number in range(50)
+                    ),
+                )
+            ],
+            id="50-dishes",
+        ),
+        pytest.param(
+            [
+                replace(FIRST, code=f"quan-thu-nghiem-{number:02}", dishes=())
+                for number in range(1, 51)
+            ],
+            id="50-restaurants",
+        ),
+    ],
+)
+def test_a_larger_file_sends_no_larger_statement(
+    connection: Connection, larger_file: list[Restaurant]
+) -> None:
+    smallest_file = [replace(FIRST, dishes=FIRST.dishes[:1])]
+
+    allowed = largest_statement(connection, smallest_file)
+
+    assert largest_statement(connection, larger_file) <= allowed
 
 
 def test_a_workbook_round_trips_into_the_database(

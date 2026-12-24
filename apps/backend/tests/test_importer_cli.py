@@ -281,6 +281,34 @@ def test_an_import_blocked_by_a_lock_writes_nothing(
     assert catalog_rows_stored() == before
 
 
+@pytest.mark.usefixtures("migrated_database")
+def test_an_import_whose_query_is_refused_is_not_an_unavailable_database(
+    header: list[str],
+    make_row: RowFactory,
+    write_workbook: WorkbookWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    seed_one_dish()
+    before = catalog_rows_stored()
+    path = write_workbook([header, make_row(ten_mon="Món mới"), make_row(do_cay=0)])
+    write_catalog = catalog_repository.write_catalog
+    dishes = catalog_repository.dishes
+
+    def refused_write(connection: Connection, items: Sequence[Restaurant]) -> WriteCounts:
+        counts = write_catalog(connection, items)
+        connection.execute(dishes.select().where(dishes.c.id.in_(range(65_536))))
+        return counts
+
+    monkeypatch.setattr(catalog_repository, "write_catalog", refused_write)
+
+    with pytest.raises(OperationalError, match="number of parameters must be between"):
+        importer.main([str(path), "--no-geocode"])
+
+    assert "database unavailable" not in capsys.readouterr().err
+    assert catalog_rows_stored() == before
+
+
 def test_an_import_into_an_older_database_fails(
     scratch_database: str,
     header: list[str],

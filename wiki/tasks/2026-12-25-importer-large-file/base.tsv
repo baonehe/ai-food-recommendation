@@ -1,0 +1,2 @@
+time	base	exit	command	tail
+202612250246.48	ba4f31fb3bc1eb6f980f9654e028aa59c9c46b3e	1	docker compose exec -T backend uv run pytest --tb=line tests/test_catalog_import.py tests/test_importer_cli.py	=========================== short test summary info ============================ | FAILED tests/test_catalog_import.py::test_a_larger_file_sends_no_larger_statement[50-dishes] | FAILED tests/test_catalog_import.py::test_a_larger_file_sends_no_larger_statement[50-restaurants] | FAILED tests/test_impo

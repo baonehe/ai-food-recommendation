@@ -1,0 +1,30 @@
+task: 2026-12-25-importer-large-file
+kind: fix
+created: 2026-12-25
+requirement.status: agreed
+requirement.at: 2026-12-25
+requirement.by: user
+requirement.sum: 4172406448
+plan.status: approved
+plan.at: 2026-12-25
+plan.by: user
+plan.sum: 2367150287
+implement.status: done
+implement.at: 2026-12-25
+implement.by: engine
+implement.sum: 4137997975
+test.status: passed
+test.at: 2026-12-25
+test.by: engine
+test.sum: 841490750
+review.status: cleared
+review.sources: 1 code-review security-review spec standards
+review.at: 2026-12-25
+review.by: engine
+review.sum: 2585618720
+ship.status: draft
+ship.at: 2026-12-25
+ship.by: engine
+ship.sum: 1037431605
+learn.status: pending
+engine.last: handover 2954232496 none

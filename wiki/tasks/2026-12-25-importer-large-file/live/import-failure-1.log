@@ -1,0 +1,8 @@
+the database address is a closed port
+import a file of 1 dishes with --no-geocode
+  exit 3 after 0.4 s
+  | database unavailable: check that it is running and that DATABASE_URL is correct
+  ok: exits 3
+  ok: prints one line
+  ok: says the database is unavailable
+PASS: 3 of 3 expectations held
