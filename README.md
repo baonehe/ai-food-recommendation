@@ -1,6 +1,6 @@
 # baozi-food
 
-Baozi is a chat agent that suggests dishes in Ho Chi Minh City from your profile, location, and the time. It suggests only dishes and prices from the database, and never claims to know what a dish contains.
+Baozi is a chat agent that suggests dishes in Ho Chi Minh City from your profile, location, and the time. It suggests only dishes and prices from the database and never claims to know what a dish contains.
 
 A learning project. The plan and its steps are in `docs/engineering-playbook.md`.
 

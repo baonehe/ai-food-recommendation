@@ -6,6 +6,7 @@ To pause a task, run `/baozi-task close <task> "<reason>"`, and `/baozi-task ope
 
 ## Awaiting merge
 
+- [2026-12-24-readme-intro-punctuation](2026-12-24-readme-intro-punctuation/summary.md) · shipped
 - [2026-12-23-upgrade-react-query](2026-12-23-upgrade-react-query/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-23-introspection-depth](2026-12-23-introspection-depth/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-23-graphql-request-cost](2026-12-23-graphql-request-cost/requirement.md) · shipped · next `/baozi-learn`
@@ -18,4 +19,5 @@ To pause a task, run `/baozi-task close <task> "<reason>"`, and `/baozi-task ope
 
 ## Abandoned
 
+- [2026-12-24-home-app-version](2026-12-24-home-app-version/requirement.md) · abandoned · tier standard, so the trusted approval this run checks does not apply
 - [2026-12-23-status-line-layout](2026-12-23-status-line-layout/state.yml) · abandoned · testbed check of the prototype approval question only
