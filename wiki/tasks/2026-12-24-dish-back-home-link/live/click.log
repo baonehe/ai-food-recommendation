@@ -1,0 +1,9 @@
+2026-12-24T03:03:07.255Z inserted temporary rows, count=2
+2026-12-24T03:03:07.677Z PASS /dishes/990010 shows one Back to home link before the dish: {"path":"/dishes/990010","links":[{"text":"Back to home","href":"/"}],"linkInsideAnnouncement":false,"linkBeforeContent":true,"linkBox":{"x":8,"y":16,"width":88.875,"height":17},"heading":"Bún bò Huế","level":"Spice level: medium","home":null,"status":[],"alert":[]}
+2026-12-24T03:03:07.680Z PASS dish at 375px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:07.681Z PASS dish at 375px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:07.708Z PASS dish at 1280px shows the link inside the shot: {"x":8,"y":16,"width":88.875,"height":17}
+2026-12-24T03:03:07.709Z PASS dish at 1280px does not scroll sideways: {"overflow":false}
+2026-12-24T03:03:07.865Z PASS a click on Back to home opens the home page at /: {"path":"/","links":[],"linkInsideAnnouncement":null,"linkBeforeContent":null,"linkBox":null,"heading":null,"level":null,"home":"Schema version: 1","status":[],"alert":[]}
+2026-12-24T03:03:08.115Z PASS temporary rows deleted: "0"
+2026-12-24T03:03:08.141Z RESULT pass

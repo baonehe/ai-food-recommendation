@@ -1,0 +1,8 @@
+2026-12-24T03:03:08.770Z inserted temporary rows, count=2
+2026-12-24T03:03:09.210Z PASS /dishes/990010 shows one Back to home link before the dish: {"path":"/dishes/990010","links":[{"text":"Back to home","href":"/"}],"linkInsideAnnouncement":false,"linkBeforeContent":true,"linkBox":{"x":8,"y":16,"width":88.875,"height":17},"heading":"Bún bò Huế","level":"Spice level: medium","home":null,"status":[],"alert":[]}
+2026-12-24T03:03:09.213Z PASS the first Tab reaches Back to home with visible focus: {"tag":"A","text":"Back to home","href":"/","focusVisible":true,"outlineStyle":"auto","outlineWidth":"1px"}
+2026-12-24T03:03:09.273Z PASS a second Tab leaves the link: {"tag":"NEXTJS-PORTAL","text":"","href":null,"focusVisible":false,"outlineStyle":"none","outlineWidth":"3px"}
+2026-12-24T03:03:09.429Z PASS Tab reaches the link again after a reload: {"tag":"A","text":"Back to home","href":"/","focusVisible":true,"outlineStyle":"auto","outlineWidth":"1px"}
+2026-12-24T03:03:09.539Z PASS Enter on Back to home opens the home page at /: {"path":"/","links":[],"linkInsideAnnouncement":null,"linkBeforeContent":null,"linkBox":null,"heading":null,"level":null,"home":"Schema version: 1","status":[],"alert":[]}
+2026-12-24T03:03:09.775Z PASS temporary rows deleted: "0"
+2026-12-24T03:03:09.797Z RESULT pass
