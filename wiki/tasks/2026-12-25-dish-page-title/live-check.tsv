@@ -1,0 +1,2 @@
+time	commit	state	feature	case	outcome	exit	expect	evidence	sha256	environment	command
+202612250928.56	5da9943499be17c76dc0eaf052e1fa7c5be44130	dirty	-	-	skipped	-	-	-	-	Linux -	no verify- skill in .claude/skills for the screen; the browser drives of the implement step are in wiki/tasks/2026-12-25-dish-page-title/live/dev.log and live/production.log, outside this live check

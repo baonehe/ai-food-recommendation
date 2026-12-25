@@ -1,0 +1,21 @@
+**What this asks for**
+
+Trang `/dishes/[id]` phải đặt tiêu đề tab thành `<tên món> · baozi-food` ngay khi tên món hiện trên trang. Việc này làm ở trình duyệt, không nằm trong HTML server gửi. Ở mọi trạng thái khác (Loading…, lỗi, món không tồn tại) và ở trang chủ, tiêu đề vẫn là `baozi-food`, kể cả sau khi bấm "Back to home". Không đổi backend, không thêm dependency, không đổi chữ nào trên trang. Dòng `/dishes/[id]` trong bảng route của `docs/technical-design.md` phải ghi thêm việc này.
+
+**What exists today, per this draft**
+
+Mọi điều bản nháp nói về hiện trạng đều khớp với code:
+
+- **Tiêu đề chung:** `apps/frontend/src/app/layout.tsx` đặt `metadata.title = "baozi-food"` cho mọi route, và không nơi nào khác trong frontend đặt tiêu đề.
+- **Trang món:** `apps/frontend/src/app/dishes/[id]/page.tsx` là client component, lấy món bằng `useQuery`. Nó có đủ bốn trạng thái bản nháp nêu: `Loading…`, `This dish does not exist.`, chữ lỗi từ `messageFor`, và `<h1 lang="vi">{name}</h1>`. Link "Back to home" đã có.
+- **API:** `apps/frontend/src/graphql/dish.graphql` đã lấy `name`, nên C1 khả thi.
+- **Bảng route:** dòng `/dishes/[id]` hiện ghi "One dish's name and its spice level in words", chưa nhắc tiêu đề.
+- **K1 và mục ngoài phạm vi:** `docs/roadmap.md` xác nhận M3 đưa `dish` ra sau token và M6 mang Vietnamese copy.
+
+**What I could not tell**
+
+- **Lúc hỏi lại (AC1/AC2):** trang có trạng thái `askingAgain`, hiện "Loading…" khi đang hỏi lại một kết quả cũ không phải món. Tôi hiểu là tiêu đề đi theo chữ đang hiện chứ không theo dữ liệu cache, nhưng bản nháp không nói rõ.
+- **Chuyển từ món này sang món khác trong cùng tab:** trong lúc món mới đang tải, AC2 ngụ ý tiêu đề phải về `baozi-food`, không giữ tên món cũ. Bản nháp không nêu trường hợp này.
+- **AC4, "Back to home":** không rõ tiêu đề phải về `baozi-food` ngay khi rời trang món (tức phải dọn khi unmount), hay chỉ cần đúng khi trang chủ đã hiện xong.
+- **C3, "as the API returns it":** tên có khoảng trắng đầu/cuối hoặc tên rỗng thì tiêu đề ra sao. `<h1>` hiện in nguyên văn, còn trình duyệt tự gộp khoảng trắng trong tiêu đề, nên hai chỗ có thể lệch nhau.
+- **AC3:** có vẻ chỉ là hệ quả của AC1, không rõ có cần kiểm tra riêng không.

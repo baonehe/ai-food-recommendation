@@ -1,0 +1,30 @@
+task: 2026-12-25-dish-page-title
+kind: feature
+created: 2026-12-25
+requirement.status: agreed
+requirement.at: 2026-12-25
+requirement.by: user
+requirement.sum: 2007535763
+plan.status: approved
+plan.at: 2026-12-25
+plan.by: user
+plan.sum: 4020477307
+implement.status: done
+implement.at: 2026-12-25
+implement.by: engine
+implement.sum: 3737771775
+test.status: passed
+test.at: 2026-12-25
+test.by: engine
+test.sum: 2842387407
+review.status: cleared
+review.sources: 1 code-review
+review.at: 2026-12-25
+review.by: engine
+review.sum: 3900679528
+ship.status: draft
+ship.at: 2026-12-25
+ship.by: engine
+ship.sum: 2559780465
+learn.status: pending
+engine.last: handover 1425845403 none

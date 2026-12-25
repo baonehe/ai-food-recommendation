@@ -147,7 +147,9 @@ def line_starting(text: str, prefix: str) -> str:
 class DishPageDocsTest(unittest.TestCase):
     def test_the_documents_hold_the_dish_page(self) -> None:
         design = section((ROOT / "docs/technical-design.md").read_text(), "Frontend")
-        self.assertRegex(line_starting(design, "| `/dishes/[id]` |"), r"name.*spice level")
+        route = line_starting(design, "| `/dishes/[id]` |")
+        self.assertRegex(route, r"name.*spice level")
+        self.assertRegex(route, r"browser tab is titled with the dish's name")
 
         page = (ROOT / "docs/architecture/frontend.md").read_text()
         layers = section(page, "1. Style")

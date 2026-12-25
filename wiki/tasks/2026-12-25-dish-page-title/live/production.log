@@ -1,0 +1,9 @@
+2026-12-25T02:22:07.287Z PASS dish page, an existing dish: {"first":"Phở bò · baozi-food","path":"/dishes/990010","title":"Phở bò · baozi-food","titles":["Phở bò · baozi-food","baozi-food"],"heading":"Phở bò","alert":[],"distinct":["Phở bò · baozi-food"]}
+2026-12-25T02:22:10.485Z PASS dish page, a second dish in a second tab: {"first":"Bún chả · baozi-food","path":"/dishes/990011","title":"Bún chả · baozi-food","titles":["Bún chả · baozi-food","baozi-food"],"heading":"Bún chả","alert":[],"distinct":["Bún chả · baozi-food"]}
+2026-12-25T02:22:13.540Z PASS dish page, Back to home: {"first":"baozi-food","path":"/","title":"baozi-food","titles":["baozi-food"],"heading":null,"alert":["Something went wrong. Try again in a moment."],"distinct":["baozi-food"]}
+2026-12-25T02:22:16.616Z PASS dish page, Back to home then browser Back: {"first":"Phở bò · baozi-food","path":"/dishes/990010","title":"Phở bò · baozi-food","titles":["Phở bò · baozi-food","baozi-food"],"heading":"Phở bò","alert":[],"distinct":["Phở bò · baozi-food"]}
+2026-12-25T02:22:19.694Z PASS dish page, browser Forward to the home page: {"first":"baozi-food","path":"/","title":"baozi-food","titles":["baozi-food"],"heading":null,"alert":["Something went wrong. Try again in a moment."],"distinct":["baozi-food"]}
+2026-12-25T02:22:22.762Z PASS dish page, browser Back after Forward: {"first":"Phở bò · baozi-food","path":"/dishes/990010","title":"Phở bò · baozi-food","titles":["Phở bò · baozi-food","baozi-food"],"heading":"Phở bò","alert":[],"distinct":["Phở bò · baozi-food"]}
+2026-12-25T02:22:22.763Z PASS the moves were made inside one document: true
+2026-12-25T02:22:25.961Z PASS dish page, a dish that does not exist: {"first":"baozi-food","path":"/dishes/990099","title":"baozi-food","titles":["baozi-food"],"heading":null,"alert":["This dish does not exist."],"distinct":["baozi-food"]}
+2026-12-25T02:22:26.006Z RESULT pass

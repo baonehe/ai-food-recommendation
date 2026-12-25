@@ -53,6 +53,7 @@ function Content({ state }: { state: State }) {
   }
   return (
     <>
+      <title>{`${state.name} · baozi-food`}</title>
       <h1 lang="vi">{state.name}</h1>
       <p>Spice level: {state.spiceLevel}</p>
     </>

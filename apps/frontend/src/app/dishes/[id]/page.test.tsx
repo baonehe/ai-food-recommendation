@@ -72,10 +72,12 @@ async function expectOnlyAlert(text: string) {
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_API_URL", API_URL);
+  document.head.innerHTML = "<title>baozi-food</title>";
 });
 
 afterEach(() => {
   cleanup();
+  document.head.innerHTML = "";
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   onlineManager.setOnline(true);
@@ -290,4 +292,125 @@ test("shows a dish name that holds HTML as text", async () => {
   const heading = await screen.findByRole("heading", { level: 1 });
   expect(heading.textContent).toBe(name);
   expect(document.querySelector("img")).toBeNull();
+});
+
+test("titles the tab with the dish's name and the product's name", async () => {
+  respondWith(dishReply(DISH_NAME, 1));
+
+  await renderPage();
+
+  await screen.findByRole("heading", { level: 1 });
+  expect(document.title).toBe(`${DISH_NAME} · baozi-food`);
+});
+
+test("titles the tab at once for a dish already in the cache", async () => {
+  const client = new QueryClient();
+  const fetchMock = respondWith(dishReply(DISH_NAME, 1));
+  await renderPage("7", client);
+  await screen.findByRole("heading", { level: 1 });
+  cleanup();
+  expect(document.title).toBe("baozi-food");
+
+  await renderPage("7", client);
+
+  expect(document.title).toBe(`${DISH_NAME} · baozi-food`);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("titles the tab with a dish name that holds HTML as text", async () => {
+  const name = "</title><img src=x onerror=alert(1)>";
+  respondWith(dishReply(name, 1));
+
+  await renderPage();
+
+  await screen.findByRole("heading", { level: 1 });
+  expect(document.title).toBe(`${name} · baozi-food`);
+  expect(document.querySelector("img")).toBeNull();
+});
+
+test("gives two dishes two titles that start with their own names", async () => {
+  const titles: string[] = [];
+  for (const [id, name] of [
+    ["7", DISH_NAME],
+    ["8", "Phở bò"],
+  ]) {
+    respondWith(dishReply(name, 1));
+    await renderPage(id);
+    await screen.findByRole("heading", { level: 1 });
+    titles.push(document.title);
+    cleanup();
+  }
+
+  expect(titles).toEqual([`${DISH_NAME} · baozi-food`, "Phở bò · baozi-food"]);
+});
+
+test.each([
+  ["loading", () => new Promise(() => {}), "status"],
+  ["an unavailable database", refuseWith("DATABASE_UNAVAILABLE"), "alert"],
+  ["no network", loseConnection, "alert"],
+  ["a dish that does not exist", refuseWith("NOT_FOUND"), "alert"],
+  [
+    "a null dish",
+    () =>
+      Promise.resolve({
+        json: () => Promise.resolve({ data: { dish: null } }),
+      }),
+    "alert",
+  ],
+])(
+  "keeps the title baozi-food while the page shows no dish: %s",
+  async (_label, implementation, role) => {
+    vi.stubGlobal("fetch", vi.fn(implementation));
+
+    await renderPage();
+
+    await screen.findByRole(role);
+    expect(document.title).toBe("baozi-food");
+  },
+);
+
+test("keeps the title baozi-food while it asks again after a failure", async () => {
+  const client = new QueryClient();
+  vi.stubGlobal("fetch", vi.fn(loseConnection));
+  await renderPage("7", client);
+  await screen.findByRole("alert");
+  cleanup();
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  await renderPage("7", client);
+
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(document.title).toBe("baozi-food");
+});
+
+test("drops the name of the dish shown before while another dish loads", async () => {
+  const client = new QueryClient();
+  const page = (params: Promise<{ id: string }>) => (
+    <QueryClientProvider client={client}>
+      <Page params={params} />
+    </QueryClientProvider>
+  );
+  respondWith(dishReply(DISH_NAME, 1));
+  const view = await act(async () =>
+    render(page(Promise.resolve({ id: "7" }))),
+  );
+  await screen.findByRole("heading", { level: 1 });
+  expect(document.title).toBe(`${DISH_NAME} · baozi-food`);
+  vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+  await act(async () => view.rerender(page(Promise.resolve({ id: "8" }))));
+
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(document.title).toBe("baozi-food");
+});
+
+test("gives the title back when the page is left", async () => {
+  respondWith(dishReply(DISH_NAME, 1));
+  await renderPage();
+  await screen.findByRole("heading", { level: 1 });
+  expect(document.title).toBe(`${DISH_NAME} · baozi-food`);
+
+  cleanup();
+
+  expect(document.title).toBe("baozi-food");
 });
