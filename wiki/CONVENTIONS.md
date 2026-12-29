@@ -1,6 +1,6 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-12-25
+Created: 2026-11-03 · Updated: 2026-12-29
 
 > [!SUMMARY]
 > Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
@@ -9,7 +9,7 @@ Created: 2026-11-03 · Updated: 2026-12-25
 
 Source: `apps/backend/pyproject.toml` for Ruff and mypy, `apps/frontend/eslint.config.mjs` for ESLint, and `apps/frontend/.prettierrc.json` for Prettier.
 
-The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main and dev.
+The `check:` and `auto-fix` lines in `operations/commands.md` run them. `.github/workflows/ci.yml` runs the `check:` line on pull requests and on pushes to main and dev. `.githooks/pre-push` runs it before a push, for a developer who turns the hook on as `operations/setup.md` says.
 
 ## How many files one task may change before it must be split
 

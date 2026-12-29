@@ -1,0 +1,33 @@
+task: 2026-12-29-pre-push-hook
+kind: feature
+created: 2026-12-29
+requirement.status: agreed
+requirement.at: 2026-12-29
+requirement.by: user
+requirement.sum: 327899773
+plan.status: approved
+plan.at: 2026-12-29
+plan.by: user
+plan.sum: 44448816
+implement.status: done
+implement.at: 2026-12-29
+implement.by: engine
+implement.sum: 624717460
+test.status: passed
+test.at: 2026-12-29
+test.by: engine
+test.sum: 106455624
+review.status: cleared
+review.sources: 4 code-review
+review.at: 2026-12-29
+review.by: engine
+review.rounds: 3
+review.sum: 2728306833
+review.cleared: 2728306833 327899773 44448816
+ship.status: draft
+ship.at: 2026-12-29
+ship.by: engine
+ship.sum: 856426908
+learn.status: pending
+engine.last: handover 728187460 none
+engine.picked: live plan.md asks for one push with real containers, and the hook has only run against a stub docker

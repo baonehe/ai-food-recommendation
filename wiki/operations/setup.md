@@ -1,6 +1,6 @@
 # Setup
 
-Created: 2026-11-03 · Updated: 2026-11-11
+Created: 2026-11-03 · Updated: 2026-12-29
 
 ## Where the tool versions are pinned, and the steps from a clean checkout
 
@@ -30,6 +30,23 @@ The host port in this URL is `BACKEND_PORT` from `.env`. A clean clone copies th
 
     command: curl -s -X POST http://localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ appInfo { dbSchemaVersion } }"}'
     expected output: {"data":{"appInfo":{"dbSchemaVersion":"1"}}}
+
+## The pre-push hook that checks lint and types
+
+The hook at `.githooks/pre-push` runs the `check:` line of `commands.md` before a push that updates a branch. It is off until you turn it on in your clone.
+
+    turn on: git config core.hooksPath .githooks
+    turn off: git config --unset core.hooksPath
+
+A failed check stops the push. So does a missing or empty `check:` line, a failing Docker Compose, or a `backend` or `frontend` container that is not running. The checks read the files on disk, and the hook warns when those differ from what you push. A push that only deletes branches or pushes tags runs no check.
+
+To skip the hook once, run `git push --no-verify`.
+
+While the hook is on, your own hooks in `.git/hooks` do not run.
+
+The containers check the files of the folder that started them. A push from a linked worktree or a second clone stops, so push from there with `git push --no-verify`.
+
+A push runs the hook and the `check:` line of the checked-out branch. Before you push from someone else's branch, read `.githooks/pre-push` and that line, or push with `git push --no-verify`.
 
 ## Related
 
