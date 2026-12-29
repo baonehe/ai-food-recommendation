@@ -1,0 +1,13 @@
+All checks passed!
+43 files already formatted
+Success: no issues found in 15 source files
+
+> frontend@0.1.0 lint
+> eslint .
+
+
+> frontend@0.1.0 format:check
+> prettier --check . "!.next"
+
+Checking formatting...
+All matched files use Prettier code style!

@@ -1,0 +1,1 @@
+pre-push: not running: backend frontend. Start them with 'docker compose up', or push without the checks with 'git push --no-verify'.

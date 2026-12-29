@@ -1,0 +1,17 @@
+run	fingerprint	stage	status	command	fingerprint-before	config	at
+1798528686-2416726	3927809387	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test	3927809387	2256939429	2026-12-29T07:18:06Z
+1798528686-2416726	3927809387	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit	3927809387	2256939429	2026-12-29T07:18:06Z
+1798528686-2416726	3927809387	typecheck	not-recorded	-	3927809387	2256939429	2026-12-29T07:18:06Z
+1798528686-2416726	3927809387	build	pass	docker compose exec -T frontend npm run build	3927809387	2256939429	2026-12-29T07:18:06Z
+1798529063-2554385	2742130983	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test	2742130983	2256939429	2026-12-29T07:24:23Z
+1798529063-2554385	2742130983	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit	2742130983	2256939429	2026-12-29T07:24:23Z
+1798529063-2554385	2742130983	typecheck	not-recorded	-	2742130983	2256939429	2026-12-29T07:24:23Z
+1798529063-2554385	2742130983	build	pass	docker compose exec -T frontend npm run build	2742130983	2256939429	2026-12-29T07:24:23Z
+1798529356-2639819	1500059604	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test	1500059604	2256939429	2026-12-29T07:29:16Z
+1798529356-2639819	1500059604	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit	1500059604	2256939429	2026-12-29T07:29:16Z
+1798529356-2639819	1500059604	typecheck	not-recorded	-	1500059604	2256939429	2026-12-29T07:29:16Z
+1798529356-2639819	1500059604	build	pass	docker compose exec -T frontend npm run build	1500059604	2256939429	2026-12-29T07:29:16Z
+1798529643-2715119	601899734	full suite	pass	docker compose exec -T backend uv run pytest && docker compose exec -T frontend npm test	601899734	2256939429	2026-12-29T07:34:03Z
+1798529643-2715119	601899734	lint	pass	docker compose exec -T backend uv run ruff check && docker compose exec -T backend uv run ruff format --check && docker compose exec -T backend uv run mypy app && docker compose exec -T frontend npm run lint && docker compose exec -T frontend npm run format:check && docker compose exec -T frontend npx tsc --noEmit	601899734	2256939429	2026-12-29T07:34:03Z
+1798529643-2715119	601899734	typecheck	not-recorded	-	601899734	2256939429	2026-12-29T07:34:03Z
+1798529643-2715119	601899734	build	pass	docker compose exec -T frontend npm run build	601899734	2256939429	2026-12-29T07:34:03Z

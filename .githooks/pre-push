@@ -1,0 +1,68 @@
+#!/bin/sh
+page=wiki/operations/commands.md
+
+branches=
+set -f
+while read -r line; do
+    set -- $line
+    while [ $# -gt 3 ]; do
+        shift
+    done
+    local_oid=$1
+    remote_ref=$2
+    case $remote_ref in
+        refs/heads/*) ;;
+        *) continue ;;
+    esac
+    case $local_oid in
+        *[!0]*) branches="$branches $local_oid" ;;
+    esac
+done
+set +f
+[ -n "$branches" ] || exit 0
+
+check=$(sed -n '/^[[:space:]]*check:/{s/^[[:space:]]*check:[[:space:]]*//;p;q;}' "$page")
+if [ -z "$check" ]; then
+    echo "pre-push: $page has no check: line, so nothing was checked and the push stops." >&2
+    exit 1
+fi
+
+if ! running=$(docker compose ps --status running --services); then
+    echo "pre-push: Docker Compose failed with the error above, so nothing was checked and the push stops." >&2
+    exit 1
+fi
+missing=
+for service in backend frontend; do
+    printf '%s\n' "$running" | grep -qx "$service" || missing="$missing $service"
+done
+if [ -n "$missing" ]; then
+    echo "pre-push: not running:$missing. Start them with 'docker compose up', or push without the checks with 'git push --no-verify'." >&2
+    exit 1
+fi
+
+docker_failed() {
+    echo "pre-push: Docker Compose failed with the error above, so nothing was checked and the push stops." >&2
+    exit 1
+}
+ids=$(docker compose ps -q backend frontend) || docker_failed
+for id in $ids; do
+    folder=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id") || docker_failed
+    if [ ! "$folder" -ef . ]; then
+        echo "pre-push: the running containers belong to another checkout (${folder:-unknown folder}), so nothing was checked. Push without the checks with 'git push --no-verify'." >&2
+        exit 1
+    fi
+done
+
+head=$(git rev-parse HEAD)
+differs=$(git --no-optional-locks status --porcelain --untracked-files=normal -- apps/backend apps/frontend)
+for oid in $branches; do
+    [ "$oid" = "$head" ] || differs=yes
+done
+if [ -n "$differs" ]; then
+    echo "pre-push: warning: the checks read the files on disk, which differ from what you push." >&2
+fi
+
+if ! sh -c "$check" </dev/null; then
+    echo "pre-push: the lint or type checks stopped the push." >&2
+    exit 1
+fi

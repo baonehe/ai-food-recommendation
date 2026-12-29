@@ -1,0 +1,61 @@
+Tôi chỉ đọc code: không sửa file, không push, không chạy sáu lệnh check. Các điểm về hành vi của Git và uv dựa trên hiểu biết chung, chưa chạy thử ở đây.
+
+## What this asks for
+
+- **Mục tiêu:** thêm một Git hook `pre-push` nằm trong repository, để lỗi lint hoặc type mà CI sẽ bắt được phát hiện trên máy developer trước khi push rời máy.
+- **Cách bật:** mỗi developer tự bật bằng một lệnh `git config`. Ai không bật thì không có gì thay đổi.
+- **Khi push:** hook đọc dòng `check:` trong `wiki/operations/commands.md` và chạy nguyên dòng đó. Đổi dòng này thì không phải sửa hook.
+  - Cả sáu check pass: push đi tiếp.
+  - Một check fail: push bị chặn, output của tool hiện ra, kèm câu nói rõ lint hoặc type check đã chặn push.
+  - `backend` hoặc `frontend` không chạy, hoặc Docker không trả lời: không chạy check nào và push vẫn bị chặn. Thông báo nói về container, không nói là check fail, và chỉ ra `docker compose up` cùng `git push --no-verify`.
+- **Hai trường hợp riêng:**
+  - File trên đĩa khác commit đang push: chỉ cảnh báo một lần, không chặn.
+  - Push chỉ xóa remote branch: bỏ qua check, chạy được cả khi container tắt.
+- **Giới hạn:** không thêm dependency, không auto-fix, không tự khởi động container, không chạy test, build hay codegen drift, không hỗ trợ linked worktree.
+- **Tài liệu:** `wiki/operations/setup.md` ghi cách bật, hook làm gì, cách bỏ qua một lần và cách tắt.
+
+## What exists today, per this draft
+
+**Khớp với code**
+- **Chưa có hook nào:** `.git/hooks` chỉ có file `.sample`, `core.hooksPath` chưa đặt, và tìm trong các file được track (trừ `.claude/skills`) không thấy husky, lefthook hay pre-commit.
+- **Dòng `check:`** ở `commands.md:39` có đúng sáu lệnh nối bằng `&&`: `ruff check`, `ruff format --check`, `mypy app`, ESLint, Prettier, `tsc --noEmit`. Chúng chỉ dùng `backend` và `frontend`, không gọi `db`.
+- **C2:** `tests/test_ci_workflow.py:80-88` đòi dòng `check:` xuất hiện nguyên văn trong `ci.yml`. Hiện `ci.yml:30` giống hệt.
+- **K1:** `docker-compose.yml` mount `./apps/backend` và `./apps/frontend` vào `/app`, nên check đọc file trên đĩa.
+- **K2:** `backend` chạy `uv sync`, `frontend` chạy `npm ci` mỗi lần start. Cả hai có healthcheck với `start_period: 300s`.
+- **Out of scope:** test, build và codegen drift đúng là các bước CI riêng.
+- **AC8:** `setup.md` chưa nhắc gì đến hook.
+
+**Khớp một phần**
+- **"Found today only after a push":** dòng `check:` đã chạy tay được trên máy. CI chỉ chạy cho pull request và push lên `main` hoặc `dev` (`ci.yml:3-6`), nên push feature branch chưa có PR thì không kích hoạt CI.
+- **"The one place where the checks are chosen":** `ci.yml` giữ một bản sao. Đổi dòng `check:` thì hook theo ngay, nhưng vẫn phải sửa `ci.yml` để test pass.
+
+## What I could not tell
+
+**Có thể làm đổi hành vi**
+1. **AC2, "the last line":** khi hook fail, Git tự in thêm `error: failed to push some refs to ...`. Đây là dòng cuối của hook, hay dòng cuối trên terminal? Cách hiểu thứ hai không làm được từ hook.
+2. **C3, "changes no file of the working tree":**
+   - Các check có ghi cache bị gitignore như `.mypy_cache` và `.ruff_cache`. Chúng có được tính không?
+   - `uv run` trong dòng `check:` không có `--frozen`, nên có thể ghi lại `uv.lock` nếu file này lệch `pyproject.toml`. C3 nói về riêng hook, hay cả các lệnh nó chạy?
+3. **AC3, chặn push khi container tắt:** client chỉ yêu cầu "say clearly". Việc chặn là do draft thêm, và không được ghi là đã hỏi client.
+4. **AC3, "Docker does not answer":** không rõ có gồm các trường hợp sau không:
+   - Chưa cài Docker hoặc Compose.
+   - Thiếu `.env` làm Compose báo lỗi cấu hình. Lúc đó câu "containers are not running" có thể sai nguyên nhân.
+   - Docker bị treo. Draft không nêu timeout.
+5. **AC3, "not running":** container đang restart, paused hoặc unhealthy tính là gì? K2 chỉ nói về lần start đầu.
+6. **AC4, phạm vi so sánh:**
+   - File untracked hoặc sửa ngoài `apps/`, ví dụ trong `wiki/`, có gây cảnh báo không? Theo câu chữ là có, dù các check không đọc chúng.
+   - File bị gitignore có tính không?
+   - Khi push nhiều branch hoặc tag, so với commit nào?
+7. **AC4 cùng AC3:** khi container tắt, có in cảnh báo về file trên đĩa không?
+8. **AC5, các push khác không có commit mới:** Git vẫn gọi hook khi mọi thứ đã up to date, với input rỗng. AC1 gợi ý chạy check, AC5 chỉ miễn cho push xóa branch. Push xóa tag, hoặc vừa xóa vừa push branch, cũng chưa được nói.
+
+**Nhỏ hơn**
+
+9. **AC6, "no other step is needed":** nếu lệnh là `core.hooksPath` thì:
+   - Hook riêng của developer trong `.git/hooks` sẽ ngừng chạy.
+   - Khi checkout branch cũ chưa có thư mục hook, push đi qua mà không check và không báo gì.
+
+   Draft không nói hai việc này có chấp nhận được không, và cũng không nêu key `git config` hay nơi đặt hook.
+10. **AC7:** không nói hook làm gì khi dòng `check:` bị thiếu, rỗng hoặc có nhiều hơn một.
+11. **AC2, "the failing tool's own output":** dòng `check:` dừng ở lỗi đầu tiên, nên lỗi của các tool sau không hiện. Tôi hiểu đây là chủ ý.
+12. **Kiểm thử:** draft không nói hook có cần test tự động trong CI không. `wiki/TESTING.md` yêu cầu mỗi hành vi mới có ít nhất một test.
