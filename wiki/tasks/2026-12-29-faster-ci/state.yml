@@ -1,0 +1,7 @@
+task: 2026-12-29-faster-ci
+kind: experiment
+created: 2026-12-29
+ship.status: draft
+ship.at: 2026-12-29
+ship.by: user
+ship.sum: 341385398

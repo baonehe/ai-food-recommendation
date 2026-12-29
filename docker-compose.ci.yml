@@ -1,0 +1,15 @@
+services:
+  db:
+    healthcheck:
+      start_period: 60s
+      start_interval: 1s
+
+  backend:
+    healthcheck:
+      start_interval: 1s
+
+  frontend:
+    environment:
+      NPM_CONFIG_AUDIT: "false"
+    healthcheck:
+      start_interval: 1s

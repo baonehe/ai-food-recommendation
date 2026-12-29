@@ -13,9 +13,12 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 from app.db import get_engine
+from app.services import database_status
 from app.services.catalog_rows import COLUMNS
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+SHORT_DEADLINE_SECONDS = 2
+SPARE_SECONDS = 2
 
 VALID_ROW: dict[str, Any] = {
     "ma_quan": "quan-thu-nghiem-01",
@@ -74,13 +77,32 @@ def use_database(url: str) -> Iterator[None]:
         get_engine.cache_clear()
 
 
-@pytest.fixture
-def scratch_database() -> Iterator[str]:
+@pytest.fixture(autouse=True)
+def short_check_deadline(request: pytest.FixtureRequest) -> Iterator[None]:
+    waits_out_the_deadline = {"hanging_ping", "loop_factory"} & set(request.fixturenames)
+    if request.path.name != "test_database_reachable.py" or not waits_out_the_deadline:
+        yield
+        return
+    post_all = request.module.post_all
+
+    async def post_all_in_time(queries: list[str]) -> tuple[list[Any], float]:
+        bodies, elapsed = await post_all(queries)
+        assert elapsed < SHORT_DEADLINE_SECONDS + SPARE_SECONDS
+        return bodies, elapsed
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(database_status, "DEADLINE_SECONDS", SHORT_DEADLINE_SECONDS)
+        patch.setattr(request.module, "post_all", post_all_in_time)
+        yield
+
+
+@contextmanager
+def new_database(template: str = "template1") -> Iterator[str]:
     server = make_url(os.environ["DATABASE_URL"])
     name = f"test_{uuid4().hex}"
     admin = create_engine(server, isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:
-        connection.execute(text(f'create database "{name}"'))
+        connection.execute(text(f'create database "{name}" template "{template}"'))
     try:
         yield server.set(database=name).render_as_string(hide_password=False)
     finally:
@@ -90,11 +112,25 @@ def scratch_database() -> Iterator[str]:
 
 
 @pytest.fixture
-def migrated_database(scratch_database: str) -> Iterator[str]:
-    completed = run_alembic(scratch_database, "upgrade", "head")
-    assert completed.returncode == 0, completed.stderr
-    with use_database(scratch_database):
-        yield scratch_database
+def scratch_database() -> Iterator[str]:
+    with new_database() as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def migrated_template() -> Iterator[str]:
+    with new_database() as url:
+        completed = run_alembic(url, "upgrade", "head")
+        assert completed.returncode == 0, completed.stderr
+        name = make_url(url).database
+        assert name is not None
+        yield name
+
+
+@pytest.fixture
+def migrated_database(migrated_template: str) -> Iterator[str]:
+    with new_database(migrated_template) as url, use_database(url):
+        yield url
 
 
 @pytest.fixture
