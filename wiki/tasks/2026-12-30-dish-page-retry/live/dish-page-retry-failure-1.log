@@ -1,0 +1,48 @@
+2026-12-30T04:03:37.604Z PASS AC2 no button while the page reads Loading…: {"title":"baozi-food","heading":null,"spice":null,"alerts":[],"statuses":["Loading…"],"buttons":[],"ariaDisabled":null,"disabled":null,"active":{"tag":"BODY","text":null},"buttonFocused":false,"outline":null,"sameDocument":false,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:37.605Z PASS the load sends one dish request, for the dish of the address: ["990010"]
+2026-12-30T04:03:37.658Z PASS AC1 a failed load shows the error text and the button Try again: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Try again"],"buttons":["Try again"],"ariaDisabled":null,"disabled":false,"active":{"tag":"BODY","text":null},"buttonFocused":false,"outline":null,"sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:37.658Z PASS AC8 a first load moves no focus: {"tag":"BODY","text":null}
+2026-12-30T04:03:37.665Z PASS AC8 Tab reaches the button: ["A Back to home","BUTTON Try again"]
+2026-12-30T04:03:37.665Z PASS AC8 the button matches :focus-visible and has an outline: "auto 1px"
+2026-12-30T04:03:37.781Z screenshot failed.png
+2026-12-30T04:03:37.788Z PASS AC3 AC8 Enter starts a retry: the error text stays, the button reads Trying…: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Trying…"],"buttons":["Trying…"],"ariaDisabled":"true","disabled":false,"active":{"tag":"BUTTON","text":"Trying…"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:37.789Z PASS AC8 the button keeps the focus while it reads Trying…: {"tag":"BUTTON","text":"Trying…"}
+2026-12-30T04:03:37.789Z PASS AC3 Enter sends one request for the same dish: {"before":1,"after":2,"id":"990010"}
+2026-12-30T04:03:37.844Z screenshot trying.png
+2026-12-30T04:03:38.546Z PASS AC7 a second Enter while the request runs sends no request: {"before":2,"after":2,"button":["Trying…"]}
+2026-12-30T04:03:38.550Z PASS AC5 a retry with no network: the error text of the new failure and Try again: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Try again"],"buttons":["Try again"],"ariaDisabled":null,"disabled":false,"active":{"tag":"BUTTON","text":"Try again"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:38.550Z PASS AC5 a retry with no network: the alert is a new element: true
+2026-12-30T04:03:38.550Z PASS AC8 a retry with no network: the same button still has the focus: {"active":{"tag":"BUTTON","text":"Try again"},"sameButton":true}
+2026-12-30T04:03:38.554Z PASS AC3 AC8 Space starts a retry: the error text stays, the button reads Trying…: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Trying…"],"buttons":["Trying…"],"ariaDisabled":"true","disabled":false,"active":{"tag":"BUTTON","text":"Trying…"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:38.554Z PASS AC8 the button keeps the focus while it reads Trying…: {"tag":"BUTTON","text":"Trying…"}
+2026-12-30T04:03:38.554Z PASS AC3 Space sends one request for the same dish: {"before":2,"after":3,"id":"990010"}
+2026-12-30T04:03:39.262Z PASS AC7 a second Space while the request runs sends no request: {"before":3,"after":3,"button":["Trying…"]}
+2026-12-30T04:03:39.274Z PASS AC5 a retry with DATABASE_UNAVAILABLE: the error text of the new failure and Try again: {"title":"baozi-food","heading":null,"spice":null,"alerts":["The database is unavailable. Try again in a moment."],"statuses":["Try again"],"buttons":["Try again"],"ariaDisabled":null,"disabled":false,"active":{"tag":"BUTTON","text":"Try again"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:39.275Z PASS AC5 a retry with DATABASE_UNAVAILABLE: the alert is a new element: true
+2026-12-30T04:03:39.275Z PASS AC8 a retry with DATABASE_UNAVAILABLE: the same button still has the focus: {"active":{"tag":"BUTTON","text":"Try again"},"sameButton":true}
+2026-12-30T04:03:39.303Z PASS AC7 the return to the tab makes the page ask by itself: {"away":"hidden","back":"visible","before":3,"after":4,"button":["Try again"]}
+2026-12-30T04:03:40.005Z PASS AC7 Enter during the page's own request sends none and reads Trying…: {"after":4,"button":["Trying…"]}
+2026-12-30T04:03:40.014Z PASS AC5 the joined request fails: the error text of the new failure and Try again: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Try again"],"buttons":["Try again"],"ariaDisabled":null,"disabled":false,"active":{"tag":"BUTTON","text":"Try again"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.014Z PASS AC5 the joined request fails: the alert is a new element: true
+2026-12-30T04:03:40.014Z PASS AC8 the joined request fails: the same button still has the focus: {"active":{"tag":"BUTTON","text":"Try again"},"sameButton":true}
+2026-12-30T04:03:40.021Z PASS AC8 Tab leaves the button: {"tag":"NEXTJS-PORTAL","text":""}
+2026-12-30T04:03:40.025Z PASS AC8 Shift+Tab returns to the button: {"tag":"BUTTON","text":"Try again"}
+2026-12-30T04:03:40.029Z PASS AC3 the page never reloaded during the failed retries: true
+2026-12-30T04:03:40.180Z PASS AC2 no button while the page reads Loading…: {"title":"baozi-food","heading":null,"spice":null,"alerts":[],"statuses":["Loading…"],"buttons":[],"ariaDisabled":null,"disabled":null,"active":{"tag":"BODY","text":null},"buttonFocused":false,"outline":null,"sameDocument":false,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.180Z PASS the load sends one dish request, for the dish of the address: ["990010","990010","990010","990010","990010"]
+2026-12-30T04:03:40.233Z PASS AC1 a failed load shows the error text and the button Try again: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Try again"],"buttons":["Try again"],"ariaDisabled":null,"disabled":false,"active":{"tag":"BODY","text":null},"buttonFocused":false,"outline":null,"sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.233Z PASS AC8 a first load moves no focus: {"tag":"BODY","text":null}
+2026-12-30T04:03:40.238Z PASS AC8 Tab reaches the button: ["A Back to home","BUTTON Try again"]
+2026-12-30T04:03:40.238Z PASS AC8 the button matches :focus-visible and has an outline: "auto 1px"
+2026-12-30T04:03:40.241Z PASS AC3 AC8 Enter starts a retry: the error text stays, the button reads Trying…: {"title":"baozi-food","heading":null,"spice":null,"alerts":["Something went wrong. Try again in a moment."],"statuses":["Trying…"],"buttons":["Trying…"],"ariaDisabled":"true","disabled":false,"active":{"tag":"BUTTON","text":"Trying…"},"buttonFocused":true,"outline":"auto 1px","sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.241Z PASS AC8 the button keeps the focus while it reads Trying…: {"tag":"BUTTON","text":"Trying…"}
+2026-12-30T04:03:40.241Z PASS AC3 Enter sends one request for the same dish: {"before":5,"after":6,"id":"990010"}
+2026-12-30T04:03:40.294Z PASS AC2 AC6 a retry that finds no dish shows the missing-dish text and no button: {"title":"baozi-food","heading":null,"spice":null,"alerts":["This dish does not exist."],"statuses":[],"buttons":[],"ariaDisabled":null,"disabled":null,"active":{"tag":"P","text":"This dish does not exist."},"buttonFocused":false,"outline":null,"sameDocument":true,"visibility":"visible","footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.294Z PASS AC8 the focus moves to the missing-dish text: {"tag":"P","text":"This dish does not exist."}
+2026-12-30T04:03:40.294Z PASS AC3 the page never reloaded during the retry that finds no dish: true
+2026-12-30T04:03:40.295Z PASS the footer's database check went through: {"passedThrough":["DatabaseStatus","DatabaseStatus"],"footer":"Cơ sở dữ liệu: hoạt động"}
+2026-12-30T04:03:40.295Z PASS no dish request was left held: 0
+2026-12-30T04:03:40.295Z PASS no script error in the console: []
+2026-12-30T04:03:40.295Z network errors in the console: ["Failed to load resource: the server responded with a status of 404 (Not Found) http://localhost:1001/favicon.ico","Failed to load resource: net::ERR_INTERNET_DISCONNECTED http://localhost:1011/graphql","Failed to load resource: net::ERR_INTERNET_DISCONNECTED http://localhost:1011/graphql","Failed to load resource: net::ERR_INTERNET_DISCONNECTED http://localhost:1011/graphql","Failed to load resource: net::ERR_INTERNET_DISCONNECTED http://localhost:1011/graphql"]
+2026-12-30T04:03:40.618Z PASS Chrome exited and its profile is gone: {"chromeExited":true,"profileLeft":false}
+2026-12-30T04:03:40.618Z RESULT pass

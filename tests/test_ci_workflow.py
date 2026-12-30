@@ -171,6 +171,7 @@ class DishPageDocsTest(unittest.TestCase):
         route = line_starting(design, "| `/dishes/[id]` |")
         self.assertRegex(route, r"name.*spice level")
         self.assertRegex(route, r"browser tab is titled with the dish's name")
+        self.assertRegex(route, r"[Ff]ailed load can be tried again on the page")
 
         page = (ROOT / "docs/architecture/frontend.md").read_text()
         layers = section(page, "1. Style")
