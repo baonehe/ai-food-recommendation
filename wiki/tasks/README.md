@@ -6,6 +6,7 @@ To pause a task, run `/baozi-task close <task> "<reason>"`, and `/baozi-task ope
 
 ## Awaiting merge
 
+- [2026-12-30-dish-page-retry](2026-12-30-dish-page-retry/requirement.md) · shipped · next `/baozi-build`
 - [2026-12-29-pre-push-hook](2026-12-29-pre-push-hook/requirement.md) · shipped · next `/baozi-learn`
 - [2026-12-29-faster-ci](2026-12-29-faster-ci/summary.md) · shipped
 - [2026-12-25-importer-large-file](2026-12-25-importer-large-file/requirement.md) · shipped · next `/baozi-build`

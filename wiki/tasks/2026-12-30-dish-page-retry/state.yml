@@ -1,0 +1,32 @@
+task: 2026-12-30-dish-page-retry
+kind: feature
+created: 2026-12-30
+requirement.status: agreed
+requirement.at: 2026-12-30
+requirement.by: user
+requirement.sum: 1576070977
+plan.status: approved
+plan.at: 2026-12-30
+plan.by: user
+plan.sum: 1757083452
+implement.status: done
+implement.at: 2026-12-30
+implement.by: engine
+implement.sum: 2255169529
+test.status: passed
+test.at: 2026-12-30
+test.by: engine
+test.rounds: 1
+test.sum: 2418917945
+review.status: cleared
+review.sources: 1 code-review
+review.at: 2026-12-30
+review.by: engine
+review.sum: 934027257
+review.cleared: 934027257 1576070977 1757083452 3797329430
+ship.status: draft
+ship.at: 2026-12-30
+ship.by: engine
+ship.sum: 3862153315
+learn.status: pending
+engine.last: handover 3196645613 none

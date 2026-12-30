@@ -1,0 +1,37 @@
+**What this asks for**
+
+Khi trang `/dishes/[id]` không tải được món và hiện một trong hai câu lỗi có "Try again in a moment.", trang phải có thêm nút "Try again".
+
+- **Khi bấm:** trang hỏi API lại đúng món đó một lần, không reload. Câu lỗi biến mất và "Loading…" hiện ra cho tới khi có kết quả.
+- **Kết quả:** là món (kèm tiêu đề tab), "This dish does not exist." không có nút, hoặc một lỗi mới có nút để bấm tiếp, không giới hạn số lần.
+- **Bấm dồn:** bấm khi lần thử do nút khởi động còn đang chạy thì không gửi thêm request.
+- **Bàn phím:** nút dùng được bằng Tab, Enter và Space. Focus sau đó nằm ở nút, ở tên món, hoặc ở câu "This dish does not exist.", không rơi về đầu trang.
+- **Phạm vi:** chỉ sửa trang món và dòng `/dishes/[id]` trong `docs/technical-design.md`. Không đổi backend, trang chủ, dependency hay các chữ đang có.
+
+**What exists today, per this draft**
+
+Khớp với code:
+
+- **Hai câu lỗi:** đúng nguyên văn trong `apps/frontend/src/lib/error-messages.ts`. Trang chỉ hiện chữ theo mã lỗi, không lộ lỗi thô (C4).
+- **Các trạng thái:** `apps/frontend/src/app/dishes/[id]/page.tsx` có "Loading…" (`role="status"`), hai loại câu báo (`role="alert"`), tên món, độ cay và tiêu đề `<name> · baozi-food`. Trang chưa có nút nào.
+- **Giới hạn 10 giây:** `DEFAULT_TIMEOUT_MS = 10_000` trong `apps/frontend/src/lib/graphql-client.ts`.
+- **Khi tab hiện lại:** trang tự hỏi lại và giữ câu báo trên màn hình. Test hiện có chỉ kiểm tra với món không tồn tại, nhưng code xử lý lỗi tải giống hệt.
+- **Tài liệu:** dòng `/dishes/[id]` (`docs/technical-design.md:271`) chưa nhắc việc thử lại. `PRODUCT.md` ghi WCAG 2.2 AA. M5 lo design token, M6 lo bản tiếng Việt.
+- **Tự động thử lại ở M6:** có, nhưng nằm ở `docs/architecture/frontend.md`, mục 5, không phải ở dòng M6 của `docs/roadmap.md`.
+
+Chưa khớp hẳn:
+
+- **"The person has to reload the whole page"** nói hơi quá. Hiện nay trang cũng hỏi lại khi người dùng chuyển tab rồi quay về, hoặc rời trang món rồi vào lại trong app. Đúng hơn là trang không có cách thử lại nào nhìn thấy được.
+
+Frontend chưa có nút, code xử lý focus hay CSS nào, nên AC8 là phần mới hoàn toàn.
+
+**What I could not tell**
+
+1. **Nút trong lúc đang thử lại (AC2, AC3, AC7, AC8):** AC2 chỉ cấm nút ở lần tải đầu. AC7 nói tới việc bấm khi đang chạy, tức là nút có thể vẫn còn. Không rõ nút ở lại, bị vô hiệu hóa hay biến mất, và focus nằm đâu trong lúc đó. Nếu nút đang giữ focus bị gỡ đi, focus sẽ mất.
+2. **Bấm khi trang đang tự hỏi lại do tab hiện lại:** lúc đó câu lỗi và nút vẫn hiện. AC7 chỉ nói về lần thử do nút khởi động, còn AC3 nói bấm là hỏi một lần. Không rõ phải gửi request mới hay dùng luôn request đang chạy.
+3. **Focus khi trang tự hỏi lại (AC8):** nếu người dùng đang đứng ở nút mà lần tự hỏi lại trả về món, nút biến mất. "Any other result" có thể gồm trường hợp này, nhưng mục Out of scope lại để nguyên hành vi đó.
+4. **"After a failed attempt" (AC8):** tôi hiểu là chỉ lần thử do nút, không phải lần tải đầu bị lỗi. Câu chữ cho phép hiểu cả hai.
+5. **Người dùng đã chuyển focus đi trong lúc chờ,** ví dụ sang "Back to home": đọc sát chữ thì AC8 kéo focus về nút hoặc tên món. Không rõ đó có phải ý muốn không.
+6. **"First load" (AC2):** không rõ có gồm "Loading…" khi quay lại trang món từng lỗi, hoặc khi chuyển sang món khác hay không.
+7. **Lỗi mà thử lại khó giúp được:** thiếu địa chỉ API, hoặc độ cay ngoài 0 đến 3, cũng hiện "Something went wrong…". Theo AC1 thì vẫn có nút. Tôi không chắc bản nháp đã tính tới.
+8. **"Announced" (AC3, AC5):** có thể là chỉ cần đúng `role`, hoặc trình đọc màn hình phải thật sự đọc lên. Các task trước chỉ kiểm tra `role` và ghi rõ là chưa chạy trình đọc màn hình. Bản nháp không nói C5 và AC8 được kiểm chứng bằng cách nào.

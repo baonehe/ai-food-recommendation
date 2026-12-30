@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { use } from "react";
+import { use, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { DishDocument, type DishQuery } from "../../../gql/graphql";
 import { messageFor } from "../../../lib/error-messages";
@@ -13,6 +13,8 @@ type State =
   | { status: "value"; name: string; spiceLevel: string }
   | { status: "notFound" }
   | { status: "error"; code: string };
+
+type Retry = { running: boolean; finished: number };
 
 const NOT_FOUND_CODES = new Set(["NOT_FOUND", "BAD_REQUEST"]);
 
@@ -41,28 +43,94 @@ function toState(result: QueryResult<DishQuery> | undefined): State {
   return { status: "value", name: dish.name, spiceLevel };
 }
 
-function Content({ state }: { state: State }) {
+function RetryButton({
+  running,
+  onPress,
+  focusLostRef,
+}: {
+  running: boolean;
+  onPress: () => void;
+  focusLostRef: RefObject<boolean>;
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    const button = buttonRef.current;
+    return () => {
+      focusLostRef.current = document.activeElement === button;
+    };
+  }, [focusLostRef]);
+
+  return (
+    <p role="status">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-disabled={running || undefined}
+        onClick={running ? undefined : onPress}
+      >
+        {running ? "Trying…" : "Try again"}
+      </button>
+    </p>
+  );
+}
+
+function Content({
+  state,
+  retry,
+  onRetry,
+}: {
+  state: State;
+  retry: Retry;
+  onRetry: () => void;
+}) {
+  const focusLostRef = useRef(false);
+
+  function takeLostFocus(element: HTMLElement | null) {
+    if (element && focusLostRef.current) {
+      focusLostRef.current = false;
+      element.focus();
+    }
+  }
+
   if (state.status === "loading") {
     return <p role="status">Loading…</p>;
   }
   if (state.status === "notFound") {
-    return <p role="alert">This dish does not exist.</p>;
+    return (
+      <p ref={takeLostFocus} role="alert" tabIndex={-1}>
+        This dish does not exist.
+      </p>
+    );
   }
   if (state.status === "error") {
-    return <p role="alert">{messageFor(state.code)}</p>;
+    return (
+      <>
+        <p key={retry.finished} role="alert">
+          {messageFor(state.code)}
+        </p>
+        <RetryButton
+          running={retry.running}
+          onPress={onRetry}
+          focusLostRef={focusLostRef}
+        />
+      </>
+    );
   }
   return (
     <>
       <title>{`${state.name} · baozi-food`}</title>
-      <h1 lang="vi">{state.name}</h1>
+      <h1 ref={takeLostFocus} lang="vi" tabIndex={-1}>
+        {state.name}
+      </h1>
       <p>Spice level: {state.spiceLevel}</p>
     </>
   );
 }
 
-export default function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const { data, isFetching, isFetchedAfterMount } = useQuery({
+function Dish({ id }: { id: string }) {
+  const [retry, setRetry] = useState<Retry>({ running: false, finished: 0 });
+  const { data, isFetching, isFetchedAfterMount, refetch } = useQuery({
     queryKey: ["dish", id],
     queryFn: () => request(DishDocument, { id }),
     staleTime: (query) =>
@@ -73,12 +141,30 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const askingAgain =
     isFetching && !isFetchedAfterMount && state.status !== "value";
 
+  async function tryAgain() {
+    setRetry(({ finished }) => ({ running: true, finished }));
+    await refetch({ cancelRefetch: false });
+    setRetry(({ finished }) => ({ running: false, finished: finished + 1 }));
+  }
+
+  return (
+    <Content
+      state={askingAgain ? { status: "loading" } : state}
+      retry={retry}
+      onRetry={tryAgain}
+    />
+  );
+}
+
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+
   return (
     <>
       <p>
         <Link href="/">Back to home</Link>
       </p>
-      <Content state={askingAgain ? { status: "loading" } : state} />
+      <Dish key={id} id={id} />
     </>
   );
 }
