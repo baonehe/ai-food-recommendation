@@ -1,6 +1,6 @@
 # Conventions
 
-Created: 2026-11-03 · Updated: 2026-12-31
+Created: 2026-11-03 · Updated: 2026-12-29
 
 > [!SUMMARY]
 > Ruff, mypy, ESLint, and Prettier are configured. The commands that run them are in `operations/commands.md`.
@@ -38,7 +38,7 @@ Quick paths: ____
 - TypeScript uses `any` only with a stated reason.
 - Every Python function has type hints.
 - A list whose length depends on the data goes to a SQL statement as one array parameter, never one parameter per item. The PostgreSQL client library refuses a statement with more than 65,535 parameters.
-- A UI value such as a color, spacing, radius, or breakpoint comes from a design token when one exists. A page may use a literal value otherwise.
+- A UI value such as a color, spacing, radius, or breakpoint comes from a design token, never a literal.
 - A new component is written only when no shared component does the job, and it never duplicates one.
 - A component uses the shared tokens and variants.
 - A commit message follows Conventional Commits.
