@@ -160,11 +160,11 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
 
   return (
-    <>
+    <main>
       <p>
         <Link href="/">Back to home</Link>
       </p>
       <Dish key={id} id={id} />
-    </>
+    </main>
   );
 }
